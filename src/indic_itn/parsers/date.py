@@ -1,0 +1,78 @@
+"""Parser for date entities in Hindi."""
+
+from indic_itn.base import Entity
+from indic_itn.loader import load_hindi_resource
+from indic_itn.parsers.base import BaseParser
+from indic_itn.parsers.number import NumberParser
+from indic_itn.tokenizer import HindiTokenizer
+
+
+class DateParser(BaseParser):
+    """Parser to format spoken dates into standardized representations."""
+
+    def __init__(self) -> None:
+        """Initializes the DateParser by loading temporal resources."""
+        self._number_parser = NumberParser()
+        temporal_res = load_hindi_resource("temporal")
+        self._months = set(temporal_res["months"].keys())
+
+    @property
+    def entity_type(self) -> str:
+        """The entity type this parser handles.
+
+        Returns:
+            The string "date".
+        """
+        return "date"
+
+    def parse(self, entity: Entity) -> str:
+        """Parse spoken date representations to standardized format.
+
+        Args:
+            entity: The detected date Entity.
+
+        Returns:
+            The normalized date string.
+        """
+        tokenizer = HindiTokenizer()
+        tokens = [t.text for t in tokenizer.tokenize(entity.text)]
+
+        # Find month token index
+        month_idx = -1
+        for idx, t in enumerate(tokens):
+            if t in self._months:
+                month_idx = idx
+                break
+
+        if month_idx == -1:
+            # Standalone weekday or numeric date formatting
+            return entity.text
+
+        left_tokens = tokens[:month_idx]
+        right_tokens = tokens[month_idx + 1 :]
+        month_word = tokens[month_idx]
+
+        # Scenario 1: Month is preceded by Day (e.g. पच्चीस दिसंबर दो हजार पच्चीस)
+        if left_tokens:
+            day_str = " ".join(left_tokens)
+            day_num = self._number_parser.parse(
+                Entity(day_str, "number", 0, len(day_str))
+            )
+
+            if right_tokens:
+                year_str = " ".join(right_tokens)
+                year_num = self._number_parser.parse(
+                    Entity(year_str, "number", 0, len(year_str))
+                )
+                return f"{day_num} {month_word} {year_num}"
+            return f"{day_num} {month_word}"
+
+        # Scenario 2: Month is followed by Day (e.g. दिसंबर पच्चीस)
+        if right_tokens:
+            day_str = " ".join(right_tokens)
+            day_num = self._number_parser.parse(
+                Entity(day_str, "number", 0, len(day_str))
+            )
+            return f"{month_word} {day_num}"
+
+        return month_word
