@@ -64,15 +64,65 @@ class TimeParser(BaseParser):
         tokenizer = HindiTokenizer()
         tokens = [t.text for t in tokenizer.tokenize(entity.text)]
 
-        # Extract period word if any
+        # Extract period word if any (handling 1, 2, or 4 tokens)
         period_word = None
         period_is_prefix = False
-        for idx, t in enumerate(tokens):
-            if t.lower() in self._period_words:
-                period_word = t
-                if idx < len(tokens) / 2:
-                    period_is_prefix = True
+        period_idx = -1
+        period_tokens_count = 0
+
+        for idx in range(len(tokens)):
+            t1 = tokens[idx].lower()
+            if t1 in self._period_words or t1 in {"पीएम", "एएम"}:
+                period_word = tokens[idx]
+                period_idx = idx
+                period_tokens_count = 1
+                period_is_prefix = period_idx == 0
                 break
+            if idx + 1 < len(tokens):
+                t2 = tokens[idx + 1].lower()
+                if (t1 == "पी" and t2 == "एम") or (t1 == "ए" and t2 == "एम"):
+                    period_word = f"{tokens[idx]} {tokens[idx + 1]}"
+                    period_idx = idx
+                    period_tokens_count = 2
+                    period_is_prefix = period_idx == 0
+                    break
+            if idx + 3 < len(tokens):
+                t2 = tokens[idx + 1]
+                t3 = tokens[idx + 2].lower()
+                t4 = tokens[idx + 3]
+                if (t1 == "पी" and t2 == "." and t3 == "एम" and t4 == ".") or (
+                    t1 == "ए" and t2 == "." and t3 == "एम" and t4 == "."
+                ):
+                    period_word = "".join(tokens[idx : idx + 4])
+                    period_idx = idx
+                    period_tokens_count = 4
+                    period_is_prefix = period_idx == 0
+                    break
+
+        # Map to normalized English AM/PM suffix if it matches devanagari period strings
+        normalized_period = period_word
+        if period_word:
+            p_clean = period_word.lower().replace(" ", "").replace(".", "")
+            if p_clean in ("pm", "पीएम"):
+                normalized_period = "pm"
+            elif p_clean in ("am", "एएम"):
+                normalized_period = "am"
+
+        # Helper to filter tokens excluding unit words and the period word tokens range
+        def get_clean_num_tokens(
+            tok_list: list[str], start_offset: int = 0
+        ) -> list[str]:
+            res = []
+            for i, tok in enumerate(tok_list):
+                actual_idx = start_offset + i
+                if period_word and (
+                    period_idx <= actual_idx < period_idx + period_tokens_count
+                ):
+                    continue
+                if tok.lower() in self._unit_words:
+                    continue
+                res.append(tok)
+            return res
 
         # Check for special modifiers
         modifier = None
@@ -94,12 +144,9 @@ class TimeParser(BaseParser):
             else:
                 # E.g. साढ़े पांच, सवा पांच, पौने छह
                 # Hour is the next number token
-                num_tokens = [
-                    tok
-                    for tok in tokens[modifier_idx + 1 :]
-                    if tok.lower() not in self._unit_words
-                    and tok.lower() not in self._period_words
-                ]
+                num_tokens = get_clean_num_tokens(
+                    tokens[modifier_idx + 1 :], modifier_idx + 1
+                )
                 if num_tokens:
                     num_str = " ".join(num_tokens)
                     next_hour = int(
@@ -115,10 +162,10 @@ class TimeParser(BaseParser):
                         hour = next_hour
 
             formatted_time = f"{hour}:{minute:02d}"
-            if period_word:
+            if normalized_period:
                 if period_is_prefix:
-                    return f"{period_word} {formatted_time}"
-                return f"{formatted_time} {period_word}"
+                    return f"{normalized_period} {formatted_time}"
+                return f"{formatted_time} {normalized_period}"
             return formatted_time
 
         # Check for "बजकर" or "बजे" segmenting
@@ -127,15 +174,10 @@ class TimeParser(BaseParser):
 
         if has_bajkar:
             bajkar_idx = tokens.index("बजकर")
-            left_tokens = [
-                t for t in tokens[:bajkar_idx] if t.lower() not in self._period_words
-            ]
-            right_tokens = [
-                t
-                for t in tokens[bajkar_idx + 1 :]
-                if t.lower() not in self._unit_words
-                and t.lower() not in self._period_words
-            ]
+            left_tokens = get_clean_num_tokens(tokens[:bajkar_idx])
+            right_tokens = get_clean_num_tokens(
+                tokens[bajkar_idx + 1 :], bajkar_idx + 1
+            )
 
             hour_str = " ".join(left_tokens)
             hour_val = int(
@@ -152,17 +194,15 @@ class TimeParser(BaseParser):
                 )
 
             formatted_time = f"{hour_val}:{minute_val:02d}"
-            if period_word:
+            if normalized_period:
                 if period_is_prefix:
-                    return f"{period_word} {formatted_time}"
-                return f"{formatted_time} {period_word}"
+                    return f"{normalized_period} {formatted_time}"
+                return f"{formatted_time} {normalized_period}"
             return formatted_time
 
         if has_baje:
             baje_idx = tokens.index("बजे")
-            left_tokens = [
-                t for t in tokens[:baje_idx] if t.lower() not in self._period_words
-            ]
+            left_tokens = get_clean_num_tokens(tokens[:baje_idx])
 
             hour_str = " ".join(left_tokens)
             hour_val = int(
@@ -170,34 +210,46 @@ class TimeParser(BaseParser):
             )
 
             formatted_time = f"{hour_val}:00"
-            if period_word:
+            if normalized_period:
                 if period_is_prefix:
-                    return f"{period_word} {formatted_time}"
-                return f"{formatted_time} {period_word}"
+                    return f"{normalized_period} {formatted_time}"
+                return f"{formatted_time} {normalized_period}"
             return formatted_time
-
-        # Check for period + number clock time fallback (e.g., 5 pm, सुबह पांच)
-        num_tokens = [
-            t
-            for t in tokens
-            if t.lower() not in self._unit_words and t.lower() not in self._period_words
-        ]
+        # Check for period + number clock time fallback
+        # (e.g., 5 pm, सुबह पांच, पाँच बीस पी एम)
+        num_tokens = get_clean_num_tokens(tokens)
         if num_tokens and period_word:
+            # Case 1: [Hour] [Minute] [Period] (e.g. पाँच बीस पी एम -> 5:20 pm)
+            if len(num_tokens) == 2 and not has_bajkar and not has_baje:
+                hour_str = num_tokens[0]
+                min_str = num_tokens[1]
+                hour_val = int(
+                    self._number_parser.parse(
+                        Entity(hour_str, "number", 0, len(hour_str))
+                    )
+                )
+                minute_val = int(
+                    self._number_parser.parse(
+                        Entity(min_str, "number", 0, len(min_str))
+                    )
+                )
+                formatted_time = f"{hour_val}:{minute_val:02d}"
+                if period_is_prefix:
+                    return f"{normalized_period} {formatted_time}"
+                return f"{formatted_time} {normalized_period}"
+
+            # Case 2: [Hour] [Period] (e.g. पांच पी एम -> 5:00 pm)
             num_str = " ".join(num_tokens)
             hour_val = int(
                 self._number_parser.parse(Entity(num_str, "number", 0, len(num_str)))
             )
             formatted_time = f"{hour_val}:00"
             if period_is_prefix:
-                return f"{period_word} {formatted_time}"
-            return f"{formatted_time} {period_word}"
+                return f"{normalized_period} {formatted_time}"
+            return f"{formatted_time} {normalized_period}"
 
         # Check for duration fallback (e.g. पांच मिनट)
-        num_tokens = [
-            t
-            for t in tokens
-            if t.lower() not in self._unit_words and t.lower() not in self._period_words
-        ]
+        num_tokens = get_clean_num_tokens(tokens)
         unit_toks = [t for t in tokens if t.lower() in self._unit_words]
 
         if num_tokens and unit_toks:

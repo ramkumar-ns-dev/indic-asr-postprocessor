@@ -100,6 +100,30 @@ class HindiEntityDetector(BaseEntityDetector):
             r"^\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm|AM|PM)?$"
         )
 
+    def _get_period_len(self, tokens: list[Token], idx: int) -> int:
+        """Get the length of the period indicator starting at idx.
+
+        Returns length in tokens (0 if not a period).
+        """
+        if idx >= len(tokens):
+            return 0
+        t1 = tokens[idx].text.lower()
+        if t1 in {"am", "pm", "पीएम", "एएम"}:
+            return 1
+        if idx + 1 < len(tokens):
+            t2 = tokens[idx + 1].text.lower()
+            if (t1 == "पी" and t2 == "एम") or (t1 == "ए" and t2 == "एम"):
+                return 2
+        if idx + 3 < len(tokens):
+            t2 = tokens[idx + 1].text
+            t3 = tokens[idx + 2].text.lower()
+            t4 = tokens[idx + 3].text
+            if (t1 == "पी" and t2 == "." and t3 == "एम" and t4 == ".") or (
+                t1 == "ए" and t2 == "." and t3 == "एम" and t4 == "."
+            ):
+                return 4
+        return 0
+
     def _is_num(self, token: Token) -> bool:
         """Check if a token represents a digit or a number word.
 
@@ -302,6 +326,13 @@ class HindiEntityDetector(BaseEntityDetector):
                 ):
                     entities.append(make_entity(i, next_idx + 1, "percentage"))
                     i = next_idx + 1
+                    continue
+
+                # I. Time: [NumSequence] [Period] (e.g. पाँच बीस पी एम, पाँच पी एम)
+                period_len = self._get_period_len(tokens, next_idx)
+                if period_len > 0:
+                    entities.append(make_entity(i, next_idx + period_len, "time"))
+                    i = next_idx + period_len
                     continue
 
             # Check for patterns starting with a modifier or keyword

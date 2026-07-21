@@ -93,6 +93,30 @@ def test_time_parser_standalone() -> None:
     entity20 = Entity("सुबह पांच", "time", 0, 9)
     assert parser.parse(entity20) == "सुबह 5:00"
 
+    # Devanagari period suffix with split tokens
+    entity21 = Entity("पाँच बीस पी एम", "time", 0, 14)
+    assert parser.parse(entity21) == "5:20 pm"
+
+    # Devanagari period suffix AM
+    entity22 = Entity("पाँच बीस ए.एम.", "time", 0, 14)
+    assert parser.parse(entity22) == "am 5:20" or parser.parse(entity22) == "5:20 am"
+
+    # Single-token Devanagari period suffix
+    entity23 = Entity("पाँच पीएम", "time", 0, 9)
+    assert parser.parse(entity23) == "5:00 pm"
+
+    # Single-token Devanagari period suffix AM
+    entity24 = Entity("पाँच एएम", "time", 0, 8)
+    assert parser.parse(entity24) == "5:00 am"
+
+    # Two-token period prefix
+    entity25 = Entity("ए एम पाँच", "time", 0, 9)
+    assert parser.parse(entity25) == "am 5:00"
+
+    # Two-token period prefix with double-number clock sequence
+    entity26 = Entity("ए एम पाँच बीस", "time", 0, 13)
+    assert parser.parse(entity26) == "am 5:20"
+
 
 def test_time_normalization_pipeline() -> None:
     """Verify time normalization matches in full sentence contexts."""
@@ -112,3 +136,12 @@ def test_time_normalization_pipeline() -> None:
 
     text5 = "वह ढाई बजे आएगा"
     assert processor.normalize(text5) == "वह 2:30 आएगा"
+
+    text6 = "समय पाँच बीस पी एम हुआ है"
+    assert processor.normalize(text6) == "समय 5:20 pm हुआ है"
+
+    text7 = "वह पाँच पीएम पर आएगा"
+    assert processor.normalize(text7) == "वह 5:00 pm पर आएगा"
+
+    text8 = "समय पाँच बीस ए.एम. हुआ है"
+    assert processor.normalize(text8) == "समय 5:20 am हुआ है"

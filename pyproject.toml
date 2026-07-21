@@ -35,6 +35,9 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+indic_itn = ["resources/**/*", "resources/**/*.json"]
+
 [tool.black]
 line-length = 88
 target-version = ["py311"]
