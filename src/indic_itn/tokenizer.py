@@ -1,30 +1,27 @@
-"""Tokenizer implementation for Hindi text."""
+"""Tokenizer implementation for Indic text (Hindi, Telugu, Kannada, etc.)."""
 
 import re
 
 from indic_itn.base import BaseTokenizer, Token
+from indic_itn.loader import load_resource
 
 
-class HindiTokenizer(BaseTokenizer):
-    """Devanagari-aware tokenizer for Hindi ASR text.
+class RegexTokenizer(BaseTokenizer):
+    """Script-aware tokenizer using regex patterns."""
 
-    Splits the text into words and punctuation while preserving character
-    offsets. Diacritics and combining marks (matras and virama) are kept
-    attached to their base characters.
-    """
-
-    def __init__(self) -> None:
-        """Initializes the HindiTokenizer with Devanagari regex pattern."""
-        # \u0900-\u0963 and \u0966-\u097F match all Devanagari chars except the
-        # Dandis (U+0964 and U+0965), which are split off as separate
-        # punctuation tokens.
-        self._pattern = re.compile(r"[\u0900-\u0963\u0966-\u097F\w]+|[^\s]")
-
-    def tokenize(self, text: str) -> list[Token]:
-        """Tokenize raw Hindi text into Token objects preserving character offsets.
+    def __init__(self, pattern: re.Pattern[str]) -> None:
+        """Initializes RegexTokenizer with a compiled regex pattern.
 
         Args:
-            text: The spoken Hindi ASR text to tokenize.
+            pattern: The compiled regex pattern for matching word tokens.
+        """
+        self._pattern = pattern
+
+    def tokenize(self, text: str) -> list[Token]:
+        """Tokenize text into Token objects preserving character offsets.
+
+        Args:
+            text: The spoken ASR text to tokenize.
 
         Returns:
             A list of Token objects.
@@ -40,3 +37,44 @@ class HindiTokenizer(BaseTokenizer):
             tokens.append(Token(text=val, start_idx=start, end_idx=end))
 
         return tokens
+
+
+class IndicTokenizer(RegexTokenizer):
+    """Data-driven tokenizer for any Indic language based on resource keywords."""
+
+    def __init__(self, lang: str = "hi") -> None:
+        """Initializes IndicTokenizer for the specified language.
+
+        Args:
+            lang: Language code ("hi", "te", "kn", etc.). Defaults to "hi".
+        """
+        self.lang = lang
+        keywords_res = load_resource(lang, "keywords")
+        script_pattern = keywords_res.get(
+            "script_range", r"[\u0900-\u0963\u0966-\u097F\w]+|[^\s]"
+        )
+        super().__init__(re.compile(script_pattern))
+
+
+class HindiTokenizer(IndicTokenizer):
+    """Devanagari-aware tokenizer for Hindi ASR text."""
+
+    def __init__(self) -> None:
+        """Initializes HindiTokenizer."""
+        super().__init__(lang="hi")
+
+
+class TeluguTokenizer(IndicTokenizer):
+    """Telugu-script-aware tokenizer for Telugu ASR text."""
+
+    def __init__(self) -> None:
+        """Initializes TeluguTokenizer."""
+        super().__init__(lang="te")
+
+
+class KannadaTokenizer(IndicTokenizer):
+    """Kannada-script-aware tokenizer for Kannada ASR text."""
+
+    def __init__(self) -> None:
+        """Initializes KannadaTokenizer."""
+        super().__init__(lang="kn")

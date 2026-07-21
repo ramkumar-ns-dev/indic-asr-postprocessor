@@ -1,0 +1,80 @@
+{
+  "script_range": "[\\u0C80-\\u0CFF\\w]+|[^\\s]",
+  "script_digits": {
+    "೦": "0",
+    "೧": "1",
+    "೨": "2",
+    "೩": "3",
+    "೪": "4",
+    "೫": "5",
+    "೬": "6",
+    "೭": "7",
+    "೮": "8",
+    "೯": "9"
+  },
+  "currency": {
+    "rupee_words": ["ರೂಪಾಯಿ", "ರೂಪಾಯಿಗಳು", "ರೂ", "ರೂ.", "rupees", "rupee", "rs"],
+    "paise_words": ["ಪೈಸೆ", "ಪೈಸಾ", "paise", "paisa"]
+  },
+  "time": {
+    "time_words": [
+      "ಗಂಟೆ",
+      "ಗಂಟೆಗೆ",
+      "ನಿಮಿಷ",
+      "ನಿಮಿಷಗಳು",
+      "ಸೆಕೆಂಡ್",
+      "ಸಮಯ",
+      "ಬೆಳಿಗ್ಗೆ",
+      "ಮಧ್ಯಾಹ್ನ",
+      "ಸಂಜೆ",
+      "ರಾತ್ರಿ",
+      "am",
+      "pm"
+    ],
+    "period_words": ["am", "pm", "AM", "PM", "ಬೆಳಿಗ್ಗೆ", "ಮಧ್ಯಾಹ್ನ", "ಸಂಜೆ", "ರಾತ್ರಿ"],
+    "modifiers": {
+      "ಅರ್ಧ": 30,
+      "ಸಾಡೆ": 30,
+      "ಕಾಲು": 15,
+      "ಮುಕ್ಕಾಲು": 45
+    },
+    "unit_words": ["ಗಂಟೆ", "ಗಂಟೆಗೆ", "ನಿಮಿಷ", "ನಿಮಿಷಗಳು", "ಸೆಕೆಂಡ್"],
+    "hour_connectors": ["ಗಂಟೆ", "ಗಂಟೆಗೆ"],
+    "period_singles": ["am", "pm", "ಎಎಮ್", "ಪಿಎಮ್"],
+    "period_pairs": [
+      ["ಎ", "ಎಮ್"],
+      ["ಪಿ", "ಎಮ್"]
+    ]
+  },
+  "decimal": {
+    "indicators": ["ಬಿಂದು", "ಪಾಯಿಂಟ್", "point", "decimal"]
+  },
+  "percentage": {
+    "indicators": ["ಶೇಕಡಾ", "ಶೇಕಡ", "ಪರ್ಸೆಂಟ್", "percent", "percentage"]
+  },
+  "phone": {
+    "context_words": [
+      "ಫೋನ್",
+      "ಮೊಬೈಲ್",
+      "ಸಂಖ್ಯೆ",
+      "ಪ್ಲಸ್",
+      "plus",
+      "+",
+      "phone",
+      "mobile",
+      "number",
+      "contact"
+    ],
+    "plus_tokens": ["ಪ್ಲಸ್", "plus", "+"],
+    "double_tokens": ["ಡಬಲ್", "double"],
+    "triple_tokens": ["ಟ್ರಿಪಲ್", "triple"]
+  },
+  "otp": {
+    "context_words": ["otp", "ಒಟಿಪಿ", "ಪಿನ್", "pin"],
+    "phrases": [
+      "verification code",
+      "security code",
+      "ವೇರಿಫಿಕೇಶನ್ ಕೋಡ್"
+    ]
+  }
+}

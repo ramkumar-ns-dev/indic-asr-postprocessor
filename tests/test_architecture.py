@@ -1,7 +1,7 @@
 """Unit tests verifying pipeline architecture, interfaces, and stubs."""
 
 import pytest
-from indic_itn import HindiITN
+from indic_itn import HindiITN, IndicITN, TeluguITN
 from indic_itn.base import (
     BaseEntityDetector,
     BaseRewriter,
@@ -14,10 +14,26 @@ from indic_itn.parsers import (
     CurrencyParser,
     DateParser,
     DecimalParser,
+    HindiCurrencyParser,
+    HindiDateParser,
+    HindiDecimalParser,
+    HindiNumberParser,
+    HindiOtpParser,
+    HindiPercentageParser,
+    HindiPhoneParser,
+    HindiTimeParser,
     NumberParser,
     OtpParser,
     PercentageParser,
     PhoneParser,
+    TeluguCurrencyParser,
+    TeluguDateParser,
+    TeluguDecimalParser,
+    TeluguNumberParser,
+    TeluguOtpParser,
+    TeluguPercentageParser,
+    TeluguPhoneParser,
+    TeluguTimeParser,
     TimeParser,
 )
 from indic_itn.rewriter import SimpleRewriter
@@ -34,6 +50,22 @@ def test_parsers_inheritance_and_types() -> None:
         TimeParser(),
         PercentageParser(),
         DecimalParser(),
+        TeluguNumberParser(),
+        TeluguPhoneParser(),
+        TeluguOtpParser(),
+        TeluguCurrencyParser(),
+        TeluguDateParser(),
+        TeluguTimeParser(),
+        TeluguPercentageParser(),
+        TeluguDecimalParser(),
+        HindiNumberParser(),
+        HindiPhoneParser(),
+        HindiOtpParser(),
+        HindiCurrencyParser(),
+        HindiDateParser(),
+        HindiTimeParser(),
+        HindiPercentageParser(),
+        HindiDecimalParser(),
     ]
 
     expected_types = {
@@ -50,33 +82,13 @@ def test_parsers_inheritance_and_types() -> None:
     for parser in parsers:
         assert isinstance(parser, BaseParser)
         assert parser.entity_type in expected_types
-        # Verify placeholder returns the original entity text (for stubs only)
-        if parser.entity_type not in (
-            "number",
-            "phone",
-            "otp",
-            "currency",
-            "decimal",
-            "percentage",
-            "date",
-            "time",
-        ):
-            dummy_entity = Entity("test", parser.entity_type, 0, 4)
-            assert parser.parse(dummy_entity) == "test"
 
 
 class MockTokenizer(BaseTokenizer):
     """Mock tokenizer returning hardcoded tokens."""
 
     def tokenize(self, text: str) -> list[Token]:
-        """Mock tokenization.
-
-        Args:
-            text: The input text.
-
-        Returns:
-            A hardcoded list of Token objects.
-        """
+        """Mock tokenization."""
         return [
             Token("कक्षा", 0, 5),
             Token("दो", 6, 8),
@@ -87,15 +99,7 @@ class MockEntityDetector(BaseEntityDetector):
     """Mock entity detector returning a mock entity."""
 
     def detect(self, tokens: list[Token]) -> list[Entity]:
-        """Mock entity detection.
-
-        Args:
-            tokens: A list of input Token objects.
-
-        Returns:
-            A list containing a single mock Entity.
-        """
-        # Return "दो" as a number entity
+        """Mock entity detection."""
         return [Entity("दो", "number", 6, 8)]
 
 
@@ -104,22 +108,11 @@ class MockNumberParser(BaseParser):
 
     @property
     def entity_type(self) -> str:
-        """The entity type.
-
-        Returns:
-            The string "number".
-        """
+        """The entity type."""
         return "number"
 
     def parse(self, entity: Entity) -> str:
-        """Mock parse method to map Hindi words to digits.
-
-        Args:
-            entity: The detected Entity.
-
-        Returns:
-            A normalized digit string if recognized.
-        """
+        """Mock parse method."""
         if entity.text == "दो":
             return "2"
         return entity.text
@@ -135,6 +128,31 @@ def test_pipeline_routing_and_orchestration() -> None:
 
     result = itn.normalize("कक्षा दो")
     assert result == "कक्षा 2"
+
+    telugu_itn = TeluguITN(
+        tokenizer=MockTokenizer(),
+        detector=MockEntityDetector(),
+        parsers=[MockNumberParser()],
+    )
+
+    assert telugu_itn.normalize("कक्षा दो") == "कक्षा 2"
+
+
+def test_indic_itn_routing() -> None:
+    """Test IndicITN factory routing for Hindi and Telugu."""
+    hi_itn = IndicITN(lang="hi")
+    assert hi_itn.normalize("कक्षा दो") == "कक्षा 2"
+
+    te_itn = IndicITN(lang="te")
+    assert te_itn.normalize("తరగతి రెండు") == "తరగతి 2"
+
+
+def test_indic_itn_zero_code_tamil_addition() -> None:
+    """Test zero-code addition of Tamil language using resource JSONs only."""
+    ta_itn = IndicITN(lang="ta")
+    assert ta_itn.normalize("இரண்டு ரூபாய்") == "₹2"
+    assert ta_itn.normalize("ஐந்து சதவீதம்") == "5%"
+    assert ta_itn.normalize("மூன்று புள்ளி ஒன்று நான்கு") == "3.14"
 
 
 def test_rewriter_handles_no_entities() -> None:
@@ -161,56 +179,45 @@ def test_coverage_for_abstract_bases_and_edges() -> None:
     """Test the fallback branches and abstract base methods for coverage."""
     # 1. Pipeline edge cases
     itn = HindiITN()
-    # Cover main.py empty check
     assert itn.normalize("") == ""
+
+    telugu_itn = TeluguITN()
+    assert telugu_itn.normalize("") == ""
 
     # Cover main.py unregistered parser path
     class UnknownEntityDetector(BaseEntityDetector):
-        """Mock detector returning an unregistered entity type."""
-
         def detect(self, tokens: list[Token]) -> list[Entity]:
-            """Return an entity type without a registered parser."""
             return [Entity("raw", "unknown_type", 0, 3)]
 
     itn_unknown = HindiITN(detector=UnknownEntityDetector())
     assert itn_unknown.normalize("raw") == "raw"
 
+    te_unknown = TeluguITN(detector=UnknownEntityDetector())
+    assert te_unknown.normalize("raw") == "raw"
+
     # 2. Base abstract classes coverage via super()
     class SuperTokenizer(BaseTokenizer):
-        """Subclass calling base Tokenizer."""
-
         def tokenize(self, text: str) -> list[Token]:
-            """Call super and return empty list."""
             super().tokenize(text)  # type: ignore[safe-super]
             return []
 
     class SuperEntityDetector(BaseEntityDetector):
-        """Subclass calling base EntityDetector."""
-
         def detect(self, tokens: list[Token]) -> list[Entity]:
-            """Call super and return empty list."""
             super().detect(tokens)  # type: ignore[safe-super]
             return []
 
     class SuperRewriter(BaseRewriter):
-        """Subclass calling base Rewriter."""
-
         def rewrite(self, text: str, entity_rewrites: dict[Entity, str]) -> str:
-            """Call super and return text."""
             super().rewrite(text, entity_rewrites)  # type: ignore[safe-super]
             return text
 
     class SuperParser(BaseParser):
-        """Subclass calling base Parser."""
-
         @property
         def entity_type(self) -> str:
-            """Call super and return mock type."""
             super().entity_type  # type: ignore[safe-super]
             return "super"
 
         def parse(self, entity: Entity) -> str:
-            """Call super and return text."""
             super().parse(entity)  # type: ignore[safe-super]
             return entity.text
 

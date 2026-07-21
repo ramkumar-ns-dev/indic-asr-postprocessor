@@ -1,0 +1,44 @@
+{
+  "script_range": "[\\u0B80-\\u0BFF\\w]+|[^\\s]",
+  "script_digits": {
+    "௦": "0",
+    "௧": "1",
+    "௨": "2",
+    "௩": "3",
+    "௪": "4",
+    "௫": "5",
+    "௬": "6",
+    "௭": "7",
+    "௮": "8",
+    "௯": "9"
+  },
+  "currency": {
+    "rupee_words": ["ரூபாய்", "ரூ", "rupees", "rs"],
+    "paise_words": ["பைசா", "paise"]
+  },
+  "time": {
+    "time_words": ["மணி", "நிமிடம்", "வினாடி", "காலை", "மாலை", "இரவு", "am", "pm"],
+    "period_words": ["am", "pm", "AM", "PM", "காலை", "மாலை", "இரவு"],
+    "modifiers": {},
+    "unit_words": ["மணி", "நிமிடம்", "வினாடி"],
+    "hour_connectors": ["மணி"],
+    "period_singles": ["am", "pm"],
+    "period_pairs": []
+  },
+  "decimal": {
+    "indicators": ["புள்ளி", "point"]
+  },
+  "percentage": {
+    "indicators": ["சதவீதம்", "percent"]
+  },
+  "phone": {
+    "context_words": ["போன்", "மொபைல்", "எண்", "phone", "mobile", "number"],
+    "plus_tokens": ["பிளஸ்", "plus", "+"],
+    "double_tokens": ["டபுள்", "double"],
+    "triple_tokens": ["ட்ரிபிள்", "triple"]
+  },
+  "otp": {
+    "context_words": ["otp", "ஓடிபி", "பின்", "pin"],
+    "phrases": ["verification code", "security code"]
+  }
+}

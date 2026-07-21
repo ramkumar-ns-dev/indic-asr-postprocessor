@@ -1,12 +1,14 @@
-"""Unit tests for the HindiTokenizer."""
+"""Unit tests for the HindiTokenizer, TeluguTokenizer, and IndicTokenizer."""
 
-from indic_itn import HindiTokenizer
+from indic_itn import HindiTokenizer, IndicTokenizer, TeluguTokenizer
 
 
 def test_tokenizer_empty_and_none() -> None:
     """Verify that empty or None text inputs return an empty token list."""
     tokenizer = HindiTokenizer()
     assert tokenizer.tokenize("") == []
+    te_tokenizer = TeluguTokenizer()
+    assert te_tokenizer.tokenize("") == []
 
 
 def test_tokenizer_basic_hindi() -> None:
@@ -34,25 +36,33 @@ def test_tokenizer_basic_hindi() -> None:
     assert tokens[1].end_offset == 8
 
 
+def test_tokenizer_basic_telugu() -> None:
+    """Verify tokenization of standard Telugu script text."""
+    tokenizer = TeluguTokenizer()
+    text = "తరగతి రెండు"
+    tokens = tokenizer.tokenize(text)
+
+    assert len(tokens) == 2
+    assert tokens[0].text == "తరగతి"
+    assert tokens[1].text == "రెండు"
+
+
+def test_indic_tokenizer_dispatch() -> None:
+    """Verify IndicTokenizer dispatching based on language code."""
+    hi_tok = IndicTokenizer(lang="hi")
+    tokens_hi = hi_tok.tokenize("कक्षा दो")
+    assert len(tokens_hi) == 2
+
+    te_tok = IndicTokenizer(lang="te")
+    tokens_te = te_tok.tokenize("తరగతి రెండు")
+    assert len(tokens_te) == 2
+
+
 def test_tokenizer_preserves_punctuation() -> None:
     """Verify that punctuation marks are split into separate tokens."""
     tokenizer = HindiTokenizer()
     text = 'कक्षा दो। राम ने कहा, "वह आएगा।"'
     tokens = tokenizer.tokenize(text)
-
-    # Expected tokens:
-    # 0: कक्षा (0-5)
-    # 1: दो (6-8)
-    # 2: । (8-9)
-    # 3: राम (10-13)
-    # 4: ने (14-16)
-    # 5: कहा (17-20)
-    # 6: , (20-21)
-    # 7: " (22-23)
-    # 8: वह (23-25)
-    # 9: आएगा (26-30)
-    # 10: । (30-31)
-    # 11: " (31-32)
 
     assert len(tokens) == 12
 
@@ -69,7 +79,6 @@ def test_tokenizer_preserves_punctuation() -> None:
     assert tokens[10].value == "।"
     assert tokens[11].value == '"'
 
-    # Verify exact boundaries for punctuation
     assert tokens[2].start_offset == 8
     assert tokens[2].end_offset == 9
 
@@ -86,6 +95,5 @@ def test_tokenizer_alphanumeric_and_mixed() -> None:
     text = "कक्षा 12a room नंबर 3"
     tokens = tokenizer.tokenize(text)
 
-    # Expected: "कक्षा", "12a", "room", "नंबर", "3"
     assert len(tokens) == 5
     assert [t.value for t in tokens] == ["कक्षा", "12a", "room", "नंबर", "3"]

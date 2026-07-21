@@ -1,22 +1,32 @@
-"""Parser for OTP (One-Time Password) entities in Hindi."""
+"""Parser for OTP entities in Indic languages (Hindi, Telugu, etc.)."""
 
 from indic_itn.base import Entity
-from indic_itn.loader import load_hindi_resource
+from indic_itn.loader import load_resource
 from indic_itn.parsers.base import BaseParser
-from indic_itn.tokenizer import HindiTokenizer
+from indic_itn.tokenizer import IndicTokenizer
 
 
 class OtpParser(BaseParser):
     """Parser to format spoken OTP codes into digit sequences."""
 
-    def __init__(self) -> None:
-        """Initializes the OtpParser by loading Hindi number dictionaries."""
-        numbers_res = load_hindi_resource("numbers")
+    def __init__(self, lang: str = "hi") -> None:
+        """Initializes OtpParser by loading language number dictionaries.
 
+        Args:
+            lang: Language code ("hi", "te", etc.). Defaults to "hi".
+        """
+        self.lang = lang
+        self._tokenizer = IndicTokenizer(lang=lang)
+
+        keywords_res = load_resource(lang, "keywords")
+        self._script_digits: dict[str, str] = keywords_res.get("script_digits", {})
+
+        numbers_res = load_resource(lang, "numbers")
         self._word_to_digit: dict[str, str] = {}
         for category in ["digits", "numbers", "tens"]:
-            for word, val in numbers_res[category].items():
-                self._word_to_digit[word] = str(val)
+            if category in numbers_res:
+                for word, val in numbers_res[category].items():
+                    self._word_to_digit[word] = str(val)
 
     @property
     def entity_type(self) -> str:
@@ -36,8 +46,7 @@ class OtpParser(BaseParser):
         Returns:
             The digit sequence representing the OTP.
         """
-        tokenizer = HindiTokenizer()
-        tokens = [t.text for t in tokenizer.tokenize(entity.text)]
+        tokens = [t.text for t in self._tokenizer.tokenize(entity.text)]
 
         result_digits: list[str] = []
         for token in tokens:
@@ -45,22 +54,10 @@ class OtpParser(BaseParser):
             if token in self._word_to_digit:
                 digit_str = self._word_to_digit[token]
             else:
-                dev_digits = {
-                    "०": "0",
-                    "१": "1",
-                    "२": "2",
-                    "३": "3",
-                    "४": "4",
-                    "५": "5",
-                    "६": "6",
-                    "७": "7",
-                    "८": "8",
-                    "९": "9",
-                }
                 mapped_chars = []
                 for c in token:
-                    if c in dev_digits:
-                        mapped_chars.append(dev_digits[c])
+                    if c in self._script_digits:
+                        mapped_chars.append(self._script_digits[c])
                     elif c.isdigit():
                         mapped_chars.append(c)
                 if mapped_chars:
@@ -70,3 +67,19 @@ class OtpParser(BaseParser):
                 result_digits.append(digit_str)
 
         return "".join(result_digits)
+
+
+class HindiOtpParser(OtpParser):
+    """Hindi-specific OTP parser."""
+
+    def __init__(self) -> None:
+        """Initializes HindiOtpParser."""
+        super().__init__(lang="hi")
+
+
+class TeluguOtpParser(OtpParser):
+    """Telugu-specific OTP parser."""
+
+    def __init__(self) -> None:
+        """Initializes TeluguOtpParser."""
+        super().__init__(lang="te")

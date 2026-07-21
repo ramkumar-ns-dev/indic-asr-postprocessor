@@ -1,24 +1,28 @@
-"""Parser for percentage entities in Hindi."""
+"""Parser for percentage entities in Indic languages (Hindi, Telugu, etc.)."""
 
 from indic_itn.base import Entity
+from indic_itn.loader import load_resource
 from indic_itn.parsers.base import BaseParser
 from indic_itn.parsers.number import NumberParser
-from indic_itn.tokenizer import HindiTokenizer
+from indic_itn.tokenizer import IndicTokenizer
 
 
 class PercentageParser(BaseParser):
     """Parser to format spoken percentage expressions into '%' notation."""
 
-    def __init__(self) -> None:
-        """Initializes the PercentageParser by loading number parser."""
-        self._number_parser = NumberParser()
-        self._percentage_indicators = {
-            "प्रतिशत",
-            "फीसदी",
-            "फीसदि",
-            "percent",
-            "percentage",
-        }
+    def __init__(self, lang: str = "hi") -> None:
+        """Initializes PercentageParser by loading number parser and indicators.
+
+        Args:
+            lang: Language code ("hi", "te", etc.). Defaults to "hi".
+        """
+        self.lang = lang
+        self._tokenizer = IndicTokenizer(lang=lang)
+        self._number_parser = NumberParser(lang=lang)
+
+        keywords_res = load_resource(lang, "keywords")
+        pct_kw = keywords_res.get("percentage", {})
+        self._percentage_indicators = set(pct_kw.get("indicators", []))
 
     @property
     def entity_type(self) -> str:
@@ -38,8 +42,7 @@ class PercentageParser(BaseParser):
         Returns:
             The normalized percentage string.
         """
-        tokenizer = HindiTokenizer()
-        tokens = [t.text for t in tokenizer.tokenize(entity.text)]
+        tokens = [t.text for t in self._tokenizer.tokenize(entity.text)]
 
         # Find the indicator token index
         split_idx = -1
@@ -58,3 +61,19 @@ class PercentageParser(BaseParser):
             Entity(num_str, "number", 0, len(num_str))
         )
         return f"{parsed_num}%"
+
+
+class HindiPercentageParser(PercentageParser):
+    """Hindi-specific percentage parser."""
+
+    def __init__(self) -> None:
+        """Initializes HindiPercentageParser."""
+        super().__init__(lang="hi")
+
+
+class TeluguPercentageParser(PercentageParser):
+    """Telugu-specific percentage parser."""
+
+    def __init__(self) -> None:
+        """Initializes TeluguPercentageParser."""
+        super().__init__(lang="te")

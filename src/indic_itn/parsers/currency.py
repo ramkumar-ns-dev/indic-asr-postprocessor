@@ -1,28 +1,29 @@
-"""Parser for currency entities in Hindi."""
+"""Parser for currency entities in Indic languages (Hindi, Telugu, etc.)."""
 
 from indic_itn.base import Entity
+from indic_itn.loader import load_resource
 from indic_itn.parsers.base import BaseParser
 from indic_itn.parsers.number import NumberParser
-from indic_itn.tokenizer import HindiTokenizer
+from indic_itn.tokenizer import IndicTokenizer
 
 
 class CurrencyParser(BaseParser):
     """Parser to format spoken currency values into standard currency notation."""
 
-    def __init__(self) -> None:
-        """Initializes the CurrencyParser with an internal NumberParser."""
-        self._number_parser = NumberParser()
-        self._rupee_words = {
-            "रुपया",
-            "रुपये",
-            "रुपए",
-            "रु",
-            "रू",
-            "rupees",
-            "rupee",
-            "rs",
-        }
-        self._paise_words = {"पैसे", "पैसा", "paise", "paisa"}
+    def __init__(self, lang: str = "hi") -> None:
+        """Initializes CurrencyParser with language-specific indicator words.
+
+        Args:
+            lang: Language code ("hi", "te", etc.). Defaults to "hi".
+        """
+        self.lang = lang
+        self._tokenizer = IndicTokenizer(lang=lang)
+        self._number_parser = NumberParser(lang=lang)
+
+        keywords_res = load_resource(lang, "keywords")
+        curr_kw = keywords_res.get("currency", {})
+        self._rupee_words = set(curr_kw.get("rupee_words", []))
+        self._paise_words = set(curr_kw.get("paise_words", []))
 
     @property
     def entity_type(self) -> str:
@@ -42,8 +43,7 @@ class CurrencyParser(BaseParser):
         Returns:
             The formatted currency string.
         """
-        tokenizer = HindiTokenizer()
-        tokens = [t.text for t in tokenizer.tokenize(entity.text)]
+        tokens = [t.text for t in self._tokenizer.tokenize(entity.text)]
 
         # Find rupee and paise segments using indicators
         rupee_idx = -1
@@ -103,3 +103,19 @@ class CurrencyParser(BaseParser):
 
         # Fallback if both are 0
         return "₹0"
+
+
+class HindiCurrencyParser(CurrencyParser):
+    """Hindi-specific currency parser."""
+
+    def __init__(self) -> None:
+        """Initializes HindiCurrencyParser."""
+        super().__init__(lang="hi")
+
+
+class TeluguCurrencyParser(CurrencyParser):
+    """Telugu-specific currency parser."""
+
+    def __init__(self) -> None:
+        """Initializes TeluguCurrencyParser."""
+        super().__init__(lang="te")

@@ -1,32 +1,36 @@
-"""Parser for decimal entities in Hindi."""
+"""Parser for decimal entities in Indic languages (Hindi, Telugu, etc.)."""
 
 from indic_itn.base import Entity
-from indic_itn.loader import load_hindi_resource
+from indic_itn.loader import load_resource
 from indic_itn.parsers.base import BaseParser
 from indic_itn.parsers.number import NumberParser
-from indic_itn.tokenizer import HindiTokenizer
+from indic_itn.tokenizer import IndicTokenizer
 
 
 class DecimalParser(BaseParser):
     """Parser to format spoken decimal values into digit notation."""
 
-    def __init__(self) -> None:
-        """Initializes the DecimalParser by loading Hindi number dictionaries."""
-        self._number_parser = NumberParser()
-        self._decimal_indicators = {
-            "दशमलव",
-            "दशमलब",
-            "पॉइंट",
-            "पॉइन्ट",
-            "point",
-            "decimal",
-        }
+    def __init__(self, lang: str = "hi") -> None:
+        """Initializes DecimalParser by loading language number dictionaries.
 
-        numbers_res = load_hindi_resource("numbers")
+        Args:
+            lang: Language code ("hi", "te", etc.). Defaults to "hi".
+        """
+        self.lang = lang
+        self._tokenizer = IndicTokenizer(lang=lang)
+        self._number_parser = NumberParser(lang=lang)
+
+        keywords_res = load_resource(lang, "keywords")
+        dec_kw = keywords_res.get("decimal", {})
+        self._decimal_indicators = set(dec_kw.get("indicators", []))
+        self._script_digits: dict[str, str] = keywords_res.get("script_digits", {})
+
+        numbers_res = load_resource(lang, "numbers")
         self._word_to_digit: dict[str, str] = {}
         for category in ["digits", "numbers", "tens"]:
-            for word, val in numbers_res[category].items():
-                self._word_to_digit[word] = str(val)
+            if category in numbers_res:
+                for word, val in numbers_res[category].items():
+                    self._word_to_digit[word] = str(val)
 
     @property
     def entity_type(self) -> str:
@@ -46,8 +50,7 @@ class DecimalParser(BaseParser):
         Returns:
             The formatted decimal string.
         """
-        tokenizer = HindiTokenizer()
-        tokens = [t.text for t in tokenizer.tokenize(entity.text)]
+        tokens = [t.text for t in self._tokenizer.tokenize(entity.text)]
 
         # Find the decimal indicator token
         split_idx = -1
@@ -77,22 +80,10 @@ class DecimalParser(BaseParser):
             if t in self._word_to_digit:
                 fractional_parts.append(self._word_to_digit[t])
             else:
-                dev_digits = {
-                    "०": "0",
-                    "१": "1",
-                    "२": "2",
-                    "३": "3",
-                    "४": "4",
-                    "५": "5",
-                    "६": "6",
-                    "७": "7",
-                    "८": "8",
-                    "९": "9",
-                }
                 mapped_chars = []
                 for c in t:
-                    if c in dev_digits:
-                        mapped_chars.append(dev_digits[c])
+                    if c in self._script_digits:
+                        mapped_chars.append(self._script_digits[c])
                     elif c.isdigit():
                         mapped_chars.append(c)
                 if mapped_chars:
@@ -101,3 +92,19 @@ class DecimalParser(BaseParser):
         fractional_str = "".join(fractional_parts) if fractional_parts else "0"
 
         return f"{integer_str}.{fractional_str}"
+
+
+class HindiDecimalParser(DecimalParser):
+    """Hindi-specific decimal parser."""
+
+    def __init__(self) -> None:
+        """Initializes HindiDecimalParser."""
+        super().__init__(lang="hi")
+
+
+class TeluguDecimalParser(DecimalParser):
+    """Telugu-specific decimal parser."""
+
+    def __init__(self) -> None:
+        """Initializes TeluguDecimalParser."""
+        super().__init__(lang="te")

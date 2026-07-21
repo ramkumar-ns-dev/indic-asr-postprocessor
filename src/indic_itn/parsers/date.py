@@ -1,20 +1,27 @@
-"""Parser for date entities in Hindi."""
+"""Parser for date entities in Indic languages (Hindi, Telugu, etc.)."""
 
 from indic_itn.base import Entity
-from indic_itn.loader import load_hindi_resource
+from indic_itn.loader import load_resource
 from indic_itn.parsers.base import BaseParser
 from indic_itn.parsers.number import NumberParser
-from indic_itn.tokenizer import HindiTokenizer
+from indic_itn.tokenizer import IndicTokenizer
 
 
 class DateParser(BaseParser):
     """Parser to format spoken dates into standardized representations."""
 
-    def __init__(self) -> None:
-        """Initializes the DateParser by loading temporal resources."""
-        self._number_parser = NumberParser()
-        temporal_res = load_hindi_resource("temporal")
-        self._months = set(temporal_res["months"].keys())
+    def __init__(self, lang: str = "hi") -> None:
+        """Initializes DateParser by loading temporal resources.
+
+        Args:
+            lang: Language code ("hi", "te", etc.). Defaults to "hi".
+        """
+        self.lang = lang
+        self._tokenizer = IndicTokenizer(lang=lang)
+        self._number_parser = NumberParser(lang=lang)
+
+        temporal_res = load_resource(lang, "temporal")
+        self._months = set(temporal_res.get("months", {}).keys())
 
     @property
     def entity_type(self) -> str:
@@ -34,8 +41,7 @@ class DateParser(BaseParser):
         Returns:
             The normalized date string.
         """
-        tokenizer = HindiTokenizer()
-        tokens = [t.text for t in tokenizer.tokenize(entity.text)]
+        tokens = [t.text for t in self._tokenizer.tokenize(entity.text)]
 
         # Find month token index
         month_idx = -1
@@ -52,7 +58,7 @@ class DateParser(BaseParser):
         right_tokens = tokens[month_idx + 1 :]
         month_word = tokens[month_idx]
 
-        # Scenario 1: Month is preceded by Day (e.g. पच्चीस दिसंबर दो हजार पच्चीस)
+        # Scenario 1: Month is preceded by Day (e.g. పచ్చిస్ డిసెంబర్ రెండు వేల ఇరవై ఐదు)
         if left_tokens:
             day_str = " ".join(left_tokens)
             day_num = self._number_parser.parse(
@@ -67,7 +73,7 @@ class DateParser(BaseParser):
                 return f"{day_num} {month_word} {year_num}"
             return f"{day_num} {month_word}"
 
-        # Scenario 2: Month is followed by Day (e.g. दिसंबर पच्चीस)
+        # Scenario 2: Month is followed by Day (e.g. డిసెంబర్ ఇరవై ఐదు)
         if right_tokens:
             day_str = " ".join(right_tokens)
             day_num = self._number_parser.parse(
@@ -76,3 +82,19 @@ class DateParser(BaseParser):
             return f"{month_word} {day_num}"
 
         return month_word
+
+
+class HindiDateParser(DateParser):
+    """Hindi-specific date parser."""
+
+    def __init__(self) -> None:
+        """Initializes HindiDateParser."""
+        super().__init__(lang="hi")
+
+
+class TeluguDateParser(DateParser):
+    """Telugu-specific date parser."""
+
+    def __init__(self) -> None:
+        """Initializes TeluguDateParser."""
+        super().__init__(lang="te")

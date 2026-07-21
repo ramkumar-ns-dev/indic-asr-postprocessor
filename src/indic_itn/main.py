@@ -7,7 +7,7 @@ from indic_itn.base import (
     Entity,
     Token,
 )
-from indic_itn.detector import HindiEntityDetector
+from indic_itn.detector import IndicEntityDetector
 from indic_itn.parsers import (
     BaseParser,
     CurrencyParser,
@@ -20,7 +20,7 @@ from indic_itn.parsers import (
     TimeParser,
 )
 from indic_itn.rewriter import SimpleRewriter
-from indic_itn.tokenizer import HindiTokenizer
+from indic_itn.tokenizer import IndicTokenizer
 
 
 class DummyTokenizer(BaseTokenizer):
@@ -37,7 +37,6 @@ class DummyTokenizer(BaseTokenizer):
         """
         tokens = []
         start = 0
-        # Simple whitespace splitting logic to build valid Token structures
         for word in text.split():
             start_idx = text.find(word, start)
             end_idx = start_idx + len(word)
@@ -61,45 +60,41 @@ class DummyEntityDetector(BaseEntityDetector):
         return []
 
 
-class HindiITN:
-    """Orchestrator for the Hindi Inverse Text Normalization (ITN) pipeline.
-
-    This class coordinates the workflow:
-    Input Text -> Tokenizer -> Entity Detector -> Parser routing -> Rewriter -> Output.
-    """
+class IndicITN:
+    """Unified data-driven pipeline orchestrator supporting Indic languages."""
 
     def __init__(
         self,
+        lang: str = "hi",
         tokenizer: BaseTokenizer | None = None,
         detector: BaseEntityDetector | None = None,
         parsers: list[BaseParser] | None = None,
         rewriter: BaseRewriter | None = None,
     ) -> None:
-        """Initializes the Hindi ITN pipeline with its component stages.
+        """Initializes IndicITN orchestrator for specified language code.
 
         Args:
-            tokenizer: Custom tokenizer. Fallback is DummyTokenizer.
-            detector: Custom entity detector. Fallback is DummyEntityDetector.
-            parsers: Custom list of parser modules. If None, instantiates all
-                default parsers (Number, Phone, OTP, Currency, Date, Time,
-                Percentage, Decimal).
-            rewriter: Custom rewriter. Fallback is SimpleRewriter.
+            lang: Language code ("hi", "te", "ta", etc.). Defaults to "hi".
+            tokenizer: Optional custom tokenizer. Default is IndicTokenizer.
+            detector: Optional custom entity detector. Default is detector for lang.
+            parsers: Optional custom list of parsers. Default is parsers for lang.
+            rewriter: Optional custom rewriter. Default is SimpleRewriter.
         """
-        self.tokenizer = tokenizer or HindiTokenizer()
-        self.detector = detector or HindiEntityDetector()
+        self.lang = lang
+        self.tokenizer = tokenizer or IndicTokenizer(lang=lang)
+        self.detector = detector or IndicEntityDetector(lang=lang)
         self.rewriter = rewriter or SimpleRewriter()
 
-        # Register parsers
         if parsers is None:
             parsers = [
-                NumberParser(),
-                PhoneParser(),
-                OtpParser(),
-                CurrencyParser(),
-                DateParser(),
-                TimeParser(),
-                PercentageParser(),
-                DecimalParser(),
+                NumberParser(lang=lang),
+                PhoneParser(lang=lang),
+                OtpParser(lang=lang),
+                CurrencyParser(lang=lang),
+                DateParser(lang=lang),
+                TimeParser(lang=lang),
+                PercentageParser(lang=lang),
+                DecimalParser(lang=lang),
             ]
 
         self.parsers_map: dict[str, BaseParser] = {
@@ -107,7 +102,7 @@ class HindiITN:
         }
 
     def normalize(self, text: str) -> str:
-        """Normalize spoken Hindi ASR output.
+        """Normalize spoken ASR output for the configured language.
 
         Args:
             text: The spoken input text.
@@ -118,13 +113,9 @@ class HindiITN:
         if not text:
             return text
 
-        # 1. Tokenization
         tokens = self.tokenizer.tokenize(text)
-
-        # 2. Entity Detection
         entities = self.detector.detect(tokens)
 
-        # 3. Parsing (routing entities to their registered parser)
         entity_rewrites: dict[Entity, str] = {}
         for entity in entities:
             parser = self.parsers_map.get(entity.entity_type)
@@ -134,5 +125,64 @@ class HindiITN:
                 normalized_val = entity.text
             entity_rewrites[entity] = normalized_val
 
-        # 4. Rewriting
         return self.rewriter.rewrite(text, entity_rewrites)
+
+
+class HindiITN(IndicITN):
+    """Orchestrator for the Hindi Inverse Text Normalization (ITN) pipeline."""
+
+    def __init__(
+        self,
+        tokenizer: BaseTokenizer | None = None,
+        detector: BaseEntityDetector | None = None,
+        parsers: list[BaseParser] | None = None,
+        rewriter: BaseRewriter | None = None,
+    ) -> None:
+        """Initializes HindiITN."""
+        super().__init__(
+            lang="hi",
+            tokenizer=tokenizer,
+            detector=detector,
+            parsers=parsers,
+            rewriter=rewriter,
+        )
+
+
+class TeluguITN(IndicITN):
+    """Orchestrator for the Telugu Inverse Text Normalization (ITN) pipeline."""
+
+    def __init__(
+        self,
+        tokenizer: BaseTokenizer | None = None,
+        detector: BaseEntityDetector | None = None,
+        parsers: list[BaseParser] | None = None,
+        rewriter: BaseRewriter | None = None,
+    ) -> None:
+        """Initializes TeluguITN."""
+        super().__init__(
+            lang="te",
+            tokenizer=tokenizer,
+            detector=detector,
+            parsers=parsers,
+            rewriter=rewriter,
+        )
+
+
+class KannadaITN(IndicITN):
+    """Orchestrator for the Kannada Inverse Text Normalization (ITN) pipeline."""
+
+    def __init__(
+        self,
+        tokenizer: BaseTokenizer | None = None,
+        detector: BaseEntityDetector | None = None,
+        parsers: list[BaseParser] | None = None,
+        rewriter: BaseRewriter | None = None,
+    ) -> None:
+        """Initializes KannadaITN."""
+        super().__init__(
+            lang="kn",
+            tokenizer=tokenizer,
+            detector=detector,
+            parsers=parsers,
+            rewriter=rewriter,
+        )

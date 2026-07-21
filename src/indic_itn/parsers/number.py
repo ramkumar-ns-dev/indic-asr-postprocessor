@@ -1,39 +1,45 @@
-"""Parser for numerical entities in Hindi."""
+"""Parser for numerical entities in Indic languages (Hindi, Telugu, etc.)."""
 
 from indic_itn.base import Entity
-from indic_itn.loader import load_hindi_resource
+from indic_itn.loader import load_resource
 from indic_itn.parsers.base import BaseParser
-from indic_itn.tokenizer import HindiTokenizer
+from indic_itn.tokenizer import IndicTokenizer
 
 
 class NumberParser(BaseParser):
-    """Parser to convert spoken Hindi numbers into digits."""
+    """Parser to convert spoken Indic numbers into digits."""
 
-    def __init__(self) -> None:
-        """Initializes the NumberParser by loading Hindi number dictionaries."""
-        numbers_res = load_hindi_resource("numbers")
-        ordinals_res = load_hindi_resource("ordinals")
+    def __init__(self, lang: str = "hi") -> None:
+        """Initializes the NumberParser by loading language number dictionaries.
+
+        Args:
+            lang: Language code ("hi", "te", etc.). Defaults to "hi".
+        """
+        self.lang = lang
+        self._tokenizer = IndicTokenizer(lang=lang)
+
+        numbers_res = load_resource(lang, "numbers")
+        ordinals_res = load_resource(lang, "ordinals")
 
         self._word_to_val: dict[str, int] = {}
         for category in ["digits", "numbers", "tens"]:
-            for word, val in numbers_res[category].items():
-                self._word_to_val[word] = val
+            if category in numbers_res:
+                for word, val in numbers_res[category].items():
+                    self._word_to_val[word] = val
 
-        for word, val in ordinals_res["ordinals"].items():
+        for word, val in ordinals_res.get("ordinals", {}).items():
             self._word_to_val[word] = val
 
-        self._multipliers: dict[str, int] = {
-            "सौ": 100,
-            "सैकड़ा": 100,
-            "सैकड़ा": 100,
-            "हज़ार": 1000,
-            "हजार": 1000,
-            "के": 1000,
-            "लाख": 100000,
-            "करोड़": 10000000,
-            "करोड": 10000000,
-            "करौड़": 10000000,
-        }
+        # Dynamically build multipliers dictionary from resources
+        self._multipliers: dict[str, int] = {}
+        for key, val in numbers_res.get("hundreds", {}).items():
+            self._multipliers[key] = val
+        for key, val in numbers_res.get("multipliers", {}).items():
+            self._multipliers[key] = val
+        for key, val in numbers_res.get("lakh", {}).items():
+            self._multipliers[key] = val
+        for key, val in numbers_res.get("crore", {}).items():
+            self._multipliers[key] = val
 
     @property
     def entity_type(self) -> str:
@@ -60,7 +66,7 @@ class NumberParser(BaseParser):
         return 0
 
     def parse(self, entity: Entity) -> str:
-        """Parse spoken Hindi numbers to digits.
+        """Parse spoken numbers to digits.
 
         Args:
             entity: The detected numerical Entity.
@@ -68,8 +74,7 @@ class NumberParser(BaseParser):
         Returns:
             The numeric string representation.
         """
-        tokenizer = HindiTokenizer()
-        tokens = [t.text for t in tokenizer.tokenize(entity.text)]
+        tokens = [t.text for t in self._tokenizer.tokenize(entity.text)]
 
         if not tokens:
             return "0"
@@ -94,3 +99,19 @@ class NumberParser(BaseParser):
 
         grand_total += accumulated_value
         return str(grand_total)
+
+
+class HindiNumberParser(NumberParser):
+    """Hindi-specific number parser."""
+
+    def __init__(self) -> None:
+        """Initializes HindiNumberParser."""
+        super().__init__(lang="hi")
+
+
+class TeluguNumberParser(NumberParser):
+    """Telugu-specific number parser."""
+
+    def __init__(self) -> None:
+        """Initializes TeluguNumberParser."""
+        super().__init__(lang="te")
