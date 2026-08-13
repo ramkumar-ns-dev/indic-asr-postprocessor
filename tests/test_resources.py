@@ -61,3 +61,16 @@ def test_load_invalid_resource() -> None:
         load_hindi_resource("non_existent_file")
     with pytest.raises(FileNotFoundError):
         load_telugu_resource("non_existent_file")
+
+
+def test_get_supported_languages() -> None:
+    """Verify that get_supported_languages returns available language codes."""
+    from indic_itn import IndicITN, get_supported_languages
+
+    langs = get_supported_languages()
+    assert isinstance(langs, list)
+    assert "hi" in langs
+    assert "te" in langs
+    assert "kn" in langs
+    assert "ta" in langs
+    assert IndicITN.get_supported_languages() == langs

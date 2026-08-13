@@ -1,4 +1,4 @@
-# indic-itn (v0.2.0)
+# indic-itn (v0.2.1)
 
 Inverse Text Normalization (ITN) for Indic languages (Hindi, Telugu, Kannada, etc.).
 
@@ -79,6 +79,20 @@ hi_itn = IndicITN(lang="hi")
 te_itn = IndicITN(lang="te")
 kn_itn = IndicITN(lang="kn")
 ta_itn = IndicITN(lang="ta")  # Tamil
+```
+
+### 5. Checking Supported Languages Programmatically
+
+```python
+from indic_itn import IndicITN, get_supported_languages
+
+# Call classmethod on IndicITN
+print(IndicITN.get_supported_languages())
+# Output: ['hi', 'kn', 'ta', 'te']
+
+# Or call top-level utility function
+print(get_supported_languages())
+# Output: ['hi', 'kn', 'ta', 'te']
 ```
 
 ---

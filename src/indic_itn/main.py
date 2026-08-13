@@ -101,6 +101,17 @@ class IndicITN:
             parser.entity_type: parser for parser in parsers
         }
 
+    @classmethod
+    def get_supported_languages(cls) -> list[str]:
+        """Return a list of supported 2-letter language codes.
+
+        Returns:
+            List of supported language codes (e.g. ["hi", "kn", "ta", "te"]).
+        """
+        from indic_itn.loader import get_supported_languages
+
+        return get_supported_languages()
+
     def normalize(self, text: str) -> str:
         """Normalize spoken ASR output for the configured language.
 

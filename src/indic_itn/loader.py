@@ -22,6 +22,22 @@ def load_resource(lang: str, name: str) -> dict[str, Any]:
     return data
 
 
+def get_supported_languages() -> list[str]:
+    """Get a list of supported language codes based on available resources.
+
+    Returns:
+        A sorted list of supported 2-letter ISO language codes
+        (e.g., ["hi", "kn", "ta", "te"]).
+    """
+    resource_dir = files("indic_itn").joinpath("resources")
+    supported = []
+    if resource_dir.is_dir():
+        for item in resource_dir.iterdir():
+            if item.is_dir() and not item.name.startswith(("_", ".")):
+                supported.append(item.name)
+    return sorted(supported)
+
+
 def load_hindi_resource(name: str) -> dict[str, Any]:
     """Load a Devanagari Hindi JSON resource dictionary.
 

@@ -13,6 +13,7 @@ from indic_itn.detector import (
     KannadaEntityDetector,
     TeluguEntityDetector,
 )
+from indic_itn.loader import get_supported_languages
 from indic_itn.main import HindiITN, IndicITN, KannadaITN, TeluguITN
 from indic_itn.tokenizer import (
     HindiTokenizer,
@@ -21,7 +22,7 @@ from indic_itn.tokenizer import (
     TeluguTokenizer,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 __all__ = [
     "BaseEntityDetector",
     "BaseParser",
@@ -41,4 +42,5 @@ __all__ = [
     "TeluguITN",
     "TeluguTokenizer",
     "Token",
+    "get_supported_languages",
 ]
