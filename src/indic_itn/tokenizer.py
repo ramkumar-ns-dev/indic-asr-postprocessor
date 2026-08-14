@@ -51,7 +51,7 @@ class IndicTokenizer(RegexTokenizer):
         self.lang = lang
         keywords_res = load_resource(lang, "keywords")
         script_pattern = keywords_res.get(
-            "script_range", r"[\u0900-\u0963\u0966-\u097F\w]+|[^\s]"
+            "script_range", r"[\u0900-\u0963\u0966-\u0D7F\w]+|[^\s]"
         )
         super().__init__(re.compile(script_pattern))
 
@@ -78,3 +78,11 @@ class KannadaTokenizer(IndicTokenizer):
     def __init__(self) -> None:
         """Initializes KannadaTokenizer."""
         super().__init__(lang="kn")
+
+
+class TamilTokenizer(IndicTokenizer):
+    """Tamil-script-aware tokenizer for Tamil ASR text."""
+
+    def __init__(self) -> None:
+        """Initializes TamilTokenizer."""
+        super().__init__(lang="ta")

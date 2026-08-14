@@ -60,16 +60,28 @@ class CurrencyParser(BaseParser):
         has_rupee_word = rupee_idx != -1
 
         if rupee_idx != -1 and paise_idx != -1:
-            if rupee_idx < paise_idx:
+            if rupee_idx == 0:
+                rupee_tokens = tokens[1:paise_idx]
+                paise_tokens = tokens[paise_idx + 1 :]
+            elif paise_idx == 0:
+                paise_tokens = tokens[1:rupee_idx]
+                rupee_tokens = tokens[rupee_idx + 1 :]
+            elif rupee_idx < paise_idx:
                 rupee_tokens = tokens[:rupee_idx]
                 paise_tokens = tokens[rupee_idx + 1 : paise_idx]
             else:
                 paise_tokens = tokens[:paise_idx]
                 rupee_tokens = tokens[paise_idx + 1 : rupee_idx]
         elif rupee_idx != -1:
-            rupee_tokens = tokens[:rupee_idx]
+            if rupee_idx == 0:
+                rupee_tokens = tokens[1:]
+            else:
+                rupee_tokens = tokens[:rupee_idx]
         elif paise_idx != -1:
-            paise_tokens = tokens[:paise_idx]
+            if paise_idx == 0:
+                paise_tokens = tokens[1:]
+            else:
+                paise_tokens = tokens[:paise_idx]
         else:
             rupee_tokens = tokens
 
@@ -119,3 +131,19 @@ class TeluguCurrencyParser(CurrencyParser):
     def __init__(self) -> None:
         """Initializes TeluguCurrencyParser."""
         super().__init__(lang="te")
+
+
+class KannadaCurrencyParser(CurrencyParser):
+    """Kannada-specific currency parser."""
+
+    def __init__(self) -> None:
+        """Initializes KannadaCurrencyParser."""
+        super().__init__(lang="kn")
+
+
+class TamilCurrencyParser(CurrencyParser):
+    """Tamil-specific currency parser."""
+
+    def __init__(self) -> None:
+        """Initializes TamilCurrencyParser."""
+        super().__init__(lang="ta")

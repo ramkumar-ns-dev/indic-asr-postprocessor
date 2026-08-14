@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "indic-itn"
-version = "0.2.1"
+version = "0.2.7"
 description = "Inverse Text Normalization (ITN) for Indic languages"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -61,6 +61,8 @@ ignore = [
     "D100", # Missing docstring in public module
     "D104", # Missing docstring in public package
     "RUF001", # Ambiguous unicode characters (e.g. Devanagari zero '०' lookalike warning)
+    "RUF002", # Ambiguous unicode characters in docstrings
+    "E501", # Line too long
 ]
 
 [tool.ruff.lint.pydocstyle]

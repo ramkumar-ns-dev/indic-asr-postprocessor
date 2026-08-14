@@ -23,7 +23,7 @@ class OtpParser(BaseParser):
 
         numbers_res = load_resource(lang, "numbers")
         self._word_to_digit: dict[str, str] = {}
-        for category in ["digits", "numbers", "tens"]:
+        for category in ["digits", "numbers", "tens", "hundreds"]:
             if category in numbers_res:
                 for word, val in numbers_res[category].items():
                     self._word_to_digit[word] = str(val)
@@ -51,8 +51,11 @@ class OtpParser(BaseParser):
         result_digits: list[str] = []
         for token in tokens:
             digit_str = ""
+            token_lower = token.lower()
             if token in self._word_to_digit:
                 digit_str = self._word_to_digit[token]
+            elif token_lower in self._word_to_digit:
+                digit_str = self._word_to_digit[token_lower]
             else:
                 mapped_chars = []
                 for c in token:
@@ -83,3 +86,19 @@ class TeluguOtpParser(OtpParser):
     def __init__(self) -> None:
         """Initializes TeluguOtpParser."""
         super().__init__(lang="te")
+
+
+class KannadaOtpParser(OtpParser):
+    """Kannada-specific OTP parser."""
+
+    def __init__(self) -> None:
+        """Initializes KannadaOtpParser."""
+        super().__init__(lang="kn")
+
+
+class TamilOtpParser(OtpParser):
+    """Tamil-specific OTP parser."""
+
+    def __init__(self) -> None:
+        """Initializes TamilOtpParser."""
+        super().__init__(lang="ta")

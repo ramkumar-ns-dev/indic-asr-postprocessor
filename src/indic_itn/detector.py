@@ -40,8 +40,11 @@ class IndicEntityDetector(BaseEntityDetector):
             | set(numbers_res.get("crore", {}).keys())
         )
 
+        self._ordinals = set(ordinals_res.get("ordinals", {}).keys())
         self._months = set(temporal_res.get("months", {}).keys())
+        self._months_lower = {k.lower(): k for k in self._months}
         self._weekdays = set(temporal_res.get("weekdays", {}).keys())
+        self._date_words = set(w.lower() for w in temporal_res.get("date_words", []))
 
         # Load keyword sets from keywords.json (data-driven, 0 hardcoded if/else logic)
         curr_kw = keywords_res.get("currency", {})
@@ -99,11 +102,29 @@ class IndicEntityDetector(BaseEntityDetector):
     def _is_num(self, token: Token) -> bool:
         """Check if a token represents a digit or a number word."""
         text = token.text
+        text_lower = text.lower()
+        clean_ord = re.sub(
+            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें)$",
+            "",
+            text_lower,
+        )
         return (
             text.isdigit()
             or text in self._numbers
+            or text_lower in self._numbers
             or text in self._digits
+            or text_lower in self._digits
+            or text in self._ordinals
+            or text_lower in self._ordinals
             or text.replace(".", "", 1).isdigit()
+            or (
+                clean_ord != ""
+                and (
+                    clean_ord.isdigit()
+                    or clean_ord in self._numbers
+                    or clean_ord in self._ordinals
+                )
+            )
         )
 
     def _get_num_sequence_len(self, tokens: list[Token], start_idx: int) -> int:
@@ -174,7 +195,7 @@ class IndicEntityDetector(BaseEntityDetector):
                     continue
 
             # 2. Standalone Weekday
-            if token.text in self._weekdays:
+            if token.text in self._weekdays or token.text.lower() in self._weekdays:
                 entities.append(make_entity(i, i + 1, "date"))
                 i += 1
                 continue
@@ -209,6 +230,17 @@ class IndicEntityDetector(BaseEntityDetector):
                 sub_num_len = self._get_num_sequence_len(tokens, i + 2)
                 entities.append(make_entity(i, i + 2 + sub_num_len, "time"))
                 i = i + 2 + sub_num_len
+                continue
+
+            # Currency: [Currency] [NumSequence] (e.g. "rs 500", "rupees 500", "₹ 500")
+            if (
+                token.text.lower() in self._currency_words
+                and i + 1 < n
+                and self._is_num(tokens[i + 1])
+            ):
+                sub_num_len = self._get_num_sequence_len(tokens, i + 1)
+                entities.append(make_entity(i, i + 1 + sub_num_len, "currency"))
+                i = i + 1 + sub_num_len
                 continue
 
             # Retrieve number sequences
@@ -275,7 +307,10 @@ class IndicEntityDetector(BaseEntityDetector):
                 # E. Date: [NumSequence] [Month] [NumSequence]
                 if (
                     next_idx + 1 < n
-                    and tokens[next_idx].text in self._months
+                    and (
+                        tokens[next_idx].text in self._months
+                        or tokens[next_idx].text.lower() in self._months
+                    )
                     and self._is_num(tokens[next_idx + 1])
                 ):
                     sub_num_len = self._get_num_sequence_len(tokens, next_idx + 1)
@@ -283,10 +318,16 @@ class IndicEntityDetector(BaseEntityDetector):
                     i = next_idx + 1 + sub_num_len
                     continue
 
-                # F. Date: [NumSequence] [Month]
-                if next_idx < n and tokens[next_idx].text in self._months:
-                    entities.append(make_entity(i, next_idx + 1, "date"))
-                    i = next_idx + 1
+                # F. Date: [NumSequence] [Month] (optional DateWord)
+                if next_idx < n and (
+                    tokens[next_idx].text in self._months
+                    or tokens[next_idx].text.lower() in self._months
+                ):
+                    end_idx = next_idx + 1
+                    if end_idx < n and tokens[end_idx].text.lower() in self._date_words:
+                        end_idx += 1
+                    entities.append(make_entity(i, end_idx, "date"))
+                    i = end_idx
                     continue
 
                 # G. Decimal: [NumSequence] [DecimalIndicator] [NumSequence]
@@ -346,11 +387,18 @@ class IndicEntityDetector(BaseEntityDetector):
                     i = i + 1 + sub_num_len
                     continue
 
-            # Date: [Month] [NumSequence]
-            if token.text in self._months and i + 1 < n and self._is_num(tokens[i + 1]):
+            # Date: [Month] [NumSequence] (optional DateWord)
+            if (
+                (token.text in self._months or token.text.lower() in self._months)
+                and i + 1 < n
+                and self._is_num(tokens[i + 1])
+            ):
                 sub_num_len = self._get_num_sequence_len(tokens, i + 1)
-                entities.append(make_entity(i, i + 1 + sub_num_len, "date"))
-                i = i + 1 + sub_num_len
+                end_idx = i + 1 + sub_num_len
+                if end_idx < n and tokens[end_idx].text.lower() in self._date_words:
+                    end_idx += 1
+                entities.append(make_entity(i, end_idx, "date"))
+                i = end_idx
                 continue
 
             # 4. Fallback: process plain number sequences
@@ -440,3 +488,11 @@ class KannadaEntityDetector(IndicEntityDetector):
     def __init__(self) -> None:
         """Initializes KannadaEntityDetector."""
         super().__init__(lang="kn")
+
+
+class TamilEntityDetector(IndicEntityDetector):
+    """Tamil-script-aware entity detector for Tamil ITN."""
+
+    def __init__(self) -> None:
+        """Initializes TamilEntityDetector."""
+        super().__init__(lang="ta")

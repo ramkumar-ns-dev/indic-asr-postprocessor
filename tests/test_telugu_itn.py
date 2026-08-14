@@ -39,10 +39,12 @@ def test_telugu_itn_pipeline_integration() -> None:
     assert itn.normalize("ఐదు లక్షల అరవై వేల రూపాయలు") == "₹560000"
     assert itn.normalize("రెండు వందల రూపాయలు") == "₹200"
     assert itn.normalize("యాభై రూపాయలు ఇరవై పైసలు") == "₹50.20"
+    assert itn.normalize("₹1000") == "₹1000"
 
     # Date
     assert itn.normalize("ఇరవై ఐదు డిసెంబర్ రెండు వేల ఇరవై ఐదు") == "25 డిసెంబర్ 2025"
     assert itn.normalize("డిసెంబర్ ఇరవై ఐదు") == "డిసెంబర్ 25"
+    assert itn.normalize("ఏప్రిల్ పదిహేనో తేదీ") == "ఏప్రిల్ 15"
 
     # Time
     assert itn.normalize("ఐదు గంటల ముప్పై నిమిషాలు") == "5:30"
@@ -88,3 +90,28 @@ def test_telugu_itn_pipeline_edge_cases() -> None:
     # Unknown parser type fallback
     custom_itn = TeluguITN(detector=UnknownEntityDetector())
     assert custom_itn.normalize("తరగతి రెండు") == "తరగతి రెండు"
+
+
+def test_telugu_realtime_examples() -> None:
+    """Test real-time Telugu spoken examples for phone, date, currency, and class ordinals."""
+    itn = TeluguITN()
+
+    # Real-time Example 1: Spoken phone sequence & class ordinal
+    ex1 = (
+        "నా పేరు రామకుమార్ నేను పన్నెండో తరగతి చదువుతున్నాను నా ఫోన్ నంబర్ "
+        "తొంబై 71 ఎనిమిది వందల 50 మూడు వందల పన్నెండు"
+    )
+    res1 = itn.normalize(ex1)
+    assert "12" in res1 or "12వ" in res1
+    assert "90718005030012" in res1
+
+    # Real-time Example 2: Spoken date with month, ordinal day, and date context word
+    ex2 = "నేను పదిహేనో ఏప్రిల్ తేదీన బడికి వెళ్లాను"
+    res2 = itn.normalize(ex2)
+    assert "15 ఏప్రిల్" in res2 or "ఏప్రిల్ 15" in res2
+
+    # Real-time Example 3: Currency with symbol and spoken words
+    ex3 = "మా నాన్న నాకు ₹1000 ఇచ్చారు నేను అందులో ఐదు వందల రూపాయల చాక్లెట్ కొన్నాను"
+    res3 = itn.normalize(ex3)
+    assert "₹1000" in res3
+    assert "₹500" in res3

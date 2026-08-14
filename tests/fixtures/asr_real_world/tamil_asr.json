@@ -1,0 +1,44 @@
+[
+  {
+    "language": "ta",
+    "raw_asr": "நான் பள்ளியில் ஹண்ட்ரட் பர்செண்ட் மார்க்கெடுத்தேன்",
+    "expected_output": "நான் பள்ளியில் 100% மார்க்கெடுத்தேன்",
+    "entity": "PERCENTAGE",
+    "notes": "100% test with surrounding Tamil context words"
+  },
+  {
+    "language": "ta",
+    "raw_asr": "என் போன் நம்பர் நைன் ஃபைவ் டபுள் சிக்ஸ் எயிட் ஃபைவ் 0 த்ரீ ஒன் டூ",
+    "expected_output": "என் போன் நம்பர் 9566850312",
+    "entity": "PHONE",
+    "notes": "10-digit phone with double modifier and zero digit"
+  },
+  {
+    "language": "ta",
+    "raw_asr": "எனக்கு ட்வென்டி ஃபைவ் வயது",
+    "expected_output": "எனக்கு 25 வயது",
+    "entity": "NUMBER",
+    "notes": "Spoken English compound number 25 in Tamil script"
+  },
+  {
+    "language": "ta",
+    "raw_asr": "விலை ஃபைவ் ஹண்ட்ரட் ரூபீஸ்",
+    "expected_output": "விலை ₹500",
+    "entity": "CURRENCY",
+    "notes": "Currency normalization 500 rupees"
+  },
+  {
+    "language": "ta",
+    "raw_asr": "நைன் பாயிண்ட் ஃபைவ் பர்செண்ட்",
+    "expected_output": "9.5%",
+    "entity": "PERCENTAGE",
+    "notes": "Decimal percentage 9.5%"
+  },
+  {
+    "language": "ta",
+    "raw_asr": "என் phone number 9876543210, வயது ட்வென்டி ஃபைவ்",
+    "expected_output": "என் phone number 9876543210, வயது 25",
+    "entity": "MIXED",
+    "notes": "Written phone number preservation and spoken age normalization"
+  }
+]

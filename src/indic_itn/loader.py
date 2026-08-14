@@ -75,3 +75,16 @@ def load_kannada_resource(name: str) -> dict[str, Any]:
         A dictionary containing the parsed resource content.
     """
     return load_resource("kn", name)
+
+
+def load_tamil_resource(name: str) -> dict[str, Any]:
+    """Load a Tamil JSON resource dictionary.
+
+    Args:
+        name: The filename of the resource without extension (e.g., "numbers",
+            "temporal", "ordinals").
+
+    Returns:
+        A dictionary containing the parsed resource content.
+    """
+    return load_resource("ta", name)

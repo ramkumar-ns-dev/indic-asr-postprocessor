@@ -77,3 +77,19 @@ class TeluguPercentageParser(PercentageParser):
     def __init__(self) -> None:
         """Initializes TeluguPercentageParser."""
         super().__init__(lang="te")
+
+
+class KannadaPercentageParser(PercentageParser):
+    """Kannada-specific percentage parser."""
+
+    def __init__(self) -> None:
+        """Initializes KannadaPercentageParser."""
+        super().__init__(lang="kn")
+
+
+class TamilPercentageParser(PercentageParser):
+    """Tamil-specific percentage parser."""
+
+    def __init__(self) -> None:
+        """Initializes TamilPercentageParser."""
+        super().__init__(lang="ta")

@@ -77,8 +77,11 @@ class DecimalParser(BaseParser):
         # Parse fractional part digit-by-digit
         fractional_parts = []
         for t in right_tokens:
+            t_lower = t.lower()
             if t in self._word_to_digit:
                 fractional_parts.append(self._word_to_digit[t])
+            elif t_lower in self._word_to_digit:
+                fractional_parts.append(self._word_to_digit[t_lower])
             else:
                 mapped_chars = []
                 for c in t:
@@ -108,3 +111,19 @@ class TeluguDecimalParser(DecimalParser):
     def __init__(self) -> None:
         """Initializes TeluguDecimalParser."""
         super().__init__(lang="te")
+
+
+class KannadaDecimalParser(DecimalParser):
+    """Kannada-specific decimal parser."""
+
+    def __init__(self) -> None:
+        """Initializes KannadaDecimalParser."""
+        super().__init__(lang="kn")
+
+
+class TamilDecimalParser(DecimalParser):
+    """Tamil-specific decimal parser."""
+
+    def __init__(self) -> None:
+        """Initializes TamilDecimalParser."""
+        super().__init__(lang="ta")

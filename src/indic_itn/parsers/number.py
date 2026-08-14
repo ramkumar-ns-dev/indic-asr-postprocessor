@@ -61,8 +61,25 @@ class NumberParser(BaseParser):
         """
         if text in self._word_to_val:
             return self._word_to_val[text]
+        text_lower = text.lower()
+        if text_lower in self._word_to_val:
+            return self._word_to_val[text_lower]
+
+        import re
+
+        clean_ord = re.sub(
+            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें)$",
+            "",
+            text_lower,
+        )
+        if clean_ord and clean_ord in self._word_to_val:
+            return self._word_to_val[clean_ord]
+
         if text.isdigit():
             return int(text)
+        if clean_ord and clean_ord.isdigit():
+            return int(clean_ord)
+
         return 0
 
     def parse(self, entity: Entity) -> str:
@@ -83,8 +100,9 @@ class NumberParser(BaseParser):
         accumulated_value = 0
 
         for token in tokens:
-            if token in self._multipliers:
-                multiplier = self._multipliers[token]
+            tok_key = token if token in self._multipliers else token.lower()
+            if tok_key in self._multipliers:
+                multiplier = self._multipliers[tok_key]
                 if accumulated_value == 0:
                     accumulated_value = 1
                 if multiplier == 100:
@@ -115,3 +133,19 @@ class TeluguNumberParser(NumberParser):
     def __init__(self) -> None:
         """Initializes TeluguNumberParser."""
         super().__init__(lang="te")
+
+
+class KannadaNumberParser(NumberParser):
+    """Kannada-specific number parser."""
+
+    def __init__(self) -> None:
+        """Initializes KannadaNumberParser."""
+        super().__init__(lang="kn")
+
+
+class TamilNumberParser(NumberParser):
+    """Tamil-specific number parser."""
+
+    def __init__(self) -> None:
+        """Initializes TamilNumberParser."""
+        super().__init__(lang="ta")

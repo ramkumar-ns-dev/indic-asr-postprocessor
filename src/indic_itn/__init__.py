@@ -7,40 +7,84 @@ from indic_itn.base import (
     Entity,
     Token,
 )
+from indic_itn.config import PipelineConfig
+from indic_itn.core import (
+    ConfigurationError,
+    IndicEntityDetector,
+    IndicITNEngine,
+    IndicITNError,
+    IndicTokenizer,
+    ParsingError,
+    Span,
+    SpanReplacer,
+    UnsupportedLanguageError,
+    get_language,
+    list_registered_languages,
+    normalize_text,
+    register_language,
+)
 from indic_itn.detector import (
     HindiEntityDetector,
-    IndicEntityDetector,
     KannadaEntityDetector,
+    TamilEntityDetector,
     TeluguEntityDetector,
 )
-from indic_itn.loader import get_supported_languages
-from indic_itn.main import HindiITN, IndicITN, KannadaITN, TeluguITN
+from indic_itn.loader import (
+    get_supported_languages,
+    load_hindi_resource,
+    load_kannada_resource,
+    load_resource,
+    load_tamil_resource,
+    load_telugu_resource,
+)
+from indic_itn.main import HindiITN, IndicITN, KannadaITN, TamilITN, TeluguITN
+from indic_itn.parsers import BaseParser
 from indic_itn.tokenizer import (
     HindiTokenizer,
-    IndicTokenizer,
     KannadaTokenizer,
+    TamilTokenizer,
     TeluguTokenizer,
 )
 
-__version__ = "0.2.1"
+__version__ = "0.2.7"
 __all__ = [
     "BaseEntityDetector",
     "BaseParser",
     "BaseRewriter",
     "BaseTokenizer",
+    "ConfigurationError",
     "Entity",
     "HindiEntityDetector",
     "HindiITN",
     "HindiTokenizer",
     "IndicEntityDetector",
     "IndicITN",
+    "IndicITNEngine",
+    "IndicITNError",
     "IndicTokenizer",
     "KannadaEntityDetector",
     "KannadaITN",
     "KannadaTokenizer",
+    "ParsingError",
+    "PipelineConfig",
+    "Span",
+    "SpanReplacer",
+    "TamilEntityDetector",
+    "TamilITN",
+    "TamilTokenizer",
     "TeluguEntityDetector",
     "TeluguITN",
     "TeluguTokenizer",
     "Token",
+    "UnsupportedLanguageError",
+    "get_language",
     "get_supported_languages",
+    "list_registered_languages",
+    "load_hindi_resource",
+    "load_kannada_resource",
+    "load_resource",
+    "load_tamil_resource",
+    "load_telugu_resource",
+    "normalize_text",
+    "register_language",
 ]

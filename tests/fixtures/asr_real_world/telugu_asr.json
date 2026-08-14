@@ -1,0 +1,23 @@
+[
+  {
+    "language": "te",
+    "raw_asr": "నాకు హండ్రెడ్ పర్సెంట్ మార్కులు వచ్చాయి",
+    "expected_output": "నాకు 100% మార్కులు వచ్చాయి",
+    "entity": "PERCENTAGE",
+    "notes": "100% in Telugu script"
+  },
+  {
+    "language": "te",
+    "raw_asr": "నైన్ ఫైవ్ డబుల్ సిక్స్",
+    "expected_output": "9566",
+    "entity": "NUMBER",
+    "notes": "4-digit sequence with double modifier"
+  },
+  {
+    "language": "te",
+    "raw_asr": "నా ఫోన్ నంబర్ నైన్ ఎయిట్ సెవెన్ సిక్స్ ఫైవ్ ఫోర్ త్రీ టూ వన్ జీరో",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543210",
+    "entity": "PHONE",
+    "notes": "10-digit Telugu phone number"
+  }
+]

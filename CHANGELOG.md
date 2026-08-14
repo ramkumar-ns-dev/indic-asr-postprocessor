@@ -5,6 +5,49 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.7] - 2026-08-14
+
+### Added
+- **Cross-Script & Canonical Form Transformation Engine**: Added `src/indic_itn/core/canonical.py` and `cross_script.py` for handling cross-script numbers and English words transcribed into Indic scripts.
+- **ASR Real-World Regression Test Suite**: Comprehensive real-world ASR regression tests and fixtures across Hindi, Tamil, Telugu, and Kannada.
+
+## [0.2.6] - 2026-08-14
+
+### Added
+- **ASCII Numeric Digit Preservation**: Robust preservation for existing numeric/phone/account digits while normalizing spoken words in multilingual contexts.
+- **Comprehensive Preservation Test Suite**: Added 30+ regression tests in `test_numeric_preservation.py`.
+
+## [0.2.5] - 2026-08-14
+
+### Changed
+- **Pipeline and Multi-Lingual Architecture Enhancements**: Unified engine refactor, extended post-processing normalization, improved date, currency, phone, decimal, time entity detector handling and language registry support.
+
+## [0.2.4] - 2026-08-13
+
+### Fixed
+- **Multi-Lingual Parity Across All 4 Languages**: Extended all real-time ASR fixes (spoken phone sequences, ordinals up to 100th, date words, currency symbols & possessives, hundred combinations) equally across **Hindi (`HindiITN`)**, **Telugu (`TeluguITN`)**, **Kannada (`KannadaITN`)**, and **Tamil (`TamilITN`)**.
+- **Phone Parser Coefficient Handling**: Single-digit coefficient check added for multiplier phrases in phone numbers, ensuring digits like `71` in `90 71 800` are preserved as digits rather than multiplied.
+- **Possessive Currency Terms**: Added possessive and inflected rupee words across Hindi (रुपयों), Telugu (రూపాయల), Kannada (ರೂಪಾಯಿಗಳ), and Tamil (ரூபாய்க்கு).
+- **Comprehensive Ordinal Suffices**: Added Hindi `वें` suffix and expanded ordinals up to 100th across Hindi, Telugu, and Kannada.
+
+## [0.2.3] - 2026-08-13
+
+### Fixed
+- **Real-Time Spoken Phone Sequences**: Included hundreds (`hundreds`) category into `PhoneParser` and `OtpParser` word mapping, resolving sequence parsing for mixed spoken/written numbers (e.g. `தொண்ணூத்தி 71 எட்நூத்தி 50 முன்னூத்தி பன்னெண்டு` -> `90718005030012`).
+- **Comprehensive Hundreds & Inflected Tens Vocabulary**: Expanded Tamil (`ta`), Telugu (`te`), Kannada (`kn`), and Hindi (`hi`) resources with full 100-900 hundreds (e.g. ஐநூறு, ஐநூற்று, எட்நூத்தி, முன்னூத்தி) and inflected tens (தொண்ணூத்தி, இருபத்தி, ஐம்பத்தி, etc.).
+- **Indic Ordinals Support (1st to 100th)**: Expanded ordinal dictionaries and updated `_is_num` & `NumberParser` regex to strip Indic ordinal suffixes (`ஆம்`, `ஆவது`, `வது`, `వ`, `నే`, `वां`, `वा`, etc.), fixing class ordinals (e.g. `பன்னிரண்டாம் வகுப்பு` -> `12`).
+- **Spoken Dates with Context Indicators**: Enhanced `IndicEntityDetector` and `DateParser` to handle date context words (`தேதி`, `तारीख`, `తేదీ`, `ದಿನಾಂಕ`, `date`) and ordinal day representations (e.g. `ஏப்ரல் பதினைந்தாம் தேதி` -> `ஏப்ரல் 15`).
+- **Currency Symbols & Spoken Words**: Preserved existing `₹` symbol tokens during parsing and enabled full conversion of spoken hundred/thousand currency terms (e.g. `₹1000` -> `₹1000`, `ஐநூறு ரூபாய்` -> `₹500`).
+
+## [0.2.2] - 2026-08-13
+
+### Added
+- **Full Tamil ITN Pipeline (`TamilITN`)**: Added resource files, detector, tokenizer, and all 8 entity parsers for Tamil.
+- **English Code-Mixing Support**: Added robust parsing for English words and numbers across Hindi, Tamil, Telugu, and Kannada.
+- **Native Script Digits**: Full support for converting native script digits (`०-९`, `౦-౯`, `೦-೯`, `௦-௯`) into standard ASCII numbers.
+- **Prefix Currency & Ordinals**: Support for prefix currency ("rs 500", "rupees 500") and ordinal date suffixes ("25th December").
+- **Dedicated Hindi Test Suite**: Added `test_hindi_itn.py` and `test_hindi_parsers.py`.
+
 ## [0.2.0] - 2026-07-21
 
 ### Added

@@ -1,0 +1,870 @@
+"""Language-independent Entity Detector and Priority Overlap Resolver."""
+
+import re
+
+from indic_itn.config.defaults import PipelineConfig
+from indic_itn.core.registry import get_language
+from indic_itn.core.span import Span
+from indic_itn.core.token import Token
+from indic_itn.languages.base import BaseLanguage
+
+ZERO_WIDTH_CHARS = re.compile(r"[\u200b\u200c\u200d\u200e\u200f\ufeff\u00ad]")
+
+
+class IndicEntityDetector:
+    """Detects candidate entity Spans in tokenized text and resolves overlaps deterministically."""
+
+    def __init__(self, lang: str = "hi", config: PipelineConfig | None = None) -> None:
+        """Initialize IndicEntityDetector for a language code and pipeline configuration."""
+        self.lang_code = lang
+        self.config = config or PipelineConfig()
+        self.language: BaseLanguage = get_language(lang)
+
+        # Load language lexicons
+        self._digits = set(self.language.digits_map.keys())
+        self._numbers = set(self.language.numbers_map.keys())
+        self._multipliers = set(self.language.multipliers_map.keys())
+        self._ordinals = set(self.language.ordinals_map.keys())
+
+        date_kw = self.language.date_keywords
+        self._months = set(date_kw.get("months", {}).keys())
+        self._months_lower = {k.lower(): k for k in self._months}
+        self._weekdays = set(date_kw.get("weekdays", {}).keys())
+        self._date_words = set(w.lower() for w in date_kw.get("date_words", []))
+
+        curr_kw = self.language.currency_keywords
+        self._currency_words = set(curr_kw.get("rupee_words", [])) | set(
+            curr_kw.get("paise_words", [])
+        )
+
+        time_kw = self.language.time_keywords
+        self._time_words = set(time_kw.get("time_words", []))
+        self._time_modifiers = set(time_kw.get("modifiers", {}).keys())
+        self._hour_connectors = set(time_kw.get("hour_connectors", []))
+        self._period_singles = set(time_kw.get("period_singles", []))
+        self._period_pairs = [(p[0], p[1]) for p in time_kw.get("period_pairs", [])]
+
+        dec_kw = self.language.decimal_keywords
+        self._decimal_indicators = set(dec_kw.get("indicators", []))
+
+        pct_kw = self.language.percentage_keywords
+        self._percentage_indicators = set(pct_kw.get("indicators", []))
+
+        phone_kw = self.language.phone_keywords
+        self._phone_context_words = set(phone_kw.get("context_words", [])) | {
+            "போன்",
+            "நம்பர்",
+            "மொபைல்",
+            "నంబర్",
+            "ఫోన్",
+            "ನಂಬರ್",
+            "ಫೋನ್",
+            "फोन",
+            "नंबर",
+            "phone",
+            "mobile",
+            "number",
+        }
+        self._double_tokens = set(phone_kw.get("double_tokens", []))
+        self._triple_tokens = set(phone_kw.get("triple_tokens", []))
+
+        otp_kw = self.language.otp_keywords
+        self._otp_context_words = set(otp_kw.get("context_words", []))
+        self._otp_phrases = set(otp_kw.get("phrases", []))
+
+        self._numeric_date_pattern = re.compile(r"^\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}$")
+        self._numeric_time_pattern = re.compile(
+            r"^\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm|AM|PM)?$"
+        )
+
+    def _clean_tok_text(self, text: str) -> str:
+        """Strip zero-width characters and formatting marks from token text."""
+        return ZERO_WIDTH_CHARS.sub("", text)
+
+    def _get_period_len(self, tokens: list[Token], idx: int) -> int:
+        """Get length of time period indicator starting at idx."""
+        if idx >= len(tokens):
+            return 0
+        t1 = self._clean_tok_text(tokens[idx].text).lower()
+        t1_raw = self._clean_tok_text(tokens[idx].text)
+        if t1 in self._period_singles or t1_raw in self._period_singles:
+            return 1
+        if idx + 1 < len(tokens):
+            t2 = self._clean_tok_text(tokens[idx + 1].text).lower()
+            t2_raw = self._clean_tok_text(tokens[idx + 1].text)
+            for p1, p2 in self._period_pairs:
+                if (t1 == p1.lower() or t1_raw == p1) and (
+                    t2.replace(".", "") == p2.lower().replace(".", "")
+                    or t2_raw.replace(".", "") == p2.replace(".", "")
+                ):
+                    return 2
+        if idx + 3 < len(tokens):
+            t2 = tokens[idx + 1].text
+            t3 = tokens[idx + 2].text.lower()
+            t4 = tokens[idx + 3].text
+            is_pm_dots = (
+                t1 in ("पी", "పి") and t2 == "." and t3 in ("एम", "ఎమ్") and t4 == "."
+            )
+            is_am_dots = (
+                t1 in ("ए", "ఏ") and t2 == "." and t3 in ("एम", "ఎమ్") and t4 == "."
+            )
+            if is_pm_dots or is_am_dots:
+                return 4
+        return 0
+
+    def _is_num(self, token: Token) -> bool:
+        """Check if a token represents a digit or number word."""
+        text = self._clean_tok_text(token.text)
+        text_lower = text.lower()
+        if (
+            text in self._double_tokens
+            or text_lower in self._double_tokens
+            or text in self._triple_tokens
+            or text_lower in self._triple_tokens
+        ):
+            return True
+
+        clean_ord = re.sub(
+            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें)$",
+            "",
+            text_lower,
+        )
+        return (
+            text.isdigit()
+            or text in self._numbers
+            or text_lower in self._numbers
+            or text in self._digits
+            or text_lower in self._digits
+            or text in self._ordinals
+            or text_lower in self._ordinals
+            or text.replace(".", "", 1).isdigit()
+            or (
+                clean_ord != ""
+                and (
+                    clean_ord.isdigit()
+                    or clean_ord in self._numbers
+                    or clean_ord in self._ordinals
+                )
+            )
+        )
+
+    def _is_ascii_digits(self, text: str) -> bool:
+        """Check if string contains only ASCII digits 0-9."""
+        return bool(text and text.isascii() and text.isdigit())
+
+    def _get_num_sequence_len(self, tokens: list[Token], start_idx: int) -> int:
+        """Get length of contiguous sequence of number tokens."""
+        length = 0
+        while start_idx + length < len(tokens):
+            if self._is_num(tokens[start_idx + length]):
+                length += 1
+            else:
+                break
+        return length
+
+    def _make_span(
+        self,
+        tokens: list[Token],
+        start_pos: int,
+        end_pos: int,
+        entity_type: str,
+        confidence: float = 1.0,
+        is_protected: bool = False,
+    ) -> Span:
+        """Construct Span object preserving exact original character offsets and whitespace."""
+        span_tokens = tokens[start_pos:end_pos]
+        start_offset = tokens[start_pos].start_idx
+        end_offset = tokens[end_pos - 1].end_idx
+
+        parts: list[str] = []
+        for k, t in enumerate(span_tokens):
+            parts.append(t.text)
+            if k < len(span_tokens) - 1:
+                gap = span_tokens[k + 1].start_idx - t.end_idx
+                if gap > 0:
+                    parts.append(" " * gap)
+        reconstructed_text = "".join(parts)
+
+        return Span(
+            start_idx=start_offset,
+            end_idx=end_offset,
+            original_text=reconstructed_text,
+            entity_type=entity_type,
+            normalized_text=reconstructed_text if is_protected else None,
+            is_protected=is_protected,
+            language=self.lang_code,
+            confidence=confidence,
+        )
+
+    def _detect_existing_numeric_spans(self, tokens: list[Token]) -> list[Span]:
+        """Detect existing written ASCII numeric entities (phones, dates, times, decimals, % , currency, plain numbers)."""
+        spans: list[Span] = []
+        n = len(tokens)
+        i = 0
+
+        while i < n:
+            token = tokens[i]
+            t_text = token.text
+            t_lower = t_text.lower()
+
+            # 1. Existing Phone Number with leading '+' or '+91'
+            if t_text == "+" or t_text.startswith("+"):
+                if (
+                    t_text.startswith("+")
+                    and len(t_text) >= 10
+                    and t_text[1:].isdigit()
+                ):
+                    # e.g. "+919876543210" as single token
+                    if (
+                        self.config.preserve_phone_numbers
+                        and self.config.preserve_existing_numbers
+                    ):
+                        spans.append(
+                            self._make_span(
+                                tokens, i, i + 1, "phone", is_protected=True
+                            )
+                        )
+                    i += 1
+                    continue
+                if (
+                    t_text == "+"
+                    and i + 1 < n
+                    and self._is_ascii_digits(tokens[i + 1].text)
+                ):
+                    # e.g. "+ 919876543210" or "+ 91 9876543210"
+                    end_p = i + 2
+                    if (
+                        tokens[i + 1].text in ("91", "1")
+                        and i + 2 < n
+                        and self._is_ascii_digits(tokens[i + 2].text)
+                    ):
+                        end_p = i + 3
+                    if (
+                        self.config.preserve_phone_numbers
+                        and self.config.preserve_existing_numbers
+                    ):
+                        spans.append(
+                            self._make_span(
+                                tokens, i, end_p, "phone", is_protected=True
+                            )
+                        )
+                    i = end_p
+                    continue
+
+            # 2. Existing Hyphenated Phone Number: e.g. "98765-43210"
+            if (
+                i + 2 < n
+                and self._is_ascii_digits(tokens[i].text)
+                and tokens[i + 1].text == "-"
+                and self._is_ascii_digits(tokens[i + 2].text)
+                and len(tokens[i].text) + len(tokens[i + 2].text) == 10
+            ):
+                if (
+                    self.config.preserve_phone_numbers
+                    and self.config.preserve_existing_numbers
+                ):
+                    spans.append(
+                        self._make_span(tokens, i, i + 3, "phone", is_protected=True)
+                    )
+                i += 3
+                continue
+
+            # 3. Existing Space-separated Phone Number: e.g. "98765 43210"
+            if (
+                i + 1 < n
+                and self._is_ascii_digits(tokens[i].text)
+                and len(tokens[i].text) == 5
+                and self._is_ascii_digits(tokens[i + 1].text)
+                and len(tokens[i + 1].text) == 5
+            ):
+                if (
+                    self.config.preserve_phone_numbers
+                    and self.config.preserve_existing_numbers
+                ):
+                    spans.append(
+                        self._make_span(tokens, i, i + 2, "phone", is_protected=True)
+                    )
+                i += 2
+                continue
+
+            # 4. Existing Date: e.g. "12/08/2026", "12-08-2026", "2026-08-12", "12.08.2026"
+            if (
+                i + 4 < n
+                and self._is_ascii_digits(tokens[i].text)
+                and tokens[i + 1].text in ("-", "/", ".")
+                and self._is_ascii_digits(tokens[i + 2].text)
+                and tokens[i + 3].text in ("-", "/", ".")
+                and self._is_ascii_digits(tokens[i + 4].text)
+            ):
+                joined_date = "".join([t.text for t in tokens[i : i + 5]])
+                if self._numeric_date_pattern.match(joined_date):
+                    if (
+                        self.config.preserve_dates
+                        and self.config.preserve_existing_numbers
+                    ):
+                        spans.append(
+                            self._make_span(tokens, i, i + 5, "date", is_protected=True)
+                        )
+                    i += 5
+                    continue
+
+            # 5. Existing Time: e.g. "5:30", "05:30", "5:30 PM", "17:30"
+            if (
+                i + 2 < n
+                and self._is_ascii_digits(tokens[i].text)
+                and tokens[i + 1].text == ":"
+                and self._is_ascii_digits(tokens[i + 2].text)
+            ):
+                end_t = i + 3
+                if i + 3 < n and tokens[i + 3].text.lower() in ("am", "pm"):
+                    end_t = i + 4
+                if self.config.preserve_times and self.config.preserve_existing_numbers:
+                    spans.append(
+                        self._make_span(tokens, i, end_t, "time", is_protected=True)
+                    )
+                i = end_t
+                continue
+
+            # 6. Existing Decimal: e.g. "12.5", "12.50", "3.14", "99.99"
+            if (
+                i + 2 < n
+                and self._is_ascii_digits(tokens[i].text)
+                and tokens[i + 1].text == "."
+                and self._is_ascii_digits(tokens[i + 2].text)
+            ):
+                # Check if followed by percentage sign
+                if i + 3 < n and tokens[i + 3].text == "%":
+                    if (
+                        self.config.preserve_percentages
+                        and self.config.preserve_existing_numbers
+                    ):
+                        spans.append(
+                            self._make_span(
+                                tokens, i, i + 4, "percentage", is_protected=True
+                            )
+                        )
+                    i += 4
+                    continue
+                if (
+                    self.config.preserve_decimals
+                    and self.config.preserve_existing_numbers
+                ):
+                    spans.append(
+                        self._make_span(tokens, i, i + 3, "decimal", is_protected=True)
+                    )
+                i += 3
+                continue
+
+            # 7. Existing Percentage: e.g. "25%"
+            if (
+                self._is_ascii_digits(t_text)
+                and i + 1 < n
+                and tokens[i + 1].text == "%"
+            ):
+                if (
+                    self.config.preserve_percentages
+                    and self.config.preserve_existing_numbers
+                ):
+                    spans.append(
+                        self._make_span(
+                            tokens, i, i + 2, "percentage", is_protected=True
+                        )
+                    )
+                i += 2
+                continue
+            if t_text.endswith("%") and self._is_ascii_digits(t_text[:-1]):
+                if (
+                    self.config.preserve_percentages
+                    and self.config.preserve_existing_numbers
+                ):
+                    spans.append(
+                        self._make_span(
+                            tokens, i, i + 1, "percentage", is_protected=True
+                        )
+                    )
+                i += 1
+                continue
+
+            # 8. Existing Currency: e.g. "₹500", "Rs 500", "$500", "500 INR"
+            curr_symbols = ("₹", "$", "rs", "rs.", "inr", "usd", "eur")
+            if (
+                t_lower in curr_symbols
+                and i + 1 < n
+                and self._is_ascii_digits(tokens[i + 1].text)
+            ):
+                end_c = i + 2
+                if (
+                    i + 3 < n
+                    and tokens[i + 2].text == "."
+                    and self._is_ascii_digits(tokens[i + 3].text)
+                ):
+                    end_c = i + 4
+                if (
+                    self.config.preserve_currency_numbers
+                    and self.config.preserve_existing_numbers
+                ):
+                    spans.append(
+                        self._make_span(tokens, i, end_c, "currency", is_protected=True)
+                    )
+                i = end_c
+                continue
+            if (
+                any(t_text.startswith(s) for s in ("₹", "$"))
+                and len(t_text) > 1
+                and self._is_ascii_digits(t_text[1:])
+            ):
+                if (
+                    self.config.preserve_currency_numbers
+                    and self.config.preserve_existing_numbers
+                ):
+                    spans.append(
+                        self._make_span(tokens, i, i + 1, "currency", is_protected=True)
+                    )
+                i += 1
+                continue
+            if (
+                self._is_ascii_digits(t_text)
+                and i + 1 < n
+                and tokens[i + 1].text.lower() in curr_symbols
+            ):
+                if (
+                    self.config.preserve_currency_numbers
+                    and self.config.preserve_existing_numbers
+                ):
+                    spans.append(
+                        self._make_span(tokens, i, i + 2, "currency", is_protected=True)
+                    )
+                i += 2
+                continue
+
+            # 9. Standalone ASCII Phone Number: e.g. "9876543210", "09876543210"
+            if self._is_ascii_digits(t_text):
+                if len(t_text) == 10 or (len(t_text) == 11 and t_text.startswith("0")):
+                    if (
+                        self.config.preserve_phone_numbers
+                        and self.config.preserve_existing_numbers
+                    ):
+                        spans.append(
+                            self._make_span(
+                                tokens, i, i + 1, "phone", is_protected=True
+                            )
+                        )
+                    i += 1
+                    continue
+                # 10. Standalone Plain ASCII Number/Code/ID/OTP: e.g. "123", "007", "25", "2026"
+                if self.config.preserve_existing_numbers:
+                    spans.append(
+                        self._make_span(tokens, i, i + 1, "number", is_protected=True)
+                    )
+                i += 1
+                continue
+
+            i += 1
+
+        return spans
+
+    def detect(self, tokens: list[Token]) -> list[Span]:
+        """Detect candidate entity Spans from tokens and resolve overlaps deterministically.
+
+        Args:
+            tokens: Tokenized input list.
+
+        Returns:
+            List of detected non-overlapping Span objects.
+        """
+        if not tokens:
+            return []
+
+        candidates: list[Span] = []
+        n = len(tokens)
+
+        # First, detect existing protected numeric spans
+        existing_spans = self._detect_existing_numeric_spans(tokens)
+        candidates.extend(existing_spans)
+
+        # Second, detect spoken entities and mixed spoken/written entities
+        def make_span(
+            start_pos: int, end_pos: int, entity_type: str, confidence: float = 1.0
+        ) -> Span:
+            return self._make_span(
+                tokens,
+                start_pos,
+                end_pos,
+                entity_type,
+                confidence=confidence,
+                is_protected=False,
+            )
+
+        i = 0
+        while i < n:
+            token = tokens[i]
+
+            # 0. Phone check with spoken plus prefix (e.g. plus 91... / +91...)
+            if (
+                token.text.lower() in ("ప్లస్", "प्लस", "plus", "+")
+                and i + 1 < n
+                and self._is_num(tokens[i + 1])
+            ):
+                sub_num_len = self._get_num_sequence_len(tokens, i + 1)
+                if sub_num_len >= 1:
+                    candidates.append(make_span(i, i + 1 + sub_num_len, "phone"))
+                    i += 1 + sub_num_len
+                    continue
+
+            # 1. Standalone Weekday
+            if token.text in self._weekdays or token.text.lower() in self._weekdays:
+                candidates.append(make_span(i, i + 1, "date"))
+                i += 1
+                continue
+
+            # 2. Telugu "పావు తక్కువ" [NumSequence]
+            if (
+                token.text == "పావు"
+                and i + 1 < n
+                and tokens[i + 1].text == "తక్కువ"
+                and i + 2 < n
+                and self._is_num(tokens[i + 2])
+            ):
+                sub_num_len = self._get_num_sequence_len(tokens, i + 2)
+                candidates.append(make_span(i, i + 2 + sub_num_len, "time"))
+                i = i + 2 + sub_num_len
+                continue
+
+            # 3. Currency: [CurrencyKeyword] [NumSequence]
+            c_tok = self._clean_tok_text(token.text)
+            if (
+                (c_tok in self._currency_words or c_tok.lower() in self._currency_words)
+                and i + 1 < n
+                and self._is_num(tokens[i + 1])
+            ):
+                sub_num_len = self._get_num_sequence_len(tokens, i + 1)
+                candidates.append(make_span(i, i + 1 + sub_num_len, "currency"))
+                i = i + 1 + sub_num_len
+                continue
+
+            num_len = self._get_num_sequence_len(tokens, i)
+
+            if num_len > 0:
+                next_idx = i + num_len
+
+                # Currency: [NumSequence] [CurrencyKeyword] [NumSequence] [CurrencyKeyword]
+                if next_idx + 2 < n:
+                    c1 = self._clean_tok_text(tokens[next_idx].text)
+                    if (
+                        c1 in self._currency_words or c1.lower() in self._currency_words
+                    ) and self._is_num(tokens[next_idx + 1]):
+                        sub_num_len = self._get_num_sequence_len(tokens, next_idx + 1)
+                        curr2_idx = next_idx + 1 + sub_num_len
+                        if curr2_idx < n:
+                            c2 = self._clean_tok_text(tokens[curr2_idx].text)
+                            if (
+                                c2 in self._currency_words
+                                or c2.lower() in self._currency_words
+                            ):
+                                candidates.append(
+                                    make_span(i, curr2_idx + 1, "currency")
+                                )
+                                i = curr2_idx + 1
+                                continue
+
+                # Currency: [NumSequence] [CurrencyKeyword]
+                if next_idx < n:
+                    c1 = self._clean_tok_text(tokens[next_idx].text)
+                    if c1 in self._currency_words or c1.lower() in self._currency_words:
+                        candidates.append(make_span(i, next_idx + 1, "currency"))
+                        i = next_idx + 1
+                        continue
+
+                # Time: [NumSequence] [HourConnector] [NumSequence] [MinuteUnit]
+                if (
+                    next_idx + 2 < n
+                    and tokens[next_idx].text in self._hour_connectors
+                    and self._is_num(tokens[next_idx + 1])
+                ):
+                    sub_num_len = self._get_num_sequence_len(tokens, next_idx + 1)
+                    min_idx = next_idx + 1 + sub_num_len
+                    if min_idx < n and tokens[min_idx].text in (
+                        "मिनट",
+                        "నిమిషాలు",
+                        "నిమిషము",
+                    ):
+                        candidates.append(make_span(i, min_idx + 1, "time"))
+                        i = min_idx + 1
+                        continue
+
+                # Time: [NumSequence] [TimeModifierSuffix]
+                if next_idx < n and tokens[next_idx].text in ("నర", "పావు", "ముప్పావు"):
+                    candidates.append(make_span(i, next_idx + 1, "time"))
+                    i = next_idx + 1
+                    continue
+
+                # Time: [NumSequence] [TimeWord]
+                if next_idx < n:
+                    tw = self._clean_tok_text(tokens[next_idx].text)
+                    if tw in self._time_words or tw.lower() in self._time_words:
+                        candidates.append(make_span(i, next_idx + 1, "time"))
+                        i = next_idx + 1
+                        continue
+
+                # Date: [NumSequence] [Month] [NumSequence]
+                if next_idx + 1 < n:
+                    m1 = self._clean_tok_text(tokens[next_idx].text)
+                    if (
+                        m1 in self._months or m1.lower() in self._months
+                    ) and self._is_num(tokens[next_idx + 1]):
+                        sub_num_len = self._get_num_sequence_len(tokens, next_idx + 1)
+                        candidates.append(
+                            make_span(i, next_idx + 1 + sub_num_len, "date")
+                        )
+                        i = next_idx + 1 + sub_num_len
+                        continue
+
+                # Date: [NumSequence] [Month] (optional DateWord)
+                if next_idx < n:
+                    m1 = self._clean_tok_text(tokens[next_idx].text)
+                    if m1 in self._months or m1.lower() in self._months:
+                        end_idx = next_idx + 1
+                        if end_idx < n:
+                            dw = self._clean_tok_text(tokens[end_idx].text).lower()
+                            if dw in self._date_words:
+                                end_idx += 1
+                        candidates.append(make_span(i, end_idx, "date"))
+                        i = end_idx
+                        continue
+
+                # Decimal: [NumSequence] [DecimalIndicator] [NumSequence]
+                if next_idx + 1 < n:
+                    dec1 = self._clean_tok_text(tokens[next_idx].text)
+                    if (
+                        dec1 in self._decimal_indicators
+                        or dec1.lower() in self._decimal_indicators
+                    ) and self._is_num(tokens[next_idx + 1]):
+                        sub_num_len = self._get_num_sequence_len(tokens, next_idx + 1)
+                        end_d = next_idx + 1 + sub_num_len
+                        # Check if followed by percentage indicator (e.g. 'five point five percent')
+                        if end_d < n:
+                            pct_dec = self._clean_tok_text(tokens[end_d].text)
+                            if (
+                                pct_dec in self._percentage_indicators
+                                or pct_dec.lower() in self._percentage_indicators
+                            ):
+                                candidates.append(make_span(i, end_d + 1, "percentage"))
+                                i = end_d + 1
+                                continue
+                        candidates.append(make_span(i, end_d, "decimal"))
+                        i = end_d
+                        continue
+
+                # Percentage: [NumSequence] [PercentageIndicator]
+                if next_idx < n:
+                    pct1 = self._clean_tok_text(tokens[next_idx].text)
+                    if (
+                        pct1 in self._percentage_indicators
+                        or pct1.lower() in self._percentage_indicators
+                    ):
+                        candidates.append(make_span(i, next_idx + 1, "percentage"))
+                        i = next_idx + 1
+                        continue
+
+                # Time: [NumSequence] [Period]
+                period_len = self._get_period_len(tokens, next_idx)
+                if period_len > 0:
+                    candidates.append(make_span(i, next_idx + period_len, "time"))
+                    i = next_idx + period_len
+                    continue
+
+            # Check time modifiers at current position
+            if token.text in self._time_modifiers:
+                if i + 1 < n and self._is_num(tokens[i + 1]):
+                    sub_num_len = self._get_num_sequence_len(tokens, i + 1)
+                    t_idx = i + 1 + sub_num_len
+                    if t_idx < n and tokens[t_idx].text.lower() in self._time_words:
+                        candidates.append(make_span(i, t_idx + 1, "time"))
+                        i = t_idx + 1
+                        continue
+
+                if i + 1 < n and tokens[i + 1].text.lower() in self._time_words:
+                    candidates.append(make_span(i, i + 2, "time"))
+                    i = i + 2
+                    continue
+
+                if (
+                    token.text in {"साढ़े", "साढ़े", "सवा", "पौने", "సాడే", "సాడె", "పౌనే"}
+                    and i + 1 < n
+                    and self._is_num(tokens[i + 1])
+                ):
+                    sub_num_len = self._get_num_sequence_len(tokens, i + 1)
+                    candidates.append(make_span(i, i + 1 + sub_num_len, "time"))
+                    i = i + 1 + sub_num_len
+                    continue
+
+            # Date: [Month] [NumSequence]
+            if (
+                (token.text in self._months or token.text.lower() in self._months)
+                and i + 1 < n
+                and self._is_num(tokens[i + 1])
+            ):
+                sub_num_len = self._get_num_sequence_len(tokens, i + 1)
+                end_idx = i + 1 + sub_num_len
+                if end_idx < n and tokens[end_idx].text.lower() in self._date_words:
+                    end_idx += 1
+                candidates.append(make_span(i, end_idx, "date"))
+                i = end_idx
+                continue
+
+            # Fallback: process plain number sequence (for spoken numbers / native script / mixed)
+            if num_len > 0:
+                span_tokens = tokens[i : i + num_len]
+                digit_count = 0
+                all_single_digits = True
+                repeat = 1
+                has_double_or_triple = False
+
+                for t in span_tokens:
+                    t_text = t.text
+                    t_lower = t_text.lower()
+                    if t_text in self._double_tokens or t_lower in self._double_tokens:
+                        repeat = 2
+                        has_double_or_triple = True
+                        continue
+                    if t_text in self._triple_tokens or t_lower in self._triple_tokens:
+                        repeat = 3
+                        has_double_or_triple = True
+                        continue
+                    if t_text.isdigit():
+                        digit_count += len(t_text) * repeat
+                        if len(t_text) > 1:
+                            all_single_digits = False
+                    elif t_text in self._digits or t_lower in self._digits:
+                        digit_count += 1 * repeat
+                    else:
+                        digit_count += 1 * repeat
+                        all_single_digits = False
+                    repeat = 1
+
+                # Check phone context
+                has_phone_context = False
+                for check_idx in (i - 1, i - 2, i - 3):
+                    if check_idx >= 0:
+                        if tokens[check_idx].text.lower() in self._phone_context_words:
+                            has_phone_context = True
+                            break
+
+                # Check OTP context
+                has_otp_context = False
+                for check_idx in (i - 1, i - 2):
+                    if check_idx >= 0:
+                        if tokens[check_idx].text.lower() in self._otp_context_words:
+                            has_otp_context = True
+                            break
+                if not has_otp_context and i - 2 >= 0:
+                    phrase = (
+                        f"{tokens[i - 2].text.lower()} {tokens[i - 1].text.lower()}"
+                    )
+                    if phrase in self._otp_phrases:
+                        has_otp_context = True
+
+                # Classification heuristic
+                if (
+                    digit_count == 10
+                    or (
+                        has_phone_context
+                        and (
+                            8 <= digit_count <= 13
+                            or num_len >= 3
+                            or has_double_or_triple
+                        )
+                    )
+                    or (has_double_or_triple and digit_count >= 8)
+                ):
+                    candidates.append(make_span(i, i + num_len, "phone"))
+                elif (4 <= digit_count <= 8 and all_single_digits) or (
+                    has_otp_context and 4 <= digit_count <= 8
+                ):
+                    candidates.append(make_span(i, i + num_len, "otp"))
+                else:
+                    candidates.append(make_span(i, i + num_len, "number"))
+
+                i += num_len
+                continue
+
+            i += 1
+
+        return self._resolve_overlaps(candidates)
+
+    def _resolve_overlaps(self, candidates: list[Span]) -> list[Span]:
+        """Resolve overlapping candidate spans using deterministic length, priority, and protection criteria."""
+        if not candidates:
+            return []
+
+        priority_rank = {
+            entity_type: rank
+            for rank, entity_type in enumerate(self.config.entity_priority)
+        }
+
+        # Sort candidates primarily by start_idx ascending,
+        # then by length descending (longer spans win),
+        # then by entity priority rank ascending,
+        # then by is_protected (protected spans prioritized over raw token fragments).
+        sorted_candidates = sorted(
+            candidates,
+            key=lambda s: (
+                s.start_idx,
+                -(s.end_idx - s.start_idx),
+                priority_rank.get(s.entity_type, 99),
+                0 if s.is_protected else 1,
+            ),
+        )
+
+        resolved: list[Span] = []
+        for cand in sorted_candidates:
+            # Check overlap with already selected spans
+            overlaps = False
+            for selected in resolved:
+                if max(cand.start_idx, selected.start_idx) < min(
+                    cand.end_idx, selected.end_idx
+                ):
+                    overlaps = True
+                    break
+            if not overlaps:
+                resolved.append(cand)
+
+        return sorted(resolved, key=lambda s: s.start_idx)
+
+
+class BaseIndicEntityDetector(IndicEntityDetector):
+    """Alias for IndicEntityDetector for backward compatibility."""
+
+    pass
+
+
+class HindiEntityDetector(IndicEntityDetector):
+    """Devanagari-aware entity detector for Hindi ITN."""
+
+    def __init__(self) -> None:
+        """Initialize HindiEntityDetector."""
+        super().__init__(lang="hi")
+
+
+class TeluguEntityDetector(IndicEntityDetector):
+    """Telugu-script-aware entity detector for Telugu ITN."""
+
+    def __init__(self) -> None:
+        """Initialize TeluguEntityDetector."""
+        super().__init__(lang="te")
+
+
+class KannadaEntityDetector(IndicEntityDetector):
+    """Kannada-script-aware entity detector for Kannada ITN."""
+
+    def __init__(self) -> None:
+        """Initialize KannadaEntityDetector."""
+        super().__init__(lang="kn")
+
+
+class TamilEntityDetector(IndicEntityDetector):
+    """Tamil-script-aware entity detector for Tamil ITN."""
+
+    def __init__(self) -> None:
+        """Initialize TamilEntityDetector."""
+        super().__init__(lang="ta")

@@ -1,0 +1,2802 @@
+[
+  {
+    "id": "hi_001",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 1 छात्र हैं",
+    "expected_output": "कक्षा में 101 छात्र हैं"
+  },
+  {
+    "id": "hi_002",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 2 छात्र हैं",
+    "expected_output": "कक्षा में 102 छात्र हैं"
+  },
+  {
+    "id": "hi_003",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 3 छात्र हैं",
+    "expected_output": "कक्षा में 103 छात्र हैं"
+  },
+  {
+    "id": "hi_004",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 4 छात्र हैं",
+    "expected_output": "कक्षा में 104 छात्र हैं"
+  },
+  {
+    "id": "hi_005",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 5 छात्र हैं",
+    "expected_output": "कक्षा में 105 छात्र हैं"
+  },
+  {
+    "id": "hi_006",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 6 छात्र हैं",
+    "expected_output": "कक्षा में 106 छात्र हैं"
+  },
+  {
+    "id": "hi_007",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 7 छात्र हैं",
+    "expected_output": "कक्षा में 107 छात्र हैं"
+  },
+  {
+    "id": "hi_008",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 8 छात्र हैं",
+    "expected_output": "कक्षा में 108 छात्र हैं"
+  },
+  {
+    "id": "hi_009",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 9 छात्र हैं",
+    "expected_output": "कक्षा में 109 छात्र हैं"
+  },
+  {
+    "id": "hi_010",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 10 छात्र हैं",
+    "expected_output": "कक्षा में 110 छात्र हैं"
+  },
+  {
+    "id": "hi_011",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 11 छात्र हैं",
+    "expected_output": "कक्षा में 111 छात्र हैं"
+  },
+  {
+    "id": "hi_012",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 12 छात्र हैं",
+    "expected_output": "कक्षा में 112 छात्र हैं"
+  },
+  {
+    "id": "hi_013",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 13 छात्र हैं",
+    "expected_output": "कक्षा में 113 छात्र हैं"
+  },
+  {
+    "id": "hi_014",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 14 छात्र हैं",
+    "expected_output": "कक्षा में 114 छात्र हैं"
+  },
+  {
+    "id": "hi_015",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 15 छात्र हैं",
+    "expected_output": "कक्षा में 115 छात्र हैं"
+  },
+  {
+    "id": "hi_016",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 16 छात्र हैं",
+    "expected_output": "कक्षा में 116 छात्र हैं"
+  },
+  {
+    "id": "hi_017",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 17 छात्र हैं",
+    "expected_output": "कक्षा में 117 छात्र हैं"
+  },
+  {
+    "id": "hi_018",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 18 छात्र हैं",
+    "expected_output": "कक्षा में 118 छात्र हैं"
+  },
+  {
+    "id": "hi_019",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 19 छात्र हैं",
+    "expected_output": "कक्षा में 119 छात्र हैं"
+  },
+  {
+    "id": "hi_020",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 20 छात्र हैं",
+    "expected_output": "कक्षा में 120 छात्र हैं"
+  },
+  {
+    "id": "hi_021",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 21 छात्र हैं",
+    "expected_output": "कक्षा में 121 छात्र हैं"
+  },
+  {
+    "id": "hi_022",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 22 छात्र हैं",
+    "expected_output": "कक्षा में 122 छात्र हैं"
+  },
+  {
+    "id": "hi_023",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 23 छात्र हैं",
+    "expected_output": "कक्षा में 123 छात्र हैं"
+  },
+  {
+    "id": "hi_024",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 24 छात्र हैं",
+    "expected_output": "कक्षा में 124 छात्र हैं"
+  },
+  {
+    "id": "hi_025",
+    "language": "hi",
+    "category": "number",
+    "input": "कक्षा में एक सौ 25 छात्र हैं",
+    "expected_output": "कक्षा में 125 छात्र हैं"
+  },
+  {
+    "id": "hi_026",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 6 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543216 है"
+  },
+  {
+    "id": "hi_027",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 7 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543217 है"
+  },
+  {
+    "id": "hi_028",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 8 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543218 है"
+  },
+  {
+    "id": "hi_029",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 9 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543219 है"
+  },
+  {
+    "id": "hi_030",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 0 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543210 है"
+  },
+  {
+    "id": "hi_031",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 1 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543211 है"
+  },
+  {
+    "id": "hi_032",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 2 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543212 है"
+  },
+  {
+    "id": "hi_033",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 3 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543213 है"
+  },
+  {
+    "id": "hi_034",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 4 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543214 है"
+  },
+  {
+    "id": "hi_035",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 5 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543215 है"
+  },
+  {
+    "id": "hi_036",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 6 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543216 है"
+  },
+  {
+    "id": "hi_037",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 7 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543217 है"
+  },
+  {
+    "id": "hi_038",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 8 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543218 है"
+  },
+  {
+    "id": "hi_039",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 9 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543219 है"
+  },
+  {
+    "id": "hi_040",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 0 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543210 है"
+  },
+  {
+    "id": "hi_041",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 1 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543211 है"
+  },
+  {
+    "id": "hi_042",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 2 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543212 है"
+  },
+  {
+    "id": "hi_043",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 3 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543213 है"
+  },
+  {
+    "id": "hi_044",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 4 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543214 है"
+  },
+  {
+    "id": "hi_045",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 5 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543215 है"
+  },
+  {
+    "id": "hi_046",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 6 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543216 है"
+  },
+  {
+    "id": "hi_047",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 7 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543217 है"
+  },
+  {
+    "id": "hi_048",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 8 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543218 है"
+  },
+  {
+    "id": "hi_049",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 9 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543219 है"
+  },
+  {
+    "id": "hi_050",
+    "language": "hi",
+    "category": "phone",
+    "input": "मेरा मोबाइल नंबर नौ आठ सात छह पाँच चार तीन दो एक 0 है",
+    "expected_output": "मेरा मोबाइल नंबर 9876543210 है"
+  },
+  {
+    "id": "hi_051",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 510 रुपये है",
+    "expected_output": "कीमत ₹510 है"
+  },
+  {
+    "id": "hi_052",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 520 रुपये है",
+    "expected_output": "कीमत ₹520 है"
+  },
+  {
+    "id": "hi_053",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 530 रुपये है",
+    "expected_output": "कीमत ₹530 है"
+  },
+  {
+    "id": "hi_054",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 540 रुपये है",
+    "expected_output": "कीमत ₹540 है"
+  },
+  {
+    "id": "hi_055",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 550 रुपये है",
+    "expected_output": "कीमत ₹550 है"
+  },
+  {
+    "id": "hi_056",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 560 रुपये है",
+    "expected_output": "कीमत ₹560 है"
+  },
+  {
+    "id": "hi_057",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 570 रुपये है",
+    "expected_output": "कीमत ₹570 है"
+  },
+  {
+    "id": "hi_058",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 580 रुपये है",
+    "expected_output": "कीमत ₹580 है"
+  },
+  {
+    "id": "hi_059",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 590 रुपये है",
+    "expected_output": "कीमत ₹590 है"
+  },
+  {
+    "id": "hi_060",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 600 रुपये है",
+    "expected_output": "कीमत ₹600 है"
+  },
+  {
+    "id": "hi_061",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 610 रुपये है",
+    "expected_output": "कीमत ₹610 है"
+  },
+  {
+    "id": "hi_062",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 620 रुपये है",
+    "expected_output": "कीमत ₹620 है"
+  },
+  {
+    "id": "hi_063",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 630 रुपये है",
+    "expected_output": "कीमत ₹630 है"
+  },
+  {
+    "id": "hi_064",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 640 रुपये है",
+    "expected_output": "कीमत ₹640 है"
+  },
+  {
+    "id": "hi_065",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 650 रुपये है",
+    "expected_output": "कीमत ₹650 है"
+  },
+  {
+    "id": "hi_066",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 660 रुपये है",
+    "expected_output": "कीमत ₹660 है"
+  },
+  {
+    "id": "hi_067",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 670 रुपये है",
+    "expected_output": "कीमत ₹670 है"
+  },
+  {
+    "id": "hi_068",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 680 रुपये है",
+    "expected_output": "कीमत ₹680 है"
+  },
+  {
+    "id": "hi_069",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 690 रुपये है",
+    "expected_output": "कीमत ₹690 है"
+  },
+  {
+    "id": "hi_070",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 700 रुपये है",
+    "expected_output": "कीमत ₹700 है"
+  },
+  {
+    "id": "hi_071",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 710 रुपये है",
+    "expected_output": "कीमत ₹710 है"
+  },
+  {
+    "id": "hi_072",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 720 रुपये है",
+    "expected_output": "कीमत ₹720 है"
+  },
+  {
+    "id": "hi_073",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 730 रुपये है",
+    "expected_output": "कीमत ₹730 है"
+  },
+  {
+    "id": "hi_074",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 740 रुपये है",
+    "expected_output": "कीमत ₹740 है"
+  },
+  {
+    "id": "hi_075",
+    "language": "hi",
+    "category": "currency",
+    "input": "कीमत 750 रुपये है",
+    "expected_output": "कीमत ₹750 है"
+  },
+  {
+    "id": "hi_076",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 76 प्रतिशत है",
+    "expected_output": "सफलता 76% है"
+  },
+  {
+    "id": "hi_077",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 77 प्रतिशत है",
+    "expected_output": "सफलता 77% है"
+  },
+  {
+    "id": "hi_078",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 78 प्रतिशत है",
+    "expected_output": "सफलता 78% है"
+  },
+  {
+    "id": "hi_079",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 79 प्रतिशत है",
+    "expected_output": "सफलता 79% है"
+  },
+  {
+    "id": "hi_080",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 80 प्रतिशत है",
+    "expected_output": "सफलता 80% है"
+  },
+  {
+    "id": "hi_081",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 81 प्रतिशत है",
+    "expected_output": "सफलता 81% है"
+  },
+  {
+    "id": "hi_082",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 82 प्रतिशत है",
+    "expected_output": "सफलता 82% है"
+  },
+  {
+    "id": "hi_083",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 83 प्रतिशत है",
+    "expected_output": "सफलता 83% है"
+  },
+  {
+    "id": "hi_084",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 84 प्रतिशत है",
+    "expected_output": "सफलता 84% है"
+  },
+  {
+    "id": "hi_085",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 85 प्रतिशत है",
+    "expected_output": "सफलता 85% है"
+  },
+  {
+    "id": "hi_086",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 86 प्रतिशत है",
+    "expected_output": "सफलता 86% है"
+  },
+  {
+    "id": "hi_087",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 87 प्रतिशत है",
+    "expected_output": "सफलता 87% है"
+  },
+  {
+    "id": "hi_088",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 88 प्रतिशत है",
+    "expected_output": "सफलता 88% है"
+  },
+  {
+    "id": "hi_089",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 89 प्रतिशत है",
+    "expected_output": "सफलता 89% है"
+  },
+  {
+    "id": "hi_090",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 90 प्रतिशत है",
+    "expected_output": "सफलता 90% है"
+  },
+  {
+    "id": "hi_091",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 91 प्रतिशत है",
+    "expected_output": "सफलता 91% है"
+  },
+  {
+    "id": "hi_092",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 92 प्रतिशत है",
+    "expected_output": "सफलता 92% है"
+  },
+  {
+    "id": "hi_093",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 93 प्रतिशत है",
+    "expected_output": "सफलता 93% है"
+  },
+  {
+    "id": "hi_094",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 94 प्रतिशत है",
+    "expected_output": "सफलता 94% है"
+  },
+  {
+    "id": "hi_095",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 95 प्रतिशत है",
+    "expected_output": "सफलता 95% है"
+  },
+  {
+    "id": "hi_096",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 96 प्रतिशत है",
+    "expected_output": "सफलता 96% है"
+  },
+  {
+    "id": "hi_097",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 97 प्रतिशत है",
+    "expected_output": "सफलता 97% है"
+  },
+  {
+    "id": "hi_098",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 98 प्रतिशत है",
+    "expected_output": "सफलता 98% है"
+  },
+  {
+    "id": "hi_099",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 99 प्रतिशत है",
+    "expected_output": "सफलता 99% है"
+  },
+  {
+    "id": "hi_100",
+    "language": "hi",
+    "category": "percentage",
+    "input": "सफलता 100 प्रतिशत है",
+    "expected_output": "सफलता 100% है"
+  },
+  {
+    "id": "ta_001",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 1 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 1 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_002",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 2 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 2 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_003",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 3 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 3 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_004",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 4 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 4 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_005",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 5 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 5 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_006",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 6 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 6 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_007",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 7 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 7 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_008",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 8 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 8 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_009",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 9 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 9 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_010",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 10 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 10 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_011",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 11 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 11 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_012",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 12 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 12 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_013",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 13 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 13 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_014",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 14 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 14 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_015",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 15 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 15 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_016",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 16 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 16 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_017",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 17 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 17 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_018",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 18 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 18 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_019",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 19 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 19 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_020",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 20 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 20 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_021",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 21 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 21 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_022",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 22 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 22 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_023",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 23 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 23 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_024",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 24 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 24 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_025",
+    "language": "ta",
+    "category": "number",
+    "input": "வகுப்பில் 25 மாணவர்கள் உள்ளனர்",
+    "expected_output": "வகுப்பில் 25 மாணவர்கள் உள்ளனர்"
+  },
+  {
+    "id": "ta_026",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 6",
+    "expected_output": "என் போன் நம்பர் 9876543216"
+  },
+  {
+    "id": "ta_027",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 7",
+    "expected_output": "என் போன் நம்பர் 9876543217"
+  },
+  {
+    "id": "ta_028",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 8",
+    "expected_output": "என் போன் நம்பர் 9876543218"
+  },
+  {
+    "id": "ta_029",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 9",
+    "expected_output": "என் போன் நம்பர் 9876543219"
+  },
+  {
+    "id": "ta_030",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 0",
+    "expected_output": "என் போன் நம்பர் 9876543210"
+  },
+  {
+    "id": "ta_031",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 1",
+    "expected_output": "என் போன் நம்பர் 9876543211"
+  },
+  {
+    "id": "ta_032",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 2",
+    "expected_output": "என் போன் நம்பர் 9876543212"
+  },
+  {
+    "id": "ta_033",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 3",
+    "expected_output": "என் போன் நம்பர் 9876543213"
+  },
+  {
+    "id": "ta_034",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 4",
+    "expected_output": "என் போன் நம்பர் 9876543214"
+  },
+  {
+    "id": "ta_035",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 5",
+    "expected_output": "என் போன் நம்பர் 9876543215"
+  },
+  {
+    "id": "ta_036",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 6",
+    "expected_output": "என் போன் நம்பர் 9876543216"
+  },
+  {
+    "id": "ta_037",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 7",
+    "expected_output": "என் போன் நம்பர் 9876543217"
+  },
+  {
+    "id": "ta_038",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 8",
+    "expected_output": "என் போன் நம்பர் 9876543218"
+  },
+  {
+    "id": "ta_039",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 9",
+    "expected_output": "என் போன் நம்பர் 9876543219"
+  },
+  {
+    "id": "ta_040",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 0",
+    "expected_output": "என் போன் நம்பர் 9876543210"
+  },
+  {
+    "id": "ta_041",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 1",
+    "expected_output": "என் போன் நம்பர் 9876543211"
+  },
+  {
+    "id": "ta_042",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 2",
+    "expected_output": "என் போன் நம்பர் 9876543212"
+  },
+  {
+    "id": "ta_043",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 3",
+    "expected_output": "என் போன் நம்பர் 9876543213"
+  },
+  {
+    "id": "ta_044",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 4",
+    "expected_output": "என் போன் நம்பர் 9876543214"
+  },
+  {
+    "id": "ta_045",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 5",
+    "expected_output": "என் போன் நம்பர் 9876543215"
+  },
+  {
+    "id": "ta_046",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 6",
+    "expected_output": "என் போன் நம்பர் 9876543216"
+  },
+  {
+    "id": "ta_047",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 7",
+    "expected_output": "என் போன் நம்பர் 9876543217"
+  },
+  {
+    "id": "ta_048",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 8",
+    "expected_output": "என் போன் நம்பர் 9876543218"
+  },
+  {
+    "id": "ta_049",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 9",
+    "expected_output": "என் போன் நம்பர் 9876543219"
+  },
+  {
+    "id": "ta_050",
+    "language": "ta",
+    "category": "phone",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று 0",
+    "expected_output": "என் போன் நம்பர் 9876543210"
+  },
+  {
+    "id": "ta_051",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 510 ரூபாய்",
+    "expected_output": "விலை ₹510"
+  },
+  {
+    "id": "ta_052",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 520 ரூபாய்",
+    "expected_output": "விலை ₹520"
+  },
+  {
+    "id": "ta_053",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 530 ரூபாய்",
+    "expected_output": "விலை ₹530"
+  },
+  {
+    "id": "ta_054",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 540 ரூபாய்",
+    "expected_output": "விலை ₹540"
+  },
+  {
+    "id": "ta_055",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 550 ரூபாய்",
+    "expected_output": "விலை ₹550"
+  },
+  {
+    "id": "ta_056",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 560 ரூபாய்",
+    "expected_output": "விலை ₹560"
+  },
+  {
+    "id": "ta_057",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 570 ரூபாய்",
+    "expected_output": "விலை ₹570"
+  },
+  {
+    "id": "ta_058",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 580 ரூபாய்",
+    "expected_output": "விலை ₹580"
+  },
+  {
+    "id": "ta_059",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 590 ரூபாய்",
+    "expected_output": "விலை ₹590"
+  },
+  {
+    "id": "ta_060",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 600 ரூபாய்",
+    "expected_output": "விலை ₹600"
+  },
+  {
+    "id": "ta_061",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 610 ரூபாய்",
+    "expected_output": "விலை ₹610"
+  },
+  {
+    "id": "ta_062",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 620 ரூபாய்",
+    "expected_output": "விலை ₹620"
+  },
+  {
+    "id": "ta_063",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 630 ரூபாய்",
+    "expected_output": "விலை ₹630"
+  },
+  {
+    "id": "ta_064",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 640 ரூபாய்",
+    "expected_output": "விலை ₹640"
+  },
+  {
+    "id": "ta_065",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 650 ரூபாய்",
+    "expected_output": "விலை ₹650"
+  },
+  {
+    "id": "ta_066",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 660 ரூபாய்",
+    "expected_output": "விலை ₹660"
+  },
+  {
+    "id": "ta_067",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 670 ரூபாய்",
+    "expected_output": "விலை ₹670"
+  },
+  {
+    "id": "ta_068",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 680 ரூபாய்",
+    "expected_output": "விலை ₹680"
+  },
+  {
+    "id": "ta_069",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 690 ரூபாய்",
+    "expected_output": "விலை ₹690"
+  },
+  {
+    "id": "ta_070",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 700 ரூபாய்",
+    "expected_output": "விலை ₹700"
+  },
+  {
+    "id": "ta_071",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 710 ரூபாய்",
+    "expected_output": "விலை ₹710"
+  },
+  {
+    "id": "ta_072",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 720 ரூபாய்",
+    "expected_output": "விலை ₹720"
+  },
+  {
+    "id": "ta_073",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 730 ரூபாய்",
+    "expected_output": "விலை ₹730"
+  },
+  {
+    "id": "ta_074",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 740 ரூபாய்",
+    "expected_output": "விலை ₹740"
+  },
+  {
+    "id": "ta_075",
+    "language": "ta",
+    "category": "currency",
+    "input": "விலை 750 ரூபாய்",
+    "expected_output": "விலை ₹750"
+  },
+  {
+    "id": "ta_076",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 76 சதவீதம்",
+    "expected_output": "வெற்றி 76%"
+  },
+  {
+    "id": "ta_077",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 77 சதவீதம்",
+    "expected_output": "வெற்றி 77%"
+  },
+  {
+    "id": "ta_078",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 78 சதவீதம்",
+    "expected_output": "வெற்றி 78%"
+  },
+  {
+    "id": "ta_079",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 79 சதவீதம்",
+    "expected_output": "வெற்றி 79%"
+  },
+  {
+    "id": "ta_080",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 80 சதவீதம்",
+    "expected_output": "வெற்றி 80%"
+  },
+  {
+    "id": "ta_081",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 81 சதவீதம்",
+    "expected_output": "வெற்றி 81%"
+  },
+  {
+    "id": "ta_082",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 82 சதவீதம்",
+    "expected_output": "வெற்றி 82%"
+  },
+  {
+    "id": "ta_083",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 83 சதவீதம்",
+    "expected_output": "வெற்றி 83%"
+  },
+  {
+    "id": "ta_084",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 84 சதவீதம்",
+    "expected_output": "வெற்றி 84%"
+  },
+  {
+    "id": "ta_085",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 85 சதவீதம்",
+    "expected_output": "வெற்றி 85%"
+  },
+  {
+    "id": "ta_086",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 86 சதவீதம்",
+    "expected_output": "வெற்றி 86%"
+  },
+  {
+    "id": "ta_087",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 87 சதவீதம்",
+    "expected_output": "வெற்றி 87%"
+  },
+  {
+    "id": "ta_088",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 88 சதவீதம்",
+    "expected_output": "வெற்றி 88%"
+  },
+  {
+    "id": "ta_089",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 89 சதவீதம்",
+    "expected_output": "வெற்றி 89%"
+  },
+  {
+    "id": "ta_090",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 90 சதவீதம்",
+    "expected_output": "வெற்றி 90%"
+  },
+  {
+    "id": "ta_091",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 91 சதவீதம்",
+    "expected_output": "வெற்றி 91%"
+  },
+  {
+    "id": "ta_092",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 92 சதவீதம்",
+    "expected_output": "வெற்றி 92%"
+  },
+  {
+    "id": "ta_093",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 93 சதவீதம்",
+    "expected_output": "வெற்றி 93%"
+  },
+  {
+    "id": "ta_094",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 94 சதவீதம்",
+    "expected_output": "வெற்றி 94%"
+  },
+  {
+    "id": "ta_095",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 95 சதவீதம்",
+    "expected_output": "வெற்றி 95%"
+  },
+  {
+    "id": "ta_096",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 96 சதவீதம்",
+    "expected_output": "வெற்றி 96%"
+  },
+  {
+    "id": "ta_097",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 97 சதவீதம்",
+    "expected_output": "வெற்றி 97%"
+  },
+  {
+    "id": "ta_098",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 98 சதவீதம்",
+    "expected_output": "வெற்றி 98%"
+  },
+  {
+    "id": "ta_099",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 99 சதவீதம்",
+    "expected_output": "வெற்றி 99%"
+  },
+  {
+    "id": "ta_100",
+    "language": "ta",
+    "category": "percentage",
+    "input": "வெற்றி 100 சதவீதம்",
+    "expected_output": "வெற்றி 100%"
+  },
+  {
+    "id": "te_001",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 1 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 1 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_002",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 2 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 2 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_003",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 3 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 3 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_004",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 4 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 4 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_005",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 5 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 5 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_006",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 6 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 6 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_007",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 7 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 7 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_008",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 8 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 8 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_009",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 9 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 9 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_010",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 10 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 10 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_011",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 11 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 11 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_012",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 12 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 12 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_013",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 13 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 13 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_014",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 14 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 14 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_015",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 15 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 15 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_016",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 16 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 16 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_017",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 17 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 17 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_018",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 18 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 18 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_019",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 19 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 19 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_020",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 20 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 20 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_021",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 21 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 21 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_022",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 22 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 22 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_023",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 23 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 23 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_024",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 24 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 24 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_025",
+    "language": "te",
+    "category": "number",
+    "input": "తరగతిలో 25 విద్యార్థులు ఉన్నారు",
+    "expected_output": "తరగతిలో 25 విద్యార్థులు ఉన్నారు"
+  },
+  {
+    "id": "te_026",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 6",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543216"
+  },
+  {
+    "id": "te_027",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 7",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543217"
+  },
+  {
+    "id": "te_028",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 8",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543218"
+  },
+  {
+    "id": "te_029",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 9",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543219"
+  },
+  {
+    "id": "te_030",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 0",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543210"
+  },
+  {
+    "id": "te_031",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 1",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543211"
+  },
+  {
+    "id": "te_032",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 2",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543212"
+  },
+  {
+    "id": "te_033",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 3",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543213"
+  },
+  {
+    "id": "te_034",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 4",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543214"
+  },
+  {
+    "id": "te_035",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 5",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543215"
+  },
+  {
+    "id": "te_036",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 6",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543216"
+  },
+  {
+    "id": "te_037",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 7",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543217"
+  },
+  {
+    "id": "te_038",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 8",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543218"
+  },
+  {
+    "id": "te_039",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 9",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543219"
+  },
+  {
+    "id": "te_040",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 0",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543210"
+  },
+  {
+    "id": "te_041",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 1",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543211"
+  },
+  {
+    "id": "te_042",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 2",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543212"
+  },
+  {
+    "id": "te_043",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 3",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543213"
+  },
+  {
+    "id": "te_044",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 4",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543214"
+  },
+  {
+    "id": "te_045",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 5",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543215"
+  },
+  {
+    "id": "te_046",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 6",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543216"
+  },
+  {
+    "id": "te_047",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 7",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543217"
+  },
+  {
+    "id": "te_048",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 8",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543218"
+  },
+  {
+    "id": "te_049",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 9",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543219"
+  },
+  {
+    "id": "te_050",
+    "language": "te",
+    "category": "phone",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి 0",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543210"
+  },
+  {
+    "id": "te_051",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 510 రూపాయలు",
+    "expected_output": "ధర ₹510"
+  },
+  {
+    "id": "te_052",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 520 రూపాయలు",
+    "expected_output": "ధర ₹520"
+  },
+  {
+    "id": "te_053",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 530 రూపాయలు",
+    "expected_output": "ధర ₹530"
+  },
+  {
+    "id": "te_054",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 540 రూపాయలు",
+    "expected_output": "ధర ₹540"
+  },
+  {
+    "id": "te_055",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 550 రూపాయలు",
+    "expected_output": "ధర ₹550"
+  },
+  {
+    "id": "te_056",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 560 రూపాయలు",
+    "expected_output": "ధర ₹560"
+  },
+  {
+    "id": "te_057",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 570 రూపాయలు",
+    "expected_output": "ధర ₹570"
+  },
+  {
+    "id": "te_058",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 580 రూపాయలు",
+    "expected_output": "ధర ₹580"
+  },
+  {
+    "id": "te_059",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 590 రూపాయలు",
+    "expected_output": "ధర ₹590"
+  },
+  {
+    "id": "te_060",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 600 రూపాయలు",
+    "expected_output": "ధర ₹600"
+  },
+  {
+    "id": "te_061",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 610 రూపాయలు",
+    "expected_output": "ధర ₹610"
+  },
+  {
+    "id": "te_062",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 620 రూపాయలు",
+    "expected_output": "ధర ₹620"
+  },
+  {
+    "id": "te_063",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 630 రూపాయలు",
+    "expected_output": "ధర ₹630"
+  },
+  {
+    "id": "te_064",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 640 రూపాయలు",
+    "expected_output": "ధర ₹640"
+  },
+  {
+    "id": "te_065",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 650 రూపాయలు",
+    "expected_output": "ధర ₹650"
+  },
+  {
+    "id": "te_066",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 660 రూపాయలు",
+    "expected_output": "ధర ₹660"
+  },
+  {
+    "id": "te_067",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 670 రూపాయలు",
+    "expected_output": "ధర ₹670"
+  },
+  {
+    "id": "te_068",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 680 రూపాయలు",
+    "expected_output": "ధర ₹680"
+  },
+  {
+    "id": "te_069",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 690 రూపాయలు",
+    "expected_output": "ధర ₹690"
+  },
+  {
+    "id": "te_070",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 700 రూపాయలు",
+    "expected_output": "ధర ₹700"
+  },
+  {
+    "id": "te_071",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 710 రూపాయలు",
+    "expected_output": "ధర ₹710"
+  },
+  {
+    "id": "te_072",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 720 రూపాయలు",
+    "expected_output": "ధర ₹720"
+  },
+  {
+    "id": "te_073",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 730 రూపాయలు",
+    "expected_output": "ధర ₹730"
+  },
+  {
+    "id": "te_074",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 740 రూపాయలు",
+    "expected_output": "ధర ₹740"
+  },
+  {
+    "id": "te_075",
+    "language": "te",
+    "category": "currency",
+    "input": "ధర 750 రూపాయలు",
+    "expected_output": "ధర ₹750"
+  },
+  {
+    "id": "te_076",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 76 శాతం",
+    "expected_output": "విజయం 76%"
+  },
+  {
+    "id": "te_077",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 77 శాతం",
+    "expected_output": "విజయం 77%"
+  },
+  {
+    "id": "te_078",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 78 శాతం",
+    "expected_output": "విజయం 78%"
+  },
+  {
+    "id": "te_079",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 79 శాతం",
+    "expected_output": "విజయం 79%"
+  },
+  {
+    "id": "te_080",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 80 శాతం",
+    "expected_output": "విజయం 80%"
+  },
+  {
+    "id": "te_081",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 81 శాతం",
+    "expected_output": "విజయం 81%"
+  },
+  {
+    "id": "te_082",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 82 శాతం",
+    "expected_output": "విజయం 82%"
+  },
+  {
+    "id": "te_083",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 83 శాతం",
+    "expected_output": "విజయం 83%"
+  },
+  {
+    "id": "te_084",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 84 శాతం",
+    "expected_output": "విజయం 84%"
+  },
+  {
+    "id": "te_085",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 85 శాతం",
+    "expected_output": "విజయం 85%"
+  },
+  {
+    "id": "te_086",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 86 శాతం",
+    "expected_output": "విజయం 86%"
+  },
+  {
+    "id": "te_087",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 87 శాతం",
+    "expected_output": "విజయం 87%"
+  },
+  {
+    "id": "te_088",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 88 శాతం",
+    "expected_output": "విజయం 88%"
+  },
+  {
+    "id": "te_089",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 89 శాతం",
+    "expected_output": "విజయం 89%"
+  },
+  {
+    "id": "te_090",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 90 శాతం",
+    "expected_output": "విజయం 90%"
+  },
+  {
+    "id": "te_091",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 91 శాతం",
+    "expected_output": "విజయం 91%"
+  },
+  {
+    "id": "te_092",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 92 శాతం",
+    "expected_output": "విజయం 92%"
+  },
+  {
+    "id": "te_093",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 93 శాతం",
+    "expected_output": "విజయం 93%"
+  },
+  {
+    "id": "te_094",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 94 శాతం",
+    "expected_output": "విజయం 94%"
+  },
+  {
+    "id": "te_095",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 95 శాతం",
+    "expected_output": "విజయం 95%"
+  },
+  {
+    "id": "te_096",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 96 శాతం",
+    "expected_output": "విజయం 96%"
+  },
+  {
+    "id": "te_097",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 97 శాతం",
+    "expected_output": "విజయం 97%"
+  },
+  {
+    "id": "te_098",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 98 శాతం",
+    "expected_output": "విజయం 98%"
+  },
+  {
+    "id": "te_099",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 99 శాతం",
+    "expected_output": "విజయం 99%"
+  },
+  {
+    "id": "te_100",
+    "language": "te",
+    "category": "percentage",
+    "input": "విజయం 100 శాతం",
+    "expected_output": "విజయం 100%"
+  },
+  {
+    "id": "kn_001",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 1 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 1 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_002",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 2 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 2 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_003",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 3 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 3 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_004",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 4 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 4 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_005",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 5 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 5 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_006",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 6 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 6 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_007",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 7 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 7 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_008",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 8 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 8 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_009",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 9 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 9 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_010",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 10 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 10 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_011",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 11 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 11 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_012",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 12 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 12 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_013",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 13 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 13 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_014",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 14 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 14 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_015",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 15 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 15 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_016",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 16 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 16 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_017",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 17 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 17 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_018",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 18 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 18 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_019",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 19 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 19 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_020",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 20 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 20 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_021",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 21 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 21 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_022",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 22 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 22 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_023",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 23 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 23 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_024",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 24 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 24 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_025",
+    "language": "kn",
+    "category": "number",
+    "input": "ತರಗತಿಯಲ್ಲಿ 25 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ",
+    "expected_output": "ತರಗತಿಯಲ್ಲಿ 25 ವಿದ್ಯಾರ್ಥಿಗಳಿದ್ದಾರೆ"
+  },
+  {
+    "id": "kn_026",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 6",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543216"
+  },
+  {
+    "id": "kn_027",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 7",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543217"
+  },
+  {
+    "id": "kn_028",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 8",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543218"
+  },
+  {
+    "id": "kn_029",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 9",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543219"
+  },
+  {
+    "id": "kn_030",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 0",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543210"
+  },
+  {
+    "id": "kn_031",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 1",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543211"
+  },
+  {
+    "id": "kn_032",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 2",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543212"
+  },
+  {
+    "id": "kn_033",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 3",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543213"
+  },
+  {
+    "id": "kn_034",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 4",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543214"
+  },
+  {
+    "id": "kn_035",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 5",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543215"
+  },
+  {
+    "id": "kn_036",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 6",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543216"
+  },
+  {
+    "id": "kn_037",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 7",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543217"
+  },
+  {
+    "id": "kn_038",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 8",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543218"
+  },
+  {
+    "id": "kn_039",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 9",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543219"
+  },
+  {
+    "id": "kn_040",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 0",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543210"
+  },
+  {
+    "id": "kn_041",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 1",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543211"
+  },
+  {
+    "id": "kn_042",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 2",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543212"
+  },
+  {
+    "id": "kn_043",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 3",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543213"
+  },
+  {
+    "id": "kn_044",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 4",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543214"
+  },
+  {
+    "id": "kn_045",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 5",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543215"
+  },
+  {
+    "id": "kn_046",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 6",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543216"
+  },
+  {
+    "id": "kn_047",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 7",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543217"
+  },
+  {
+    "id": "kn_048",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 8",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543218"
+  },
+  {
+    "id": "kn_049",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 9",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543219"
+  },
+  {
+    "id": "kn_050",
+    "language": "kn",
+    "category": "phone",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು 0",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543210"
+  },
+  {
+    "id": "kn_051",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 510 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹510"
+  },
+  {
+    "id": "kn_052",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 520 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹520"
+  },
+  {
+    "id": "kn_053",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 530 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹530"
+  },
+  {
+    "id": "kn_054",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 540 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹540"
+  },
+  {
+    "id": "kn_055",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 550 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹550"
+  },
+  {
+    "id": "kn_056",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 560 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹560"
+  },
+  {
+    "id": "kn_057",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 570 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹570"
+  },
+  {
+    "id": "kn_058",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 580 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹580"
+  },
+  {
+    "id": "kn_059",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 590 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹590"
+  },
+  {
+    "id": "kn_060",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 600 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹600"
+  },
+  {
+    "id": "kn_061",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 610 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹610"
+  },
+  {
+    "id": "kn_062",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 620 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹620"
+  },
+  {
+    "id": "kn_063",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 630 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹630"
+  },
+  {
+    "id": "kn_064",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 640 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹640"
+  },
+  {
+    "id": "kn_065",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 650 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹650"
+  },
+  {
+    "id": "kn_066",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 660 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹660"
+  },
+  {
+    "id": "kn_067",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 670 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹670"
+  },
+  {
+    "id": "kn_068",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 680 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹680"
+  },
+  {
+    "id": "kn_069",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 690 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹690"
+  },
+  {
+    "id": "kn_070",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 700 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹700"
+  },
+  {
+    "id": "kn_071",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 710 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹710"
+  },
+  {
+    "id": "kn_072",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 720 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹720"
+  },
+  {
+    "id": "kn_073",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 730 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹730"
+  },
+  {
+    "id": "kn_074",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 740 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹740"
+  },
+  {
+    "id": "kn_075",
+    "language": "kn",
+    "category": "currency",
+    "input": "ಬೆಲೆ 750 ರೂಪಾಯಿ",
+    "expected_output": "ಬೆಲೆ ₹750"
+  },
+  {
+    "id": "kn_076",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 76 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 76%"
+  },
+  {
+    "id": "kn_077",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 77 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 77%"
+  },
+  {
+    "id": "kn_078",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 78 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 78%"
+  },
+  {
+    "id": "kn_079",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 79 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 79%"
+  },
+  {
+    "id": "kn_080",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 80 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 80%"
+  },
+  {
+    "id": "kn_081",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 81 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 81%"
+  },
+  {
+    "id": "kn_082",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 82 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 82%"
+  },
+  {
+    "id": "kn_083",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 83 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 83%"
+  },
+  {
+    "id": "kn_084",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 84 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 84%"
+  },
+  {
+    "id": "kn_085",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 85 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 85%"
+  },
+  {
+    "id": "kn_086",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 86 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 86%"
+  },
+  {
+    "id": "kn_087",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 87 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 87%"
+  },
+  {
+    "id": "kn_088",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 88 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 88%"
+  },
+  {
+    "id": "kn_089",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 89 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 89%"
+  },
+  {
+    "id": "kn_090",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 90 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 90%"
+  },
+  {
+    "id": "kn_091",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 91 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 91%"
+  },
+  {
+    "id": "kn_092",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 92 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 92%"
+  },
+  {
+    "id": "kn_093",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 93 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 93%"
+  },
+  {
+    "id": "kn_094",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 94 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 94%"
+  },
+  {
+    "id": "kn_095",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 95 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 95%"
+  },
+  {
+    "id": "kn_096",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 96 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 96%"
+  },
+  {
+    "id": "kn_097",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 97 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 97%"
+  },
+  {
+    "id": "kn_098",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 98 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 98%"
+  },
+  {
+    "id": "kn_099",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 99 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 99%"
+  },
+  {
+    "id": "kn_100",
+    "language": "kn",
+    "category": "percentage",
+    "input": "ಯಶಸ್ಸು 100 ಶೇಕಡಾ",
+    "expected_output": "ಯಶಸ್ಸು 100%"
+  }
+]

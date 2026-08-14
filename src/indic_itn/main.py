@@ -1,4 +1,6 @@
-"""Main pipeline orchestration module for Indic ITN."""
+"""Main pipeline orchestration module for Indic ITN (backward compatible API)."""
+
+from typing import Any, Literal, overload
 
 from indic_itn.base import (
     BaseEntityDetector,
@@ -7,34 +9,17 @@ from indic_itn.base import (
     Entity,
     Token,
 )
-from indic_itn.detector import IndicEntityDetector
-from indic_itn.parsers import (
-    BaseParser,
-    CurrencyParser,
-    DateParser,
-    DecimalParser,
-    NumberParser,
-    OtpParser,
-    PercentageParser,
-    PhoneParser,
-    TimeParser,
-)
-from indic_itn.rewriter import SimpleRewriter
-from indic_itn.tokenizer import IndicTokenizer
+from indic_itn.config.defaults import PipelineConfig
+from indic_itn.core.engine import IndicITNEngine
+from indic_itn.loader import get_supported_languages
+from indic_itn.parsers.base import BaseParser
 
 
 class DummyTokenizer(BaseTokenizer):
-    """A simple fallback tokenizer that splits text by whitespace."""
+    """Fallback tokenizer splitting text by whitespace."""
 
     def tokenize(self, text: str) -> list[Token]:
-        """Split text by whitespace and record token indices.
-
-        Args:
-            text: The input text.
-
-        Returns:
-            A list of Token objects.
-        """
+        """Split text by whitespace."""
         tokens = []
         start = 0
         for word in text.split():
@@ -46,17 +31,10 @@ class DummyTokenizer(BaseTokenizer):
 
 
 class DummyEntityDetector(BaseEntityDetector):
-    """A fallback entity detector that returns no entities."""
+    """Fallback entity detector returning empty list."""
 
     def detect(self, tokens: list[Token]) -> list[Entity]:
-        """Detect entities (placeholder - returns an empty list).
-
-        Args:
-            tokens: The tokenized input.
-
-        Returns:
-            An empty list of Entity objects.
-        """
+        """Detect entities."""
         return []
 
 
@@ -70,60 +48,112 @@ class IndicITN:
         detector: BaseEntityDetector | None = None,
         parsers: list[BaseParser] | None = None,
         rewriter: BaseRewriter | None = None,
+        config: PipelineConfig | None = None,
     ) -> None:
-        """Initializes IndicITN orchestrator for specified language code.
-
-        Args:
-            lang: Language code ("hi", "te", "ta", etc.). Defaults to "hi".
-            tokenizer: Optional custom tokenizer. Default is IndicTokenizer.
-            detector: Optional custom entity detector. Default is detector for lang.
-            parsers: Optional custom list of parsers. Default is parsers for lang.
-            rewriter: Optional custom rewriter. Default is SimpleRewriter.
-        """
+        """Initializes IndicITN orchestrator for specified language code."""
         self.lang = lang
-        self.tokenizer = tokenizer or IndicTokenizer(lang=lang)
-        self.detector = detector or IndicEntityDetector(lang=lang)
-        self.rewriter = rewriter or SimpleRewriter()
+        self.config = config or PipelineConfig()
 
-        if parsers is None:
-            parsers = [
-                NumberParser(lang=lang),
-                PhoneParser(lang=lang),
-                OtpParser(lang=lang),
-                CurrencyParser(lang=lang),
-                DateParser(lang=lang),
-                TimeParser(lang=lang),
-                PercentageParser(lang=lang),
-                DecimalParser(lang=lang),
-            ]
+        self._custom_mode = (
+            tokenizer is not None
+            or detector is not None
+            or parsers is not None
+            or rewriter is not None
+        )
 
-        self.parsers_map: dict[str, BaseParser] = {
-            parser.entity_type: parser for parser in parsers
-        }
+        if self._custom_mode:
+            from indic_itn.detector import IndicEntityDetector
+            from indic_itn.parsers import (
+                CurrencyParser,
+                DateParser,
+                DecimalParser,
+                NumberParser,
+                OtpParser,
+                PercentageParser,
+                PhoneParser,
+                TimeParser,
+            )
+            from indic_itn.rewriter import SimpleRewriter
+            from indic_itn.tokenizer import IndicTokenizer
+
+            self.tokenizer = tokenizer or IndicTokenizer(lang=lang)
+            self.detector = detector or IndicEntityDetector(lang=lang)
+            self.rewriter = rewriter or SimpleRewriter()
+            if parsers is None:
+                parsers = [
+                    NumberParser(lang=lang),
+                    PhoneParser(lang=lang),
+                    OtpParser(lang=lang),
+                    CurrencyParser(lang=lang),
+                    DateParser(lang=lang),
+                    TimeParser(lang=lang),
+                    PercentageParser(lang=lang),
+                    DecimalParser(lang=lang),
+                ]
+            self.parsers_map: dict[str, BaseParser] = {
+                p.entity_type: p for p in parsers
+            }
+        else:
+            self._engine = IndicITNEngine(lang=lang, config=self.config)
 
     @classmethod
     def get_supported_languages(cls) -> list[str]:
-        """Return a list of supported 2-letter language codes.
-
-        Returns:
-            List of supported language codes (e.g. ["hi", "kn", "ta", "te"]).
-        """
-        from indic_itn.loader import get_supported_languages
-
+        """Return a list of supported 2-letter language codes."""
         return get_supported_languages()
 
-    def normalize(self, text: str) -> str:
+    @overload
+    def normalize(
+        self,
+        text: str,
+        return_entities: Literal[False] = False,
+        debug: Literal[False] = False,
+    ) -> str: ...
+
+    @overload
+    def normalize(
+        self, text: str, return_entities: Literal[True], debug: bool = False
+    ) -> dict[str, Any]: ...
+
+    @overload
+    def normalize(
+        self, text: str, return_entities: bool = False, *, debug: Literal[True]
+    ) -> dict[str, Any]: ...
+
+    @overload
+    def normalize(
+        self, text: str, return_entities: bool, debug: bool = False
+    ) -> str | dict[str, Any]: ...
+
+    def normalize(
+        self,
+        text: str,
+        return_entities: bool = False,
+        debug: bool = False,
+    ) -> str | dict[str, Any]:
         """Normalize spoken ASR output for the configured language.
 
         Args:
-            text: The spoken input text.
+            text: Input text.
+            return_entities: Whether to return entity debug dictionary.
+            debug: Whether to return diagnostic information.
 
         Returns:
-            The normalized written text.
+            Normalized text string (or dictionary if return_entities=True or debug=True).
         """
+        wants_diagnostics = return_entities or debug
         if not text:
-            return text
+            return (
+                {"normalized_text": "", "detected_spans": []}
+                if wants_diagnostics
+                else ""
+            )
 
+        if not self._custom_mode:
+            return self._engine.normalize(
+                text, return_entities=return_entities, debug=debug
+            )
+
+        # Legacy custom pipeline execution path
         tokens = self.tokenizer.tokenize(text)
         entities = self.detector.detect(tokens)
 
@@ -148,6 +178,7 @@ class HindiITN(IndicITN):
         detector: BaseEntityDetector | None = None,
         parsers: list[BaseParser] | None = None,
         rewriter: BaseRewriter | None = None,
+        config: PipelineConfig | None = None,
     ) -> None:
         """Initializes HindiITN."""
         super().__init__(
@@ -156,6 +187,7 @@ class HindiITN(IndicITN):
             detector=detector,
             parsers=parsers,
             rewriter=rewriter,
+            config=config,
         )
 
 
@@ -168,6 +200,7 @@ class TeluguITN(IndicITN):
         detector: BaseEntityDetector | None = None,
         parsers: list[BaseParser] | None = None,
         rewriter: BaseRewriter | None = None,
+        config: PipelineConfig | None = None,
     ) -> None:
         """Initializes TeluguITN."""
         super().__init__(
@@ -176,6 +209,7 @@ class TeluguITN(IndicITN):
             detector=detector,
             parsers=parsers,
             rewriter=rewriter,
+            config=config,
         )
 
 
@@ -188,6 +222,7 @@ class KannadaITN(IndicITN):
         detector: BaseEntityDetector | None = None,
         parsers: list[BaseParser] | None = None,
         rewriter: BaseRewriter | None = None,
+        config: PipelineConfig | None = None,
     ) -> None:
         """Initializes KannadaITN."""
         super().__init__(
@@ -196,4 +231,27 @@ class KannadaITN(IndicITN):
             detector=detector,
             parsers=parsers,
             rewriter=rewriter,
+            config=config,
+        )
+
+
+class TamilITN(IndicITN):
+    """Orchestrator for the Tamil Inverse Text Normalization (ITN) pipeline."""
+
+    def __init__(
+        self,
+        tokenizer: BaseTokenizer | None = None,
+        detector: BaseEntityDetector | None = None,
+        parsers: list[BaseParser] | None = None,
+        rewriter: BaseRewriter | None = None,
+        config: PipelineConfig | None = None,
+    ) -> None:
+        """Initializes TamilITN."""
+        super().__init__(
+            lang="ta",
+            tokenizer=tokenizer,
+            detector=detector,
+            parsers=parsers,
+            rewriter=rewriter,
+            config=config,
         )

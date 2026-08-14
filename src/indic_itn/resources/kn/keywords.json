@@ -1,5 +1,5 @@
 {
-  "script_range": "[\\u0C80-\\u0CFF\\w]+|[^\\s]",
+  "script_range": "[\\u0900-\\u0963\\u0966-\\u0D7F\\w]+|[^\\s]",
   "script_digits": {
     "೦": "0",
     "೧": "1",
@@ -13,7 +13,7 @@
     "೯": "9"
   },
   "currency": {
-    "rupee_words": ["ರೂಪಾಯಿ", "ರೂಪಾಯಿಗಳು", "ರೂ", "ರೂ.", "rupees", "rupee", "rs"],
+    "rupee_words": ["ರೂಪಾಯಿ", "ರೂಪಾಯಿಗಳ", "ರೂಪಾಯಿಯ", "ರೂ", "ರೂ.", "rupees", "rupee", "rs", "inr", "₹"],
     "paise_words": ["ಪೈಸೆ", "ಪೈಸಾ", "paise", "paisa"]
   },
   "time": {

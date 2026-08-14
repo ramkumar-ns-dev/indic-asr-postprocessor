@@ -47,6 +47,14 @@ class TimeParser(BaseParser):
         Returns:
             The normalized time string.
         """
+        import re
+
+        numeric_time_pattern = re.compile(
+            r"^\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm|AM|PM)?$"
+        )
+        if numeric_time_pattern.match(entity.text.strip()):
+            return entity.text.strip().lower()
+
         tokens = [t.text for t in self._tokenizer.tokenize(entity.text)]
 
         # Extract period word if any (handling 1, 2, or 4 tokens)
@@ -93,7 +101,7 @@ class TimeParser(BaseParser):
                     period_is_prefix = period_idx == 0
                     break
 
-        # Map to normalized AM/PM suffix if it matches period strings
+        # Map to normalized AM/PM suffix if it matches explicit period strings
         normalized_period = period_word
         if period_word:
             p_clean = period_word.lower().replace(" ", "").replace(".", "")
@@ -333,3 +341,19 @@ class TeluguTimeParser(TimeParser):
     def __init__(self) -> None:
         """Initializes TeluguTimeParser."""
         super().__init__(lang="te")
+
+
+class KannadaTimeParser(TimeParser):
+    """Kannada-specific time parser."""
+
+    def __init__(self) -> None:
+        """Initializes KannadaTimeParser."""
+        super().__init__(lang="kn")
+
+
+class TamilTimeParser(TimeParser):
+    """Tamil-specific time parser."""
+
+    def __init__(self) -> None:
+        """Initializes TamilTimeParser."""
+        super().__init__(lang="ta")

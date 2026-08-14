@@ -27,10 +27,17 @@ class PhoneParser(BaseParser):
 
         numbers_res = load_resource(lang, "numbers")
         self._word_to_digit: dict[str, str] = {}
-        for category in ["digits", "numbers", "tens"]:
+        for category in ["digits", "numbers", "tens", "hundreds"]:
             if category in numbers_res:
                 for word, val in numbers_res[category].items():
                     self._word_to_digit[word] = str(val)
+
+        from indic_itn.parsers.number import NumberParser
+
+        self._number_parser = NumberParser(lang=lang)
+        self._multipliers_keys = set(numbers_res.get("hundreds", {}).keys()) | set(
+            numbers_res.get("multipliers", {}).keys()
+        )
 
     @property
     def entity_type(self) -> str:
@@ -56,32 +63,62 @@ class PhoneParser(BaseParser):
         plus_prefix = ""
 
         # Check for plus prefix
-        if tokens and tokens[0] in self._plus_tokens:
+        if tokens and (
+            tokens[0] in self._plus_tokens or tokens[0].lower() in self._plus_tokens
+        ):
             plus_prefix = "+"
             tokens = tokens[1:]
 
         repeat = 1
-        for token in tokens:
+        idx = 0
+        n = len(tokens)
+        while idx < n:
+            token = tokens[idx]
+            token_lower = token.lower()
+
             # Check for double/triple modifiers
-            if token in self._double_tokens:
+            if token in self._double_tokens or token_lower in self._double_tokens:
                 repeat = 2
+                idx += 1
                 continue
-            if token in self._triple_tokens:
+            if token in self._triple_tokens or token_lower in self._triple_tokens:
                 repeat = 3
+                idx += 1
                 continue
 
             digit_str = ""
-            if token in self._word_to_digit:
-                digit_str = self._word_to_digit[token]
-            else:
-                mapped_chars = []
-                for c in token:
-                    if c in self._script_digits:
-                        mapped_chars.append(self._script_digits[c])
-                    elif c.isdigit():
-                        mapped_chars.append(c)
-                if mapped_chars:
-                    digit_str = "".join(mapped_chars)
+            # Check 2-token multiplier sequence (e.g. "आठ सौ", "eight hundred", "ఎనిమిది వందల")
+            if idx + 1 < n:
+                t_next = tokens[idx + 1]
+                if (
+                    t_next in self._multipliers_keys
+                    or t_next.lower() in self._multipliers_keys
+                ):
+                    sub_val = self._number_parser._parse_token_value(token)
+                    if 1 <= sub_val <= 9:
+                        sub_phrase = f"{token} {t_next}"
+                        val = self._number_parser.parse(
+                            Entity(sub_phrase, "number", 0, len(sub_phrase))
+                        )
+                        if val != "0":
+                            digit_str = val
+                            idx += 2
+
+            if not digit_str:
+                if token in self._word_to_digit:
+                    digit_str = self._word_to_digit[token]
+                elif token_lower in self._word_to_digit:
+                    digit_str = self._word_to_digit[token_lower]
+                else:
+                    mapped_chars = []
+                    for c in token:
+                        if c in self._script_digits:
+                            mapped_chars.append(self._script_digits[c])
+                        elif c.isdigit():
+                            mapped_chars.append(c)
+                    if mapped_chars:
+                        digit_str = "".join(mapped_chars)
+                idx += 1
 
             if digit_str:
                 result_digits.append(digit_str * repeat)
@@ -104,3 +141,19 @@ class TeluguPhoneParser(PhoneParser):
     def __init__(self) -> None:
         """Initializes TeluguPhoneParser."""
         super().__init__(lang="te")
+
+
+class KannadaPhoneParser(PhoneParser):
+    """Kannada-specific phone parser."""
+
+    def __init__(self) -> None:
+        """Initializes KannadaPhoneParser."""
+        super().__init__(lang="kn")
+
+
+class TamilPhoneParser(PhoneParser):
+    """Tamil-specific phone parser."""
+
+    def __init__(self) -> None:
+        """Initializes TamilPhoneParser."""
+        super().__init__(lang="ta")

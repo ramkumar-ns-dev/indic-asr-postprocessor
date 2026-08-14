@@ -1,5 +1,5 @@
 {
-  "script_range": "[\\u0B80-\\u0BFF\\w]+|[^\\s]",
+  "script_range": "[\\u0900-\\u0963\\u0966-\\u0D7F\\w]+|[^\\s]",
   "script_digits": {
     "௦": "0",
     "௧": "1",
@@ -13,32 +13,72 @@
     "௯": "9"
   },
   "currency": {
-    "rupee_words": ["ரூபாய்", "ரூ", "rupees", "rs"],
-    "paise_words": ["பைசா", "paise"]
+    "rupee_words": ["ரூபாய்", "ரூபாய்க்கு", "ரூபாய்கள்", "ரூ", "ரூ.", "rupees", "rupee", "rs", "inr", "₹"],
+    "paise_words": ["பைசா", "பைசே", "paise", "paisa", "p"]
   },
   "time": {
-    "time_words": ["மணி", "நிமிடம்", "வினாடி", "காலை", "மாலை", "இரவு", "am", "pm"],
-    "period_words": ["am", "pm", "AM", "PM", "காலை", "மாலை", "இரவு"],
-    "modifiers": {},
-    "unit_words": ["மணி", "நிமிடம்", "வினாடி"],
-    "hour_connectors": ["மணி"],
-    "period_singles": ["am", "pm"],
-    "period_pairs": []
+    "time_words": [
+      "மணி",
+      "மணிக்கு",
+      "நிமிடம்",
+      "நிமிடங்கள்",
+      "வினாடி",
+      "வினாடிகள்",
+      "காலை",
+      "மாலை",
+      "இரவு",
+      "மதியம்",
+      "am",
+      "pm",
+      "o'clock",
+      "clock"
+    ],
+    "period_words": ["am", "pm", "AM", "PM", "காலை", "மாலை", "இரவு", "மதியம்"],
+    "modifiers": {
+      "அரை": 30,
+      "கால்": 15,
+      "முக்கால்": 45,
+      "சாடே": 30
+    },
+    "unit_words": ["மணி", "மணிக்கு", "நிமிடம்", "நிமிடங்கள்", "வினாடி", "வினாடிகள்"],
+    "hour_connectors": ["மணி", "மணிக்கு"],
+    "period_singles": ["am", "pm", "ஏஎம்", "பிஎம்"],
+    "period_pairs": [
+      ["ஏ", "எம்"],
+      ["பி", "எம்"]
+    ]
   },
   "decimal": {
-    "indicators": ["புள்ளி", "point"]
+    "indicators": ["புள்ளி", "பாயிண்ட்", "point", "dot", "decimal"]
   },
   "percentage": {
-    "indicators": ["சதவீதம்", "percent"]
+    "indicators": ["சதவீதம்", "பர்சென்ட்", "percent", "percentage", "%"]
   },
   "phone": {
-    "context_words": ["போன்", "மொபைல்", "எண்", "phone", "mobile", "number"],
+    "context_words": [
+      "போன்",
+      "மொபைல்",
+      "எண்",
+      "தொலைபேசி",
+      "பிளஸ்",
+      "plus",
+      "+",
+      "phone",
+      "mobile",
+      "number",
+      "contact",
+      "call"
+    ],
     "plus_tokens": ["பிளஸ்", "plus", "+"],
     "double_tokens": ["டபுள்", "double"],
     "triple_tokens": ["ட்ரிபிள்", "triple"]
   },
   "otp": {
-    "context_words": ["otp", "ஓடிபி", "பின்", "pin"],
-    "phrases": ["verification code", "security code"]
+    "context_words": ["otp", "ஓடிபி", "பின்", "கோடு", "pin", "code"],
+    "phrases": [
+      "verification code",
+      "security code",
+      "வேரிபிகேஷன் கோடு"
+    ]
   }
 }

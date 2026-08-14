@@ -22,6 +22,7 @@ class DateParser(BaseParser):
 
         temporal_res = load_resource(lang, "temporal")
         self._months = set(temporal_res.get("months", {}).keys())
+        self._date_words = set(w.lower() for w in temporal_res.get("date_words", []))
 
     @property
     def entity_type(self) -> str:
@@ -46,7 +47,7 @@ class DateParser(BaseParser):
         # Find month token index
         month_idx = -1
         for idx, t in enumerate(tokens):
-            if t in self._months:
+            if t in self._months or t.lower() in self._months:
                 month_idx = idx
                 break
 
@@ -54,8 +55,12 @@ class DateParser(BaseParser):
             # Standalone weekday or numeric date formatting
             return entity.text
 
-        left_tokens = tokens[:month_idx]
-        right_tokens = tokens[month_idx + 1 :]
+        left_tokens = [
+            t for t in tokens[:month_idx] if t.lower() not in self._date_words
+        ]
+        right_tokens = [
+            t for t in tokens[month_idx + 1 :] if t.lower() not in self._date_words
+        ]
         month_word = tokens[month_idx]
 
         # Scenario 1: Month is preceded by Day (e.g. పచ్చిస్ డిసెంబర్ రెండు వేల ఇరవై ఐదు)
@@ -98,3 +103,19 @@ class TeluguDateParser(DateParser):
     def __init__(self) -> None:
         """Initializes TeluguDateParser."""
         super().__init__(lang="te")
+
+
+class KannadaDateParser(DateParser):
+    """Kannada-specific date parser."""
+
+    def __init__(self) -> None:
+        """Initializes KannadaDateParser."""
+        super().__init__(lang="kn")
+
+
+class TamilDateParser(DateParser):
+    """Tamil-specific date parser."""
+
+    def __init__(self) -> None:
+        """Initializes TamilDateParser."""
+        super().__init__(lang="ta")

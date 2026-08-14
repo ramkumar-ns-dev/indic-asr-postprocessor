@@ -1,0 +1,72 @@
+[
+  {
+    "id": "hi_phone_01",
+    "language": "hi",
+    "input": "मेरा फोन नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है",
+    "expected_output": "मेरा फोन नंबर 9876543210 है",
+    "entity_type": "phone"
+  },
+  {
+    "id": "hi_currency_01",
+    "language": "hi",
+    "input": "मैंने पाँच सौ रुपये दिए",
+    "expected_output": "मैंने ₹500 दिए",
+    "entity_type": "currency"
+  },
+  {
+    "id": "hi_date_01",
+    "language": "hi",
+    "input": "पच्चीस दिसंबर दो हजार पच्चीस",
+    "expected_output": "25 दिसंबर 2025",
+    "entity_type": "date"
+  },
+  {
+    "id": "hi_time_01",
+    "language": "hi",
+    "input": "पाँच बजकर तीस मिनट",
+    "expected_output": "5:30",
+    "entity_type": "time"
+  },
+  {
+    "id": "ta_phone_01",
+    "language": "ta",
+    "input": "என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று பூஜ்யம்",
+    "expected_output": "என் போன் நம்பர் 9876543210",
+    "entity_type": "phone"
+  },
+  {
+    "id": "ta_currency_01",
+    "language": "ta",
+    "input": "இரண்டு ரூபாய்",
+    "expected_output": "₹2",
+    "entity_type": "currency"
+  },
+  {
+    "id": "te_phone_01",
+    "language": "te",
+    "input": "నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి సున్నా ఉంది",
+    "expected_output": "నా ఫోన్ నంబర్ 9876543210 ఉంది",
+    "entity_type": "phone"
+  },
+  {
+    "id": "te_number_01",
+    "language": "te",
+    "input": "నా దగ్గర ఐదు వందల పుస్తకాలు ఉన్నాయి",
+    "expected_output": "నా దగ్గర 500 పుస్తకాలు ఉన్నాయి",
+    "entity_type": "number"
+  },
+  {
+    "id": "kn_phone_01",
+    "language": "kn",
+    "input": "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು ಶೂನ್ಯ",
+    "expected_output": "ನನ್ನ ಫೋನ್ ನಂಬರ್ 9876543210",
+    "entity_type": "phone"
+  },
+  {
+    "id": "kn_currency_01",
+    "language": "kn",
+    "input": "ನನ್ನ ಬಳಿ ಐದು ನೂರು ರೂಪಾಯಿ ಇದೆ",
+    "expected_output": "ನನ್ನ ಬಳಿ ₹500 ಇದೆ",
+    "entity_type": "currency"
+  }
+]
