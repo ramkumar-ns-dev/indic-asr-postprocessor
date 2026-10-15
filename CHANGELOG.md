@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.10] - 2026-08-24
+
+### Added
+- **Duration Normalization Support**: Added `DurationEntity` for handling spoken durations across Indic languages.
+- **Hindi Fractional Numbers & Duration Suites**: Expanded Hindi fraction normalization (डेढ़, ढाई, साढ़े, पौने, सवा) and regression test suite `test_hindi_fractional_and_duration.py`.
+
+## [0.2.9] - 2026-08-19
+
+### Changed
+- **Time Suffix Normalization & Regression Adjustments**: Updated time normalization to preserve natural language suffix markers (e.g. `बजे`) for contextual consistency across spoken transcripts.
+
+## [0.2.8] - 2026-08-17
+
+### Added
+- **Automatic Language Detection**: Added `detect_language`, `auto_normalize_text`, and `LanguageDetectionResult` in `src/indic_itn/core/language_detector.py` for script-based detection across Indic languages.
+- **Root Cause Regressions & Scale Rule Safety**: Fixed time parsing and scale rule safety (guarding against spurious multipliers on digits/times) with comprehensive regression tests.
+
 ## [0.2.7] - 2026-08-14
 
 ### Added

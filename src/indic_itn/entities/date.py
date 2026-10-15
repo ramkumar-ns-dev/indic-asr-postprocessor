@@ -57,6 +57,8 @@ class DateEntityHandler(BaseEntityHandler):
         # Scenario 1: Day precedes month
         if left_tokens:
             day_val = lang.parse_number_tokens(left_tokens)
+            if day_val == 0 and len(left_tokens) >= 1:
+                day_val = lang.parse_ordinal_to_int(left_tokens[0]) or 0
             if right_tokens:
                 year_val = lang.parse_number_tokens(right_tokens)
                 return f"{day_val} {month_word} {year_val}"
@@ -65,6 +67,8 @@ class DateEntityHandler(BaseEntityHandler):
         # Scenario 2: Day follows month
         if right_tokens:
             day_val = lang.parse_number_tokens(right_tokens)
+            if day_val == 0 and len(right_tokens) >= 1:
+                day_val = lang.parse_ordinal_to_int(right_tokens[0]) or 0
             return f"{month_word} {day_val}"
 
         return month_word

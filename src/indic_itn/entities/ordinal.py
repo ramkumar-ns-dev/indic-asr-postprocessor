@@ -34,10 +34,14 @@ class OrdinalEntityHandler(BaseEntityHandler):
         text = span.original_text.strip()
         tokenizer = IndicTokenizer(lang=lang.lang_code)
         tokens = [t.text for t in tokenizer.tokenize(text)]
-
-        val = lang.parse_number_tokens(tokens) if tokens else 0
-        if val == 0:
+        val = lang.parse_ordinal_to_int(text)
+        if not val and tokens:
+            val = lang.parse_number_tokens(tokens)
+        if not val:
             return text
+
+        if lang.lang_code in ("ta", "te", "kn", "hi"):
+            return str(val)
 
         # Format ordinal suffix based on English or language default
         last_two = val % 100

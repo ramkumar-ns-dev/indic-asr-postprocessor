@@ -37,6 +37,9 @@ class IndicEntityDetector:
             curr_kw.get("paise_words", [])
         )
 
+        dur_kw = self.language.duration_keywords
+        self._duration_units = set(dur_kw.get("duration_units", []))
+
         time_kw = self.language.time_keywords
         self._time_words = set(time_kw.get("time_words", []))
         self._time_modifiers = set(time_kw.get("modifiers", {}).keys())
@@ -124,6 +127,13 @@ class IndicEntityDetector:
         ):
             return True
 
+        if hasattr(self.language, "is_num_token") and self.language.is_num_token(text):
+            return True
+        if hasattr(
+            self.language, "is_fractional_token"
+        ) and self.language.is_fractional_token(text):
+            return True
+
         clean_ord = re.sub(
             r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें)$",
             "",
@@ -135,18 +145,38 @@ class IndicEntityDetector:
             or text_lower in self._numbers
             or text in self._digits
             or text_lower in self._digits
-            or text in self._ordinals
-            or text_lower in self._ordinals
             or text.replace(".", "", 1).isdigit()
-            or (
-                clean_ord != ""
-                and (
-                    clean_ord.isdigit()
-                    or clean_ord in self._numbers
-                    or clean_ord in self._ordinals
-                )
-            )
+            or (clean_ord != "" and (clean_ord.isdigit() or clean_ord in self._numbers))
         )
+
+    def _is_ordinal(self, token: Token) -> bool:
+        """Check if token is an ordinal word or formatted ordinal."""
+        t_text = self._clean_tok_text(token.text)
+        t_lower = t_text.lower()
+        clean_ord = re.sub(
+            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें)$",
+            "",
+            t_lower,
+        )
+        return (
+            t_text in self._ordinals
+            or t_lower in self._ordinals
+            or (clean_ord != "" and clean_ord in self._ordinals)
+        )
+
+    def _is_date_num_or_ordinal(self, token: Token) -> bool:
+        """Check if token is a number or ordinal valid in date expressions."""
+        return self._is_num(token) or self._is_ordinal(token)
+
+    def _get_date_num_sequence_len(self, tokens: list[Token], start_idx: int) -> int:
+        """Get length of contiguous sequence of date number or ordinal tokens."""
+        length = 0
+        while start_idx + length < len(tokens):
+            if self._is_date_num_or_ordinal(tokens[start_idx + length]):
+                length += 1
+            else:
+                break
+        return length
 
     def _is_ascii_digits(self, text: str) -> bool:
         """Check if string contains only ASCII digits 0-9."""
@@ -542,6 +572,65 @@ class IndicEntityDetector:
                 i = i + 1 + sub_num_len
                 continue
 
+            # 4. Contextual Percentage: e.g. "अंडर परसेंट", "हंडर परसेंट", "under percent"
+            c_tok_clean = self._clean_tok_text(token.text).lower()
+            if c_tok_clean in {"अंडर", "हंडर", "हन्डर", "under"} and i + 1 < n:
+                next_tok_c = self._clean_tok_text(tokens[i + 1].text)
+                if (
+                    next_tok_c in self._percentage_indicators
+                    or next_tok_c.lower() in self._percentage_indicators
+                ):
+                    candidates.append(make_span(i, i + 2, "percentage"))
+                    i += 2
+                    continue
+
+            # Date: [DateNumSequence] [Month] [DateNumSequence] / [DateNumSequence] [Month]
+            date_num_len = self._get_date_num_sequence_len(tokens, i)
+            if date_num_len > 0 and i + date_num_len < n:
+                m_cand = self._clean_tok_text(tokens[i + date_num_len].text)
+                if m_cand in self._months or m_cand.lower() in self._months:
+                    next_d_idx = i + date_num_len + 1
+                    if next_d_idx < n and self._is_date_num_or_ordinal(
+                        tokens[next_d_idx]
+                    ):
+                        sub_yr_len = self._get_date_num_sequence_len(tokens, next_d_idx)
+                        candidates.append(make_span(i, next_d_idx + sub_yr_len, "date"))
+                        i = next_d_idx + sub_yr_len
+                        continue
+                    end_idx = next_d_idx
+                    if (
+                        end_idx < n
+                        and self._clean_tok_text(tokens[end_idx].text).lower()
+                        in self._date_words
+                    ):
+                        end_idx += 1
+                    candidates.append(make_span(i, end_idx, "date"))
+                    i = end_idx
+                    continue
+
+            # Class Ordinal: e.g. "பன்னிரண்டாம் வகுப்பு", "పన్నెండో తరగతి", "ಹನ್ನೆರಡನೇ ತರಗತಿ"
+            if self._is_ordinal(token):
+                if i + 1 < n:
+                    next_w = self._clean_tok_text(tokens[i + 1].text).lower()
+                    if next_w in {
+                        "తరగతి",
+                        "తరగతిలో",
+                        "తరగతికి",
+                        "వ తరగతి",
+                        "வகுப்பு",
+                        "வகுப்பில்",
+                        "ತರಗತಿ",
+                        "ತರಗತಿಯ",
+                        "ತರಗತಿಯಲ್ಲಿ",
+                        "कक्षा",
+                        "standard",
+                        "grade",
+                        "class",
+                    }:
+                        candidates.append(make_span(i, i + 1, "ordinal"))
+                        i += 1
+                        continue
+
             num_len = self._get_num_sequence_len(tokens, i)
 
             if num_len > 0:
@@ -575,6 +664,14 @@ class IndicEntityDetector:
                         i = next_idx + 1
                         continue
 
+                # Duration: [NumSequence] [DurationUnit]
+                if next_idx < n:
+                    dw = self._clean_tok_text(tokens[next_idx].text)
+                    if dw in self._duration_units or dw.lower() in self._duration_units:
+                        candidates.append(make_span(i, next_idx + 1, "duration"))
+                        i = next_idx + 1
+                        continue
+
                 # Time: [NumSequence] [HourConnector] [NumSequence] [MinuteUnit]
                 if (
                     next_idx + 2 < n
@@ -598,10 +695,24 @@ class IndicEntityDetector:
                     i = next_idx + 1
                     continue
 
-                # Time: [NumSequence] [TimeWord]
+                # Time: [NumSequence] [ClockTimeWord]
                 if next_idx < n:
                     tw = self._clean_tok_text(tokens[next_idx].text)
-                    if tw in self._time_words or tw.lower() in self._time_words:
+                    if tw in self._hour_connectors or tw in {
+                        "बजे",
+                        "बजकर",
+                        "am",
+                        "pm",
+                        "AM",
+                        "PM",
+                        "పీఎం",
+                        "ఎమ్",
+                        "ఏఎం",
+                        "పిఎమ్",
+                        "సాయంత్రం",
+                        "ఉదయం",
+                        "రాత్రి",
+                    }:
                         candidates.append(make_span(i, next_idx + 1, "time"))
                         i = next_idx + 1
                         continue
@@ -678,18 +789,42 @@ class IndicEntityDetector:
                 if i + 1 < n and self._is_num(tokens[i + 1]):
                     sub_num_len = self._get_num_sequence_len(tokens, i + 1)
                     t_idx = i + 1 + sub_num_len
-                    if t_idx < n and tokens[t_idx].text.lower() in self._time_words:
-                        candidates.append(make_span(i, t_idx + 1, "time"))
-                        i = t_idx + 1
+                    if t_idx < n:
+                        tw_clean = self._clean_tok_text(tokens[t_idx].text)
+                        if (
+                            tw_clean in self._duration_units
+                            or tw_clean.lower() in self._duration_units
+                        ):
+                            candidates.append(make_span(i, t_idx + 1, "duration"))
+                            i = t_idx + 1
+                            continue
+                        if (
+                            tw_clean in self._time_words
+                            or tw_clean.lower() in self._time_words
+                        ):
+                            candidates.append(make_span(i, t_idx + 1, "time"))
+                            i = t_idx + 1
+                            continue
+
+                if i + 1 < n:
+                    tw_clean = self._clean_tok_text(tokens[i + 1].text)
+                    if (
+                        tw_clean in self._duration_units
+                        or tw_clean.lower() in self._duration_units
+                    ):
+                        candidates.append(make_span(i, i + 2, "duration"))
+                        i = i + 2
+                        continue
+                    if (
+                        tw_clean in self._time_words
+                        or tw_clean.lower() in self._time_words
+                    ):
+                        candidates.append(make_span(i, i + 2, "time"))
+                        i = i + 2
                         continue
 
-                if i + 1 < n and tokens[i + 1].text.lower() in self._time_words:
-                    candidates.append(make_span(i, i + 2, "time"))
-                    i = i + 2
-                    continue
-
                 if (
-                    token.text in {"साढ़े", "साढ़े", "सवा", "पौने", "సాడే", "సాడె", "పౌనే"}
+                    token.text in {"సాడే", "సాడె", "పౌనే"}
                     and i + 1 < n
                     and self._is_num(tokens[i + 1])
                 ):
@@ -698,15 +833,19 @@ class IndicEntityDetector:
                     i = i + 1 + sub_num_len
                     continue
 
-            # Date: [Month] [NumSequence]
+            # Date: [Month] [DateNumSequence]
             if (
                 (token.text in self._months or token.text.lower() in self._months)
                 and i + 1 < n
-                and self._is_num(tokens[i + 1])
+                and self._is_date_num_or_ordinal(tokens[i + 1])
             ):
-                sub_num_len = self._get_num_sequence_len(tokens, i + 1)
+                sub_num_len = self._get_date_num_sequence_len(tokens, i + 1)
                 end_idx = i + 1 + sub_num_len
-                if end_idx < n and tokens[end_idx].text.lower() in self._date_words:
+                if (
+                    end_idx < n
+                    and self._clean_tok_text(tokens[end_idx].text).lower()
+                    in self._date_words
+                ):
                     end_idx += 1
                 candidates.append(make_span(i, end_idx, "date"))
                 i = end_idx

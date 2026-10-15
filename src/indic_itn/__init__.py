@@ -14,10 +14,13 @@ from indic_itn.core import (
     IndicITNEngine,
     IndicITNError,
     IndicTokenizer,
+    LanguageDetectionResult,
     ParsingError,
     Span,
     SpanReplacer,
     UnsupportedLanguageError,
+    auto_normalize_text,
+    detect_language,
     get_language,
     list_registered_languages,
     normalize_text,
@@ -46,7 +49,7 @@ from indic_itn.tokenizer import (
     TeluguTokenizer,
 )
 
-__version__ = "0.2.7"
+__version__ = "0.2.10"
 __all__ = [
     "BaseEntityDetector",
     "BaseParser",
@@ -65,6 +68,7 @@ __all__ = [
     "KannadaEntityDetector",
     "KannadaITN",
     "KannadaTokenizer",
+    "LanguageDetectionResult",
     "ParsingError",
     "PipelineConfig",
     "Span",
@@ -77,6 +81,8 @@ __all__ = [
     "TeluguTokenizer",
     "Token",
     "UnsupportedLanguageError",
+    "auto_normalize_text",
+    "detect_language",
     "get_language",
     "get_supported_languages",
     "list_registered_languages",

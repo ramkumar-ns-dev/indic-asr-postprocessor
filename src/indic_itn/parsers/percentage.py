@@ -56,10 +56,14 @@ class PercentageParser(BaseParser):
         if not num_tokens:
             return "0%"
 
-        num_str = " ".join(num_tokens)
-        parsed_num = self._number_parser.parse(
-            Entity(num_str, "number", 0, len(num_str))
-        )
+        asr_hundred_variants = {"अंडर", "हंडर", "हन्डर", "under"}
+        if len(num_tokens) == 1 and num_tokens[0].lower() in asr_hundred_variants:
+            parsed_num = "100"
+        else:
+            num_str = " ".join(num_tokens)
+            parsed_num = self._number_parser.parse(
+                Entity(num_str, "number", 0, len(num_str))
+            )
         return f"{parsed_num}%"
 
 

@@ -153,6 +153,23 @@ class TimeEntityHandler(BaseEntityHandler):
                 res.append(tok)
             return res
 
+        has_baje = any(t == "बजे" for t in tokens) or "बजे" in text
+
+        def render_time_safe(h: int, m: int) -> str:
+            # Validate ranges: hour 0..23, minute 0..59
+            if not (0 <= h <= 23 and 0 <= m <= 59):
+                # Fail safely: reject invalid hour/minute and preserve original text
+                return text
+            time_part = f"{h}:{m:02d}"
+            if normalized_period:
+                if period_is_prefix:
+                    suffix = " बजे" if has_baje else ""
+                    return f"{normalized_period} {time_part}{suffix}"
+                return f"{time_part} {normalized_period}"
+            if has_baje:
+                return f"{time_part} बजे"
+            return time_part
+
         # Check for Telugu "పావు తక్కువ" (quarter to) phrase
         has_paavu_takkuva = False
         paavu_idx = -1
@@ -169,12 +186,7 @@ class TimeEntityHandler(BaseEntityHandler):
             if right_num_tokens:
                 next_hour = lang.parse_number_tokens(right_num_tokens)
                 hour = next_hour - 1 if next_hour > 1 else 12
-                formatted_time = f"{hour}:45"
-                if normalized_period:
-                    if period_is_prefix:
-                        return f"{normalized_period} {formatted_time}"
-                    return f"{formatted_time} {normalized_period}"
-                return formatted_time
+                return render_time_safe(hour, 45)
 
         # Check for modifiers (साढ़े, सवा, पौने, etc.)
         modifier = None
@@ -202,7 +214,7 @@ class TimeEntityHandler(BaseEntityHandler):
                 left_tokens = get_clean_num_tokens(tokens[:modifier_idx])
                 if left_tokens:
                     hour = lang.parse_number_tokens(left_tokens)
-            elif modifier in ("పావు", "సవా", "ముప్పావు"):
+            elif modifier in ("పావు", "సవా", "ముప్పाవు", "ముప్పావు"):
                 left_tokens = get_clean_num_tokens(tokens[:modifier_idx])
                 if left_tokens:
                     hour = lang.parse_number_tokens(left_tokens)
@@ -224,12 +236,7 @@ class TimeEntityHandler(BaseEntityHandler):
                         hour = next_hour
 
             if hour > 0:
-                formatted_time = f"{hour}:{minute:02d}"
-                if normalized_period:
-                    if period_is_prefix:
-                        return f"{normalized_period} {formatted_time}"
-                    return f"{formatted_time} {normalized_period}"
-                return formatted_time
+                return render_time_safe(hour, minute)
 
         # Check for hour marker segmenting (बजकर, बजे)
         hour_token_idx = -1
@@ -239,25 +246,18 @@ class TimeEntityHandler(BaseEntityHandler):
                 break
 
         if hour_token_idx != -1:
-            hour_tok_text = tokens[hour_token_idx]
             left_tokens = get_clean_num_tokens(tokens[:hour_token_idx])
             right_tokens = get_clean_num_tokens(
                 tokens[hour_token_idx + 1 :], hour_token_idx + 1
             )
 
-            hour_val = lang.parse_number_tokens(left_tokens) if left_tokens else 0
+            if not left_tokens:
+                return text
+
+            hour_val = lang.parse_number_tokens(left_tokens)
             minute_val = lang.parse_number_tokens(right_tokens) if right_tokens else 0
 
-            formatted_time = (
-                f"{hour_val}:{minute_val:02d}"
-                if right_tokens or hour_tok_text in ("बजकर",)
-                else f"{hour_val}:00"
-            )
-            if normalized_period:
-                if period_is_prefix:
-                    return f"{normalized_period} {formatted_time}"
-                return f"{formatted_time} {normalized_period}"
-            return formatted_time
+            return render_time_safe(hour_val, minute_val)
 
         # Period + number clock time fallback
         num_tokens = get_clean_num_tokens(tokens)
@@ -265,16 +265,10 @@ class TimeEntityHandler(BaseEntityHandler):
             if len(num_tokens) == 2:
                 hour_val = lang.parse_number_tokens([num_tokens[0]])
                 minute_val = lang.parse_number_tokens([num_tokens[1]])
-                formatted_time = f"{hour_val}:{minute_val:02d}"
-                if period_is_prefix:
-                    return f"{normalized_period} {formatted_time}"
-                return f"{formatted_time} {normalized_period}"
+                return render_time_safe(hour_val, minute_val)
 
             hour_val = lang.parse_number_tokens(num_tokens)
-            formatted_time = f"{hour_val}:00"
-            if period_is_prefix:
-                return f"{normalized_period} {formatted_time}"
-            return f"{formatted_time} {normalized_period}"
+            return render_time_safe(hour_val, 0)
 
         # Duration fallback (e.g. 5 minutes)
         num_tokens = get_clean_num_tokens(tokens)

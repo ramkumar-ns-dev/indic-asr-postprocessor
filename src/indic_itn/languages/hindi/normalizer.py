@@ -1,6 +1,47 @@
 """Hindi language plugin implementation for Indic ITN."""
 
+from typing import Any
+
 from indic_itn.languages.base import BaseLanguage
+
+HINDI_FRACTION_BASES: dict[str, float] = {
+    "डेढ़": 1.5,
+    "डेढ़": 1.5,
+    "डेढ": 1.5,
+    "ढाई": 2.5,
+    "सवा": 1.25,
+}
+
+HINDI_FRACTION_MODIFIERS: dict[str, float] = {
+    "साढ़े": 0.5,
+    "साढ़े": 0.5,
+    "साडे": 0.5,
+    "पौने": -0.25,
+    "सवा": 0.25,
+}
+
+HINDI_SCALES: dict[str, int] = {
+    "सौ": 100,
+    "सैकड़ा": 100,
+    "सैकड़ा": 100,
+    "hundred": 100,
+    "hundreds": 100,
+    "हजार": 1000,
+    "हज़ार": 1000,
+    "thousand": 1000,
+    "thousands": 1000,
+    "लाख": 100000,
+    "lakh": 100000,
+    "lacs": 100000,
+    "lac": 100000,
+    "million": 1000000,
+    "करोड़": 10000000,
+    "करोड": 10000000,
+    "करौड़": 10000000,
+    "crore": 10000000,
+    "crores": 10000000,
+    "billion": 1000000000,
+}
 
 
 class HindiLanguage(BaseLanguage):
@@ -9,3 +50,170 @@ class HindiLanguage(BaseLanguage):
     def __init__(self) -> None:
         """Initialize Hindi language plugin."""
         super().__init__(lang_code="hi")
+
+    def is_fractional_token(self, token: str) -> bool:
+        """Check if a token represents a Hindi fractional word or modifier."""
+        tok = token.strip().lower()
+        return (
+            tok in HINDI_FRACTION_BASES
+            or tok in HINDI_FRACTION_MODIFIERS
+            or token in HINDI_FRACTION_BASES
+            or token in HINDI_FRACTION_MODIFIERS
+        )
+
+    def is_num_token(self, token: str) -> bool:
+        """Check if a token represents any Hindi numeric or fractional token."""
+        tok = token.strip()
+        if tok in {
+            "सेकंड",
+            "सेकण्ड",
+            "घंटे",
+            "घण्टे",
+            "घंटा",
+            "घण्टा",
+            "घंटों",
+            "घण्टों",
+            "मिनट",
+        }:
+            return False
+        if tok.isdigit():
+            return True
+        if self.is_fractional_token(tok):
+            return True
+        if tok in self._digits_map or tok.lower() in self._digits_map:
+            return True
+        if tok in self._numbers_map or tok.lower() in self._numbers_map:
+            return True
+        if tok in self._multipliers_map or tok.lower() in self._multipliers_map:
+            return True
+        res = self.cross_script_resolver.resolve(tok)
+        return res.numeric_value is not None
+
+    def parse_fractional_expression(self, tokens: list[str]) -> float | int | None:
+        """Parse a sequence of tokens representing a Hindi fractional expression.
+
+        Examples:
+            ['डेढ़'] -> 1.5
+            ['सवा'] -> 1.25
+            ['ढाई'] -> 2.5
+            ['डेढ़', 'सौ'] -> 150
+            ['सवा', 'सौ'] -> 125
+            ['ढाई', 'सौ'] -> 250
+            ['साढ़े', 'पाँच'] -> 5.5
+            ['साढ़े', 'पाँच', 'सौ'] -> 550
+            ['डेढ़', 'हजार'] -> 1500
+            ['सवा', 'हजार'] -> 1250
+            ['ढाई', 'हजार'] -> 2500
+            ['डेढ़', 'लाख'] -> 150000
+            ['सवा', 'लाख'] -> 125000
+            ['ढाई', 'लाख'] -> 250000
+            ['पौने', 'पाँच', 'सौ'] -> 475
+            ['पौने', 'सौ'] -> 75
+        """
+        if not tokens:
+            return None
+
+        n = len(tokens)
+        first_tok = tokens[0].strip()
+
+        # Check if the sequence contains any fractional token
+        has_frac = any(self.is_fractional_token(t) for t in tokens)
+        if not has_frac:
+            return None
+
+        # 1. Standalone single fractional token: e.g. ['डेढ़'], ['ढाई'], ['सवा']
+        if n == 1:
+            if first_tok in HINDI_FRACTION_BASES:
+                return HINDI_FRACTION_BASES[first_tok]
+            if first_tok in HINDI_FRACTION_MODIFIERS:
+                mod_val = HINDI_FRACTION_MODIFIERS[first_tok]
+                if mod_val > 0:
+                    # 'सवा' as standalone = 1.25
+                    return 1.0 + mod_val if first_tok == "सवा" else mod_val
+                return None
+
+        # 2. Fixed fraction + Scale: e.g. ['डेढ़', 'सौ'], ['ढाई', 'हजार'], ['सवा', 'लाख']
+        if first_tok in HINDI_FRACTION_BASES:
+            base_frac = HINDI_FRACTION_BASES[first_tok]
+            # Check remaining tokens for scales
+            rest_tokens = tokens[1:]
+            if all(t in HINDI_SCALES or t.lower() in HINDI_SCALES for t in rest_tokens):
+                scale_multiplier = 1
+                for t in rest_tokens:
+                    tok_scale = HINDI_SCALES.get(t) or HINDI_SCALES.get(t.lower()) or 1
+                    scale_multiplier *= tok_scale
+                res = base_frac * scale_multiplier
+                return int(res) if res.is_integer() else res
+
+        # 3. Modifier + Scale (e.g. ['पौने', 'सौ'] -> 75, ['पौने', 'हजार'] -> 750)
+        if first_tok in ("पौने",) and n >= 2:
+            if all(t in HINDI_SCALES or t.lower() in HINDI_SCALES for t in tokens[1:]):
+                scale_multiplier = 1
+                for t in tokens[1:]:
+                    tok_scale = HINDI_SCALES.get(t) or HINDI_SCALES.get(t.lower()) or 1
+                    scale_multiplier *= tok_scale
+                res = 0.75 * scale_multiplier
+                return int(res) if res.is_integer() else res
+
+        # 4. Modifier + Number (e.g. ['साढ़े', 'पाँच'], ['सवा', 'दो'], ['पौने', 'पाँच'])
+        #    Optionally followed by scale (e.g. ['साढ़े', 'पाँच', 'सौ'])
+        if first_tok in HINDI_FRACTION_MODIFIERS:
+            mod_val = HINDI_FRACTION_MODIFIERS[first_tok]
+            # Find the number token following modifier
+            # Find boundary where scale starts
+            num_tokens: list[str] = []
+            scale_tokens: list[str] = []
+            seen_scale = False
+
+            for t in tokens[1:]:
+                if (t in HINDI_SCALES or t.lower() in HINDI_SCALES) and not seen_scale:
+                    seen_scale = True
+                    scale_tokens.append(t)
+                elif seen_scale:
+                    scale_tokens.append(t)
+                else:
+                    num_tokens.append(t)
+
+            if num_tokens:
+                base_num_int = super().parse_number_tokens(num_tokens)
+                if base_num_int > 0:
+                    if first_tok == "पौने":
+                        # 'पौने पाँच' = 4.75 (i.e. (5 - 1) + 0.75 = 4.75)
+                        combined_val = (base_num_int - 1) + 0.75
+                    elif first_tok == "सवा":
+                        # 'सवा दो' = 2.25, 'सवा एक' = 1.25
+                        combined_val = float(base_num_int) + 0.25
+                    else:
+                        # 'साढ़े पाँच' = 5.5
+                        combined_val = float(base_num_int) + mod_val
+
+                    if scale_tokens:
+                        scale_mult = 1
+                        for st in scale_tokens:
+                            sc = (
+                                HINDI_SCALES.get(st)
+                                or HINDI_SCALES.get(st.lower())
+                                or 1
+                            )
+                            scale_mult *= sc
+                        res = combined_val * scale_mult
+                        return int(res) if res.is_integer() else res
+
+                    return (
+                        int(combined_val) if combined_val.is_integer() else combined_val
+                    )
+
+        return None
+
+    def parse_number_tokens(self, tokens: list[str]) -> Any:
+        """Parse a list of spoken number/fraction tokens into an int or float."""
+        if not tokens:
+            return 0
+
+        # First check if this is a Hindi fractional expression
+        frac_res = self.parse_fractional_expression(tokens)
+        if frac_res is not None:
+            return frac_res
+
+        # Standard integer parse
+        return super().parse_number_tokens(tokens)

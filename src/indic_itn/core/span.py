@@ -28,6 +28,11 @@ class Span:
     is_protected: bool = False
     language: str | None = None
     confidence: float = 1.0
+    core_start: int | None = None
+    core_end: int | None = None
+    core_text: str | None = None
+    prefix_context: str | None = None
+    suffix_context: str | None = None
     metadata: dict[str, Any] = field(default_factory=dict, hash=False, compare=False)
 
     @property
@@ -39,6 +44,21 @@ class Span:
     def protected(self) -> bool:
         """Alias for is_protected."""
         return self.is_protected
+
+    @property
+    def source_start(self) -> int:
+        """Source character start position."""
+        return self.start_idx
+
+    @property
+    def source_end(self) -> int:
+        """Source character end position."""
+        return self.end_idx
+
+    @property
+    def source_text(self) -> str:
+        """Exact source string."""
+        return self.original_text
 
     def to_entity(self) -> "Entity":
         """Convert Span to legacy Entity format."""

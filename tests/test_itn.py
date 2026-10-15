@@ -38,7 +38,7 @@ def test_hindi_itn_pipeline_integration() -> None:
 
     # Time
     assert itn.normalize("पाँच बजकर तीस मिनट") == "5:30"
-    assert itn.normalize("सात बजे") == "7:00"
+    assert itn.normalize("सात बजे") == "7:00 बजे"
 
     # Percentage
     assert itn.normalize("पच्चीस प्रतिशत") == "25%"

@@ -1,4 +1,4 @@
-# indic-itn (v0.2.4)
+# indic-itn (v0.2.7)
 
 Inverse Text Normalization (ITN) for Multilingual Indian Languages (Hindi, Tamil, Telugu, Kannada, etc.).
 
@@ -71,14 +71,58 @@ pip install -e ".[dev]"
 
 ## Usage
 
-### 1. Functional API (`normalize_text`)
+### 1. Auto-Detection & Auto-Normalization (Recommended)
+
+`indic-itn` can automatically detect the input language/script using deterministic Unicode script analysis with zero external dependencies.
+
+```python
+from indic_itn import auto_normalize_text, detect_language, get_supported_languages
+
+# Check supported languages
+print(get_supported_languages())
+# Output: ['hi', 'kn', 'ta', 'te']
+
+# 1. Direct auto-normalization across any supported language
+print(auto_normalize_text("मेरा नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है"))
+# Output: "मेरा नंबर 9876543210 है"
+
+print(auto_normalize_text("ನನ್ನ ಬಳಿ ಐದು ನೂರು ರೂಪಾಯಿ ಇದೆ"))
+# Output: "ನನ್ನ ಬಳಿ ₹500 ಇದೆ"
+
+print(auto_normalize_text("రెండు వందల రూపాయలు"))
+# Output: "₹200"
+
+print(auto_normalize_text("ஐந்து நூறு ரூபாய்"))
+# Output: "₹500"
+
+# 2. Standalone language detection (returns 2-letter ISO code)
+lang = detect_language("ನೂರು ರೂಪಾಯಿ")
+# Output: 'kn'
+
+# 3. Detailed diagnostics metadata
+details = detect_language("ನನ್ನ phone number ಒಂಬತ್ತು", return_details=True)
+print(details.language)       # 'kn'
+print(details.script_name)    # 'Kannada'
+print(details.confidence)     # 0.7273
+print(details.script_counts)  # {'kn': 16, 'latin': 6}
+print(details.is_supported)   # True
+print(details.is_reliable)    # True
+```
+
+### 2. Functional API (`normalize_text`)
+
+You can provide an explicit language code (`"hi"`, `"kn"`, `"te"`, `"ta"`) or pass `language="auto"`:
 
 ```python
 from indic_itn import normalize_text
 
-# Phone number with surrounding words
+# Explicit language
 print(normalize_text("call me on nine eight seven six five four three two one zero tomorrow", language="hi"))
 # Output: "call me on 9876543210 tomorrow"
+
+# Auto language detection
+print(normalize_text("ನೂರು ರೂಪಾಯಿ", language="auto"))
+# Output: "₹100"
 
 # Currency
 print(normalize_text("I have five hundred rupees in my account", language="hi"))
@@ -89,27 +133,29 @@ print(normalize_text("meeting is at five thirty pm", language="hi"))
 # Output: "meeting is at 5:30 pm"
 ```
 
-### 2. Object-Oriented Orchestrators
+### 3. Object-Oriented Orchestrators
 
 ```python
-from indic_itn import HindiITN, TamilITN, TeluguITN, KannadaITN
+from indic_itn import IndicITN, HindiITN, TamilITN, TeluguITN, KannadaITN
 
-# Hindi
+# Unified Auto Orchestrator
+itn = IndicITN(lang="auto")
+print(itn.normalize("पांच सौ रुपये")) # Output: "₹500"
+print(itn.normalize("ನೂರು ರೂಪಾಯಿ"))  # Output: "₹100"
+
+# Language-Specific Orchestrators
 hi = HindiITN()
 print(hi.normalize("मेरा नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है"))
 # Output: "मेरा नंबर 9876543210 है"
 
-# Tamil
 ta = TamilITN()
 print(ta.normalize("என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று பூஜ்யம்"))
 # Output: "என் போன் நம்பர் 9876543210"
 
-# Telugu
 te = TeluguITN()
 print(te.normalize("నా ఫోన్ నంబర్ తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి సున్నా ఉంది"))
 # Output: "నా ఫోన్ నంబర్ 9876543210 ఉంది"
 
-# Kannada
 kn = KannadaITN()
 print(kn.normalize("ನನ್ನ ಬಳಿ ಐದು ನೂರು ರೂಪಾಯಿ ಇದೆ"))
 # Output: "ನನ್ನ ಬಳಿ ₹500 ಇದೆ"

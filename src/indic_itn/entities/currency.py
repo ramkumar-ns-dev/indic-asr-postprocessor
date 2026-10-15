@@ -86,6 +86,11 @@ class CurrencyEntityHandler(BaseEntityHandler):
         )
         paise_val = lang.parse_number_tokens(paise_tokens) if paise_tokens else 0
 
+        if int(rupee_val) == rupee_val:
+            rupee_val = int(rupee_val)
+        if int(paise_val) == paise_val:
+            paise_val = int(paise_val)
+
         fmt = config.currency_format if config else "symbol"
         if fmt == "text":
             if rupee_val > 0 and paise_val > 0:

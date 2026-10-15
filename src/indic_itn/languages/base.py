@@ -47,6 +47,9 @@ ENGLISH_NUMBERS: dict[str, int] = {
     "seventy": 70,
     "eighty": 80,
     "ninety": 90,
+}
+
+ENGLISH_ORDINALS: dict[str, int] = {
     "first": 1,
     "second": 2,
     "third": 3,
@@ -112,6 +115,9 @@ class BaseLanguage(ABC):
         for k, v in ENGLISH_NUMBERS.items():
             self._numbers_map[k] = v
 
+        for k, v in ENGLISH_ORDINALS.items():
+            self._ordinals_map[k] = v
+
         for k, v in ENGLISH_MULTIPLIERS.items():
             self._multipliers_map[k] = v
             self._numbers_map[k] = v
@@ -135,7 +141,6 @@ class BaseLanguage(ABC):
 
         for word, val in self._ordinals_res.get("ordinals", {}).items():
             self._ordinals_map[word] = val
-            self._numbers_map[word] = val
 
         # Load cross-script English digits, numbers, multipliers, ordinals
         for tok, val in CANONICAL_DIGIT_VALUES.items():
@@ -155,7 +160,6 @@ class BaseLanguage(ABC):
         for tok, val in CANONICAL_ORDINAL_VALUES.items():
             for alias in self.cross_script_resolver.get_aliases_for_token(tok):
                 self._ordinals_map[alias] = val
-                self._numbers_map[alias] = val
 
     @property
     def script_digits(self) -> dict[str, str]:
@@ -297,6 +301,13 @@ class BaseLanguage(ABC):
         pct_res["indicators"] = list(set(indicators))
         return pct_res
 
+    @property
+    def duration_keywords(self) -> dict[str, Any]:
+        """Return duration keyword dictionary."""
+        dur_res = cast(dict[str, Any], self._keywords_res.get("duration", {}))
+        units = list(dur_res.get("duration_units", []))
+        return {"duration_units": units}
+
     def parse_word_to_int(self, word: str) -> int | None:
         """Parse a single word token into an integer if recognized."""
         word_str = word.strip()
@@ -327,6 +338,30 @@ class BaseLanguage(ABC):
 
         return None
 
+    def parse_ordinal_to_int(self, word: str) -> int | None:
+        """Parse a single ordinal word token into an integer if recognized."""
+        word_str = word.strip()
+        if word_str in self._ordinals_map:
+            return self._ordinals_map[word_str]
+        word_lower = word_str.lower()
+        if word_lower in self._ordinals_map:
+            return self._ordinals_map[word_lower]
+
+        import re
+
+        clean_word = re.sub(
+            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें)$",
+            "",
+            word_lower,
+        )
+        if clean_word and clean_word in self._ordinals_map:
+            return self._ordinals_map[clean_word]
+        if clean_word and clean_word in self._numbers_map:
+            return self._numbers_map[clean_word]
+        if clean_word and clean_word.isdigit():
+            return int(clean_word)
+        return None
+
     def parse_number_tokens(self, tokens: list[str]) -> int:
         """Parse a list of spoken number tokens into a single numeric integer."""
         if not tokens:
@@ -349,6 +384,8 @@ class BaseLanguage(ABC):
                     accumulated_value = 0
             else:
                 val = self.parse_word_to_int(token)
+                if val is None:
+                    val = self.parse_ordinal_to_int(token)
                 if val is not None:
                     accumulated_value += val
 

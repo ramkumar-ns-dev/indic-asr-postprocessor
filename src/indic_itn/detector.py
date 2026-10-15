@@ -20,6 +20,9 @@ class IndicEntityDetector(BaseEntityDetector):
             lang: Language code ("hi", "te", etc.). Defaults to "hi".
         """
         self.lang = lang
+        from indic_itn.core.registry import get_language
+
+        self.language = get_language(lang)
 
         # Load resources
         numbers_res = load_resource(lang, "numbers")
@@ -32,7 +35,6 @@ class IndicEntityDetector(BaseEntityDetector):
         self._numbers = (
             set(numbers_res.get("digits", {}).keys())
             | set(numbers_res.get("numbers", {}).keys())
-            | set(ordinals_res.get("ordinals", {}).keys())
             | set(numbers_res.get("tens", {}).keys())
             | set(numbers_res.get("hundreds", {}).keys())
             | set(numbers_res.get("multipliers", {}).keys())
@@ -103,6 +105,14 @@ class IndicEntityDetector(BaseEntityDetector):
         """Check if a token represents a digit or a number word."""
         text = token.text
         text_lower = text.lower()
+
+        if hasattr(self.language, "is_num_token") and self.language.is_num_token(text):
+            return True
+        if hasattr(
+            self.language, "is_fractional_token"
+        ) and self.language.is_fractional_token(text):
+            return True
+
         clean_ord = re.sub(
             r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें)$",
             "",
@@ -114,17 +124,8 @@ class IndicEntityDetector(BaseEntityDetector):
             or text_lower in self._numbers
             or text in self._digits
             or text_lower in self._digits
-            or text in self._ordinals
-            or text_lower in self._ordinals
             or text.replace(".", "", 1).isdigit()
-            or (
-                clean_ord != ""
-                and (
-                    clean_ord.isdigit()
-                    or clean_ord in self._numbers
-                    or clean_ord in self._ordinals
-                )
-            )
+            or (clean_ord != "" and (clean_ord.isdigit() or clean_ord in self._numbers))
         )
 
     def _get_num_sequence_len(self, tokens: list[Token], start_idx: int) -> int:
@@ -242,6 +243,15 @@ class IndicEntityDetector(BaseEntityDetector):
                 entities.append(make_entity(i, i + 1 + sub_num_len, "currency"))
                 i = i + 1 + sub_num_len
                 continue
+
+            # Contextual Percentage: e.g. "अंडर परसेंट", "हंडर परसेंट", "under percent"
+            c_tok_clean = token.text.lower()
+            if c_tok_clean in {"अंडर", "हंडर", "हन्डर", "under"} and i + 1 < n:
+                next_tok_c = tokens[i + 1].text.lower()
+                if next_tok_c in self._percentage_indicators:
+                    entities.append(make_entity(i, i + 2, "percentage"))
+                    i += 2
+                    continue
 
             # Retrieve number sequences
             num_len = self._get_num_sequence_len(tokens, i)

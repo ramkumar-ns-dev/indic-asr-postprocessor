@@ -70,8 +70,18 @@ class PercentageEntityHandler(BaseEntityHandler):
                 frac_str = "".join(frac_parts) if frac_parts else "0"
                 val_str = f"{int_part}.{frac_str}"
             else:
-                val = lang.parse_number_tokens(num_tokens)
-                val_str = str(val)
+                asr_hundred_variants = {"अंडर", "हंडर", "हन्डर", "under"}
+                if (
+                    len(num_tokens) == 1
+                    and num_tokens[0].lower() in asr_hundred_variants
+                ):
+                    val_str = "100"
+                else:
+                    val = lang.parse_number_tokens(num_tokens)
+                    if int(val) == val:
+                        val_str = str(int(val))
+                    else:
+                        val_str = str(val)
 
         format_policy = config.percentage_format if config else "symbol"
         if format_policy == "word":

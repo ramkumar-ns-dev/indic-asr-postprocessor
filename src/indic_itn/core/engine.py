@@ -12,6 +12,7 @@ from indic_itn.core.tokenizer import IndicTokenizer
 from indic_itn.entities.currency import CurrencyEntityHandler
 from indic_itn.entities.date import DateEntityHandler
 from indic_itn.entities.decimal import DecimalEntityHandler
+from indic_itn.entities.duration import DurationEntityHandler
 from indic_itn.entities.number import NumberEntityHandler
 from indic_itn.entities.ordinal import OrdinalEntityHandler
 from indic_itn.entities.otp import OtpEntityHandler
@@ -50,6 +51,7 @@ class IndicITNEngine:
             "number": NumberEntityHandler(),
             "date": DateEntityHandler(),
             "time": TimeEntityHandler(),
+            "duration": DurationEntityHandler(),
             "currency": CurrencyEntityHandler(),
             "decimal": DecimalEntityHandler(),
             "percentage": PercentageEntityHandler(),
@@ -195,9 +197,20 @@ class IndicITNEngine:
                     {
                         "start": s.start_idx,
                         "end": s.end_idx,
+                        "source_start": s.start_idx,
+                        "source_end": s.end_idx,
                         "text": s.original_text,
                         "original": s.original_text,
+                        "source_text": s.original_text,
+                        "core_start": (
+                            s.core_start if s.core_start is not None else s.start_idx
+                        ),
+                        "core_end": s.core_end if s.core_end is not None else s.end_idx,
+                        "core_text": s.core_text or s.original_text,
+                        "prefix_context": s.prefix_context or "",
+                        "suffix_context": s.suffix_context or "",
                         "normalized": s.normalized_text,
+                        "normalized_text": s.normalized_text,
                         "entity_type": s.entity_type,
                         "type": s.entity_type,
                         "protected": s.is_protected,

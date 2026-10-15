@@ -69,6 +69,12 @@ class DateParser(BaseParser):
             day_num = self._number_parser.parse(
                 Entity(day_str, "number", 0, len(day_str))
             )
+            if day_num == "0":
+                from indic_itn.core.registry import get_language
+
+                day_val = get_language(self.lang).parse_ordinal_to_int(day_str)
+                if day_val is not None and day_val > 0:
+                    day_num = str(day_val)
 
             if right_tokens:
                 year_str = " ".join(right_tokens)
@@ -84,6 +90,12 @@ class DateParser(BaseParser):
             day_num = self._number_parser.parse(
                 Entity(day_str, "number", 0, len(day_str))
             )
+            if day_num == "0":
+                from indic_itn.core.registry import get_language
+
+                day_val = get_language(self.lang).parse_ordinal_to_int(day_str)
+                if day_val is not None and day_val > 0:
+                    day_num = str(day_val)
             return f"{month_word} {day_num}"
 
         return month_word

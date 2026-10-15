@@ -19,16 +19,12 @@ class NumberParser(BaseParser):
         self._tokenizer = IndicTokenizer(lang=lang)
 
         numbers_res = load_resource(lang, "numbers")
-        ordinals_res = load_resource(lang, "ordinals")
 
         self._word_to_val: dict[str, int] = {}
         for category in ["digits", "numbers", "tens"]:
             if category in numbers_res:
                 for word, val in numbers_res[category].items():
                     self._word_to_val[word] = val
-
-        for word, val in ordinals_res.get("ordinals", {}).items():
-            self._word_to_val[word] = val
 
         # Dynamically build multipliers dictionary from resources
         self._multipliers: dict[str, int] = {}
@@ -95,6 +91,15 @@ class NumberParser(BaseParser):
 
         if not tokens:
             return "0"
+
+        from indic_itn.core.registry import get_language
+
+        lang_obj = get_language(self.lang)
+        if hasattr(lang_obj, "parse_number_tokens"):
+            val = lang_obj.parse_number_tokens(tokens)
+            if int(val) == val:
+                return str(int(val))
+            return str(val)
 
         grand_total = 0
         accumulated_value = 0

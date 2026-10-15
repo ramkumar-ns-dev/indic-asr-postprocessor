@@ -11,6 +11,7 @@ from indic_itn.base import (
 )
 from indic_itn.config.defaults import PipelineConfig
 from indic_itn.core.engine import IndicITNEngine
+from indic_itn.core.language_detector import LanguageDetectionResult, detect_language
 from indic_itn.loader import get_supported_languages
 from indic_itn.parsers.base import BaseParser
 
@@ -50,9 +51,10 @@ class IndicITN:
         rewriter: BaseRewriter | None = None,
         config: PipelineConfig | None = None,
     ) -> None:
-        """Initializes IndicITN orchestrator for specified language code."""
+        """Initializes IndicITN orchestrator for specified language code or 'auto'."""
         self.lang = lang
         self.config = config or PipelineConfig()
+        self._is_auto = lang == "auto"
 
         self._custom_mode = (
             tokenizer is not None
@@ -76,30 +78,88 @@ class IndicITN:
             from indic_itn.rewriter import SimpleRewriter
             from indic_itn.tokenizer import IndicTokenizer
 
-            self.tokenizer = tokenizer or IndicTokenizer(lang=lang)
-            self.detector = detector or IndicEntityDetector(lang=lang)
+            self.tokenizer = tokenizer or IndicTokenizer(
+                lang=lang if not self._is_auto else "hi"
+            )
+            self.detector = detector or IndicEntityDetector(
+                lang=lang if not self._is_auto else "hi"
+            )
             self.rewriter = rewriter or SimpleRewriter()
             if parsers is None:
                 parsers = [
-                    NumberParser(lang=lang),
-                    PhoneParser(lang=lang),
-                    OtpParser(lang=lang),
-                    CurrencyParser(lang=lang),
-                    DateParser(lang=lang),
-                    TimeParser(lang=lang),
-                    PercentageParser(lang=lang),
-                    DecimalParser(lang=lang),
+                    NumberParser(lang=lang if not self._is_auto else "hi"),
+                    PhoneParser(lang=lang if not self._is_auto else "hi"),
+                    OtpParser(lang=lang if not self._is_auto else "hi"),
+                    CurrencyParser(lang=lang if not self._is_auto else "hi"),
+                    DateParser(lang=lang if not self._is_auto else "hi"),
+                    TimeParser(lang=lang if not self._is_auto else "hi"),
+                    PercentageParser(lang=lang if not self._is_auto else "hi"),
+                    DecimalParser(lang=lang if not self._is_auto else "hi"),
                 ]
             self.parsers_map: dict[str, BaseParser] = {
                 p.entity_type: p for p in parsers
             }
-        else:
+        elif not self._is_auto:
             self._engine = IndicITNEngine(lang=lang, config=self.config)
 
     @classmethod
     def get_supported_languages(cls) -> list[str]:
         """Return a list of supported 2-letter language codes."""
         return get_supported_languages()
+
+    @classmethod
+    @overload
+    def detect_language(
+        cls,
+        text: str,
+        default_lang: str = "hi",
+        return_details: Literal[False] = False,
+    ) -> str: ...
+
+    @classmethod
+    @overload
+    def detect_language(
+        cls,
+        text: str,
+        default_lang: str = "hi",
+        *,
+        return_details: Literal[True],
+    ) -> LanguageDetectionResult: ...
+
+    @classmethod
+    @overload
+    def detect_language(
+        cls,
+        text: str,
+        default_lang: str = "hi",
+        return_details: bool = False,
+    ) -> str | LanguageDetectionResult: ...
+
+    @classmethod
+    def detect_language(
+        cls,
+        text: str,
+        default_lang: str = "hi",
+        return_details: bool = False,
+    ) -> str | LanguageDetectionResult:
+        """Detect language of given text string."""
+        return detect_language(
+            text, default_lang=default_lang, return_details=return_details
+        )
+
+    @classmethod
+    def auto_normalize(
+        cls,
+        text: str,
+        default_lang: str = "hi",
+        config: PipelineConfig | None = None,
+        return_entities: bool = False,
+        debug: bool = False,
+    ) -> str | dict[str, Any]:
+        """Auto-detect language and normalize text."""
+        detected = detect_language(text, default_lang=default_lang)
+        engine = IndicITNEngine(lang=detected, config=config or PipelineConfig())
+        return engine.normalize(text, return_entities=return_entities, debug=debug)
 
     @overload
     def normalize(
@@ -147,6 +207,11 @@ class IndicITN:
                 if wants_diagnostics
                 else ""
             )
+
+        if self._is_auto:
+            detected = detect_language(text, default_lang="hi")
+            engine = IndicITNEngine(lang=detected, config=self.config)
+            return engine.normalize(text, return_entities=return_entities, debug=debug)
 
         if not self._custom_mode:
             return self._engine.normalize(

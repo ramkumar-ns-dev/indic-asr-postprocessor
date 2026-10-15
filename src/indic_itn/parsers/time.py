@@ -134,6 +134,23 @@ class TimeParser(BaseParser):
                 res.append(tok)
             return res
 
+        has_baje = any(t == "बजे" for t in tokens) or "बजे" in entity.text
+
+        def render_time_safe(h: int, m: int) -> str:
+            # Validate ranges: hour 0..23, minute 0..59
+            if not (0 <= h <= 23 and 0 <= m <= 59):
+                # Fail safely: reject invalid hour/minute and preserve original text
+                return entity.text
+            time_part = f"{h}:{m:02d}"
+            if normalized_period:
+                if period_is_prefix:
+                    suffix = " बजे" if has_baje else ""
+                    return f"{normalized_period} {time_part}{suffix}"
+                return f"{time_part} {normalized_period}"
+            if has_baje:
+                return f"{time_part} बजे"
+            return time_part
+
         # Check for "పావు తక్కువ" (quarter to) phrase in Telugu
         has_paavu_takkuva = False
         for idx in range(len(tokens) - 1):
@@ -155,12 +172,7 @@ class TimeParser(BaseParser):
                     )
                 )
                 hour = next_hour - 1 if next_hour > 1 else 12
-                formatted_time = f"{hour}:45"
-                if normalized_period:
-                    if period_is_prefix:
-                        return f"{normalized_period} {formatted_time}"
-                    return f"{formatted_time} {normalized_period}"
-                return formatted_time
+                return render_time_safe(hour, 45)
 
         # Check for special modifiers
         modifier = None
@@ -236,12 +248,7 @@ class TimeParser(BaseParser):
                         hour = next_hour
 
             if hour > 0:
-                formatted_time = f"{hour}:{minute:02d}"
-                if normalized_period:
-                    if period_is_prefix:
-                        return f"{normalized_period} {formatted_time}"
-                    return f"{formatted_time} {normalized_period}"
-                return formatted_time
+                return render_time_safe(hour, minute)
 
         # Check for hour marker segmenting
         hour_token_idx = -1
@@ -251,11 +258,13 @@ class TimeParser(BaseParser):
                 break
 
         if hour_token_idx != -1:
-            hour_tok_text = tokens[hour_token_idx]
             left_tokens = get_clean_num_tokens(tokens[:hour_token_idx])
             right_tokens = get_clean_num_tokens(
                 tokens[hour_token_idx + 1 :], hour_token_idx + 1
             )
+
+            if not left_tokens:
+                return entity.text
 
             hour_str = " ".join(left_tokens)
             hour_val = int(
@@ -271,16 +280,7 @@ class TimeParser(BaseParser):
                     )
                 )
 
-            formatted_time = (
-                f"{hour_val}:{minute_val:02d}"
-                if right_tokens or hour_tok_text in ("बजकर",)
-                else f"{hour_val}:00"
-            )
-            if normalized_period:
-                if period_is_prefix:
-                    return f"{normalized_period} {formatted_time}"
-                return f"{formatted_time} {normalized_period}"
-            return formatted_time
+            return render_time_safe(hour_val, minute_val)
 
         # Check for period + number clock time fallback
         num_tokens = get_clean_num_tokens(tokens)
@@ -298,19 +298,13 @@ class TimeParser(BaseParser):
                         Entity(min_str, "number", 0, len(min_str))
                     )
                 )
-                formatted_time = f"{hour_val}:{minute_val:02d}"
-                if period_is_prefix:
-                    return f"{normalized_period} {formatted_time}"
-                return f"{formatted_time} {normalized_period}"
+                return render_time_safe(hour_val, minute_val)
 
             num_str = " ".join(num_tokens)
             hour_val = int(
                 self._number_parser.parse(Entity(num_str, "number", 0, len(num_str)))
             )
-            formatted_time = f"{hour_val}:00"
-            if period_is_prefix:
-                return f"{normalized_period} {formatted_time}"
-            return f"{formatted_time} {normalized_period}"
+            return render_time_safe(hour_val, 0)
 
         # Check for duration fallback
         num_tokens = get_clean_num_tokens(tokens)
