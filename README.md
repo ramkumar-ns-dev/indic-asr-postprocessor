@@ -1,4 +1,4 @@
-# indic-itn (v0.3.0)
+# indic-itn (v0.3.1)
 
 Inverse Text Normalization (ITN) for Multilingual Indian Languages and Indian English (Hindi, Tamil, Telugu, Kannada, English, etc.).
 

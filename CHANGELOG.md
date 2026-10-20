@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-10-20
+
+### Added
+- **Kannada (`kn`) ITN Normalizer & Audit Improvements**:
+  - Full dedicated `KannadaNormalizer` supporting Kannada conversational patterns, ordinals, time, duration, and fractions.
+  - Preprocessing hooks and float handling for time entities.
+  - Comprehensive Kannada keywords and numbers resource mappings.
+  - Regression test suite `test_kannada_audit_regression.py`.
+
+### Fixed
+- **Telugu (`te`) ITN Normalization Fixes**:
+  - Improved number and ordinal normalization patterns and resources.
+  - Cross-language number & ordinal regression test coverage and dedicated Telugu ITN test suite.
+
 ## [0.3.0] - 2026-10-16
 
 ### Added
