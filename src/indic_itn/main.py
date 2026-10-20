@@ -157,7 +157,11 @@ class IndicITN:
         debug: bool = False,
     ) -> str | dict[str, Any]:
         """Auto-detect language and normalize text."""
-        detected = detect_language(text, default_lang=default_lang)
+        if default_lang == "hi":
+            det = detect_language(text, return_details=True)
+            detected = "en" if det.script_name == "Latin" else det.language
+        else:
+            detected = detect_language(text, default_lang=default_lang)
         engine = IndicITNEngine(lang=detected, config=config or PipelineConfig())
         return engine.normalize(text, return_entities=return_entities, debug=debug)
 
@@ -209,7 +213,8 @@ class IndicITN:
             )
 
         if self._is_auto:
-            detected = detect_language(text, default_lang="hi")
+            det = detect_language(text, return_details=True)
+            detected = "en" if det.script_name == "Latin" else det.language
             engine = IndicITNEngine(lang=detected, config=self.config)
             return engine.normalize(text, return_entities=return_entities, debug=debug)
 
@@ -314,6 +319,28 @@ class TamilITN(IndicITN):
         """Initializes TamilITN."""
         super().__init__(
             lang="ta",
+            tokenizer=tokenizer,
+            detector=detector,
+            parsers=parsers,
+            rewriter=rewriter,
+            config=config,
+        )
+
+
+class EnglishITN(IndicITN):
+    """Orchestrator for the English Inverse Text Normalization (ITN) pipeline."""
+
+    def __init__(
+        self,
+        tokenizer: BaseTokenizer | None = None,
+        detector: BaseEntityDetector | None = None,
+        parsers: list[BaseParser] | None = None,
+        rewriter: BaseRewriter | None = None,
+        config: PipelineConfig | None = None,
+    ) -> None:
+        """Initializes EnglishITN."""
+        super().__init__(
+            lang="en",
             tokenizer=tokenizer,
             detector=detector,
             parsers=parsers,

@@ -147,17 +147,19 @@ def detect_language(
 
     # If only Latin characters were found
     if total_script_chars == 0 and latin_count > 0:
-        # If Latin dominates, fall back to default_lang or configured default
+        # If Latin dominates, detect English if requested or fallback to default_lang
+        resolved_lang = "en" if default_lang in ("en", "auto") else default_lang
+        is_reliable = resolved_lang == "en"
         if return_details:
             return LanguageDetectionResult(
-                language=default_lang,
+                language=resolved_lang,
                 confidence=1.0,
                 script_name="Latin",
                 script_counts=full_counts,
-                is_supported=default_lang in supported_langs,
-                is_reliable=False,  # Unreliable for distinguishing specific Indic language
+                is_supported=resolved_lang in supported_langs,
+                is_reliable=is_reliable,
             )
-        return default_lang
+        return resolved_lang
 
     # Indic script character(s) detected: find dominant Indic language
     dominant_lang = max(counts, key=lambda k: counts[k])

@@ -1,6 +1,6 @@
-# indic-itn (v0.2.7)
+# indic-itn (v0.3.0)
 
-Inverse Text Normalization (ITN) for Multilingual Indian Languages (Hindi, Tamil, Telugu, Kannada, etc.).
+Inverse Text Normalization (ITN) for Multilingual Indian Languages and Indian English (Hindi, Tamil, Telugu, Kannada, English, etc.).
 
 `indic-itn` converts spoken-form ASR (Automatic Speech Recognition) transcriptions into normalized written representations across **phone numbers, numbers, dates, times, currency, decimals, percentages, ordinals, and OTPs** while **strictly preserving all surrounding context words and punctuation**.
 
@@ -13,7 +13,7 @@ Inverse Text Normalization (ITN) for Multilingual Indian Languages (Hindi, Tamil
 * **Specialized Phone Number Entity**: Phone numbers are processed as unformatted digit sequences (`9876543210`), supporting spoken native/English digits, repeated digit phrases (`double`/`triple`), optional country codes (`+91`), `plus`, and `zero`.
 * **Deterministic Entity Priority Resolution**: Candidate spans are classified and resolved in strict priority order (URL > Email > Phone > OTP > Date > Time > Currency > Decimal > Percentage > Ordinal > Number) to prevent overlapping span corruption.
 * **Code-Switching Support**: Seamlessly handles mixed Indic script and English spoken digit expressions (e.g. `"mera phone number hai nine eight seven six..."`).
-* **100% Backward Compatibility**: Full support for legacy entry points (`HindiITN`, `TeluguITN`, `KannadaITN`, `TamilITN`, `IndicITN`, `Token`, `Entity`, `load_resource`).
+* **100% Backward Compatibility**: Full support for legacy entry points (`HindiITN`, `TeluguITN`, `KannadaITN`, `TamilITN`, `EnglishITN`, `IndicITN`, `Token`, `Entity`, `load_resource`).
 
 ---
 
@@ -80,7 +80,7 @@ from indic_itn import auto_normalize_text, detect_language, get_supported_langua
 
 # Check supported languages
 print(get_supported_languages())
-# Output: ['hi', 'kn', 'ta', 'te']
+# Output: ['en', 'hi', 'kn', 'ta', 'te']
 
 # 1. Direct auto-normalization across any supported language
 print(auto_normalize_text("मेरा नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है"))
@@ -95,9 +95,15 @@ print(auto_normalize_text("రెండు వందల రూపాయలు"))
 print(auto_normalize_text("ஐந்து நூறு ரூபாய்"))
 # Output: "₹500"
 
+print(auto_normalize_text("I have five hundred rupees and twenty five dollars"))
+# Output: "I have ₹500 and $25"
+
 # 2. Standalone language detection (returns 2-letter ISO code)
 lang = detect_language("ನೂರು ರೂಪಾಯಿ")
 # Output: 'kn'
+
+lang_en = detect_language("five hundred rupees")
+# Output: 'en'
 
 # 3. Detailed diagnostics metadata
 details = detect_language("ನನ್ನ phone number ಒಂಬತ್ತು", return_details=True)
@@ -111,13 +117,13 @@ print(details.is_reliable)    # True
 
 ### 2. Functional API (`normalize_text`)
 
-You can provide an explicit language code (`"hi"`, `"kn"`, `"te"`, `"ta"`) or pass `language="auto"`:
+You can provide an explicit language code (`"en"`, `"hi"`, `"kn"`, `"te"`, `"ta"`) or pass `language="auto"`:
 
 ```python
 from indic_itn import normalize_text
 
 # Explicit language
-print(normalize_text("call me on nine eight seven six five four three two one zero tomorrow", language="hi"))
+print(normalize_text("call me on nine eight seven six five four three two one zero tomorrow", language="en"))
 # Output: "call me on 9876543210 tomorrow"
 
 # Auto language detection
@@ -125,25 +131,30 @@ print(normalize_text("ನೂರು ರೂಪಾಯಿ", language="auto"))
 # Output: "₹100"
 
 # Currency
-print(normalize_text("I have five hundred rupees in my account", language="hi"))
-# Output: "I have 500 rupees in my account"
+print(normalize_text("I have five hundred rupees in my account", language="en"))
+# Output: "I have ₹500 in my account"
 
 # Time & Date
-print(normalize_text("meeting is at five thirty pm", language="hi"))
-# Output: "meeting is at 5:30 pm"
+print(normalize_text("meeting is at five thirty pm on july fifteenth 2024", language="en"))
+# Output: "meeting is at 5:30 pm on 15 July 2024"
 ```
 
 ### 3. Object-Oriented Orchestrators
 
 ```python
-from indic_itn import IndicITN, HindiITN, TamilITN, TeluguITN, KannadaITN
+from indic_itn import IndicITN, EnglishITN, HindiITN, TamilITN, TeluguITN, KannadaITN
 
 # Unified Auto Orchestrator
 itn = IndicITN(lang="auto")
 print(itn.normalize("पांच सौ रुपये")) # Output: "₹500"
 print(itn.normalize("ನೂರು ರೂಪಾಯಿ"))  # Output: "₹100"
+print(itn.normalize("five hundred dollars")) # Output: "$500"
 
 # Language-Specific Orchestrators
+en = EnglishITN()
+print(en.normalize("call me at nine eight seven six five four three two one zero"))
+# Output: "call me at 9876543210"
+
 hi = HindiITN()
 print(hi.normalize("मेरा नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है"))
 # Output: "मेरा नंबर 9876543210 है"

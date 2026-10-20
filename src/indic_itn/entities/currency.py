@@ -35,15 +35,47 @@ class CurrencyEntityHandler(BaseEntityHandler):
 
         curr_kw = lang.currency_keywords
         rupee_words = set(curr_kw.get("rupee_words", []))
+        dollar_words = set(curr_kw.get("dollar_words", []))
+        pound_words = set(curr_kw.get("pound_words", []))
+        euro_words = set(curr_kw.get("euro_words", []))
         paise_words = set(curr_kw.get("paise_words", []))
+        all_major_words = rupee_words | dollar_words | pound_words | euro_words
 
-        # Find rupee and paise indicators
-        rupee_idx = -1
+        # Determine currency symbol and names
+        symbol = "₹"
+        major_name = "rupees"
+        minor_name = "paise"
+        for t in tokens:
+            tl = t.lower()
+            if t in dollar_words or tl in dollar_words:
+                symbol = "$"
+                major_name = "dollars"
+                minor_name = "cents"
+                break
+            elif t in pound_words or tl in pound_words:
+                symbol = "£"
+                major_name = "pounds"
+                minor_name = "pence"
+                break
+            elif t in euro_words or tl in euro_words:
+                symbol = "€"
+                major_name = "euros"
+                minor_name = "cents"
+                break
+            elif t in rupee_words or tl in rupee_words:
+                symbol = "₹"
+                major_name = "rupees"
+                minor_name = "paise"
+
+        # Find major and minor indicators
+        major_idx = -1
         paise_idx = -1
         for idx, token in enumerate(tokens):
             token_lower = token.lower()
-            if (token in rupee_words or token_lower in rupee_words) and rupee_idx == -1:
-                rupee_idx = idx
+            if (
+                token in all_major_words or token_lower in all_major_words
+            ) and major_idx == -1:
+                major_idx = idx
             elif (
                 token in paise_words or token_lower in paise_words
             ) and paise_idx == -1:
@@ -51,26 +83,28 @@ class CurrencyEntityHandler(BaseEntityHandler):
 
         rupee_tokens: list[str] = []
         paise_tokens: list[str] = []
-        has_rupee_word = rupee_idx != -1
+        has_major_word = major_idx != -1
 
-        if rupee_idx != -1 and paise_idx != -1:
-            if rupee_idx == 0:
+        if major_idx != -1 and paise_idx != -1:
+            if major_idx == 0:
                 rupee_tokens = tokens[1:paise_idx]
                 paise_tokens = tokens[paise_idx + 1 :]
             elif paise_idx == 0:
-                paise_tokens = tokens[1:rupee_idx]
-                rupee_tokens = tokens[rupee_idx + 1 :]
-            elif rupee_idx < paise_idx:
-                rupee_tokens = tokens[:rupee_idx]
-                paise_tokens = tokens[rupee_idx + 1 : paise_idx]
+                paise_tokens = tokens[1:major_idx]
+                rupee_tokens = tokens[major_idx + 1 :]
+            elif major_idx < paise_idx:
+                rupee_tokens = tokens[:major_idx]
+                paise_tokens = [
+                    t for t in tokens[major_idx + 1 : paise_idx] if t.lower() != "and"
+                ]
             else:
-                paise_tokens = tokens[:paise_idx]
-                rupee_tokens = tokens[paise_idx + 1 : rupee_idx]
-        elif rupee_idx != -1:
-            if rupee_idx == 0:
+                paise_tokens = [t for t in tokens[:paise_idx] if t.lower() != "and"]
+                rupee_tokens = tokens[paise_idx + 1 : major_idx]
+        elif major_idx != -1:
+            if major_idx == 0:
                 rupee_tokens = tokens[1:]
             else:
-                rupee_tokens = tokens[:rupee_idx]
+                rupee_tokens = tokens[:major_idx]
         elif paise_idx != -1:
             if paise_idx == 0:
                 paise_tokens = tokens[1:]
@@ -81,7 +115,7 @@ class CurrencyEntityHandler(BaseEntityHandler):
 
         rupee_val = (
             lang.parse_number_tokens(rupee_tokens)
-            if (rupee_tokens and (has_rupee_word or not paise_tokens))
+            if (rupee_tokens and (has_major_word or not paise_tokens))
             else 0
         )
         paise_val = lang.parse_number_tokens(paise_tokens) if paise_tokens else 0
@@ -94,18 +128,18 @@ class CurrencyEntityHandler(BaseEntityHandler):
         fmt = config.currency_format if config else "symbol"
         if fmt == "text":
             if rupee_val > 0 and paise_val > 0:
-                return f"{rupee_val} rupees {paise_val} paise"
+                return f"{rupee_val} {major_name} {paise_val} {minor_name}"
             if rupee_val > 0:
-                return f"{rupee_val} rupees"
+                return f"{rupee_val} {major_name}"
             if paise_val > 0:
-                return f"{paise_val} paise"
-            return "0 rupees"
+                return f"{paise_val} {minor_name}"
+            return f"0 {major_name}"
 
         if rupee_val > 0 and paise_val > 0:
-            return f"₹{rupee_val}.{paise_val:02d}"
+            return f"{symbol}{rupee_val}.{paise_val:02d}"
         if rupee_val > 0:
-            return f"₹{rupee_val}"
+            return f"{symbol}{rupee_val}"
         if paise_val > 0:
-            return f"₹0.{paise_val:02d}"
+            return f"{symbol}0.{paise_val:02d}"
 
-        return "₹0"
+        return f"{symbol}0"

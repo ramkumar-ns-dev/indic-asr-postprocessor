@@ -54,6 +54,97 @@ class DateEntityHandler(BaseEntityHandler):
         ]
         month_word = tokens[month_idx]
 
+        def get_ordinal_suffix(val: int) -> str:
+            last_two = val % 100
+            last_digit = val % 10
+            if 11 <= last_two <= 13:
+                return "th"
+            if last_digit == 1:
+                return "st"
+            if last_digit == 2:
+                return "nd"
+            if last_digit == 3:
+                return "rd"
+            return "th"
+
+        if lang.lang_code == "en":
+            # Scenario 2 for English: Day follows month (e.g. July fifth, twenty twenty four)
+            if right_tokens and not left_tokens:
+                if "," in right_tokens:
+                    c_idx = right_tokens.index(",")
+                    day_tokens = right_tokens[:c_idx]
+                    year_tokens = [t for t in right_tokens[c_idx + 1 :] if t != ","]
+                else:
+                    two_val = lang.parse_ordinal_to_int(
+                        " ".join(right_tokens[:2])
+                    ) or lang.parse_number_tokens(right_tokens[:2])
+                    if two_val and 1 <= two_val <= 31 and len(right_tokens) > 2:
+                        day_tokens = right_tokens[:2]
+                        year_tokens = right_tokens[2:]
+                    else:
+                        day_tokens = right_tokens[:1]
+                        year_tokens = right_tokens[1:]
+
+                d_val = None
+                d_is_ord = False
+                joined_day = " ".join(day_tokens)
+                ord_val = lang.parse_ordinal_to_int(joined_day)
+                if ord_val is not None:
+                    d_val = ord_val
+                    d_is_ord = True
+                elif len(day_tokens) == 1 and (
+                    day_tokens[0].isdigit()
+                    or (
+                        day_tokens[0][:-2].isdigit()
+                        and day_tokens[0].endswith(("st", "nd", "rd", "th"))
+                    )
+                ):
+                    if day_tokens[0].isdigit():
+                        d_val = int(day_tokens[0])
+                    else:
+                        d_val = int(day_tokens[0][:-2])
+                        d_is_ord = True
+                else:
+                    num_val = lang.parse_number_tokens(day_tokens)
+                    if num_val:
+                        d_val = num_val
+
+                if d_val and 1 <= d_val <= 31:
+                    d_str = (
+                        f"{d_val}{get_ordinal_suffix(d_val)}"
+                        if d_is_ord
+                        else str(d_val)
+                    )
+                    if year_tokens:
+                        y_val = (
+                            lang.parse_spoken_year(year_tokens)
+                            if hasattr(lang, "parse_spoken_year")
+                            else None
+                        ) or lang.parse_number_tokens(year_tokens)
+                        return f"{month_word} {d_str}, {y_val}"
+                    return f"{month_word} {d_str}"
+
+            # Scenario 1 for English: Day precedes month (e.g. fifth of July 2024 or 25 December 2025)
+            if left_tokens:
+                clean_left = [t for t in left_tokens if t != ","]
+                d_ord = lang.parse_ordinal_to_int(clean_left[0])
+                d_num = lang.parse_number_tokens(clean_left)
+                d_val = d_ord or d_num
+                d_str = (
+                    f"{d_val}{get_ordinal_suffix(d_val)}"
+                    if d_ord is not None
+                    else str(d_val)
+                )
+                clean_right = [t for t in right_tokens if t != ","]
+                if clean_right:
+                    y_val = (
+                        lang.parse_spoken_year(clean_right)
+                        if hasattr(lang, "parse_spoken_year")
+                        else None
+                    ) or lang.parse_number_tokens(clean_right)
+                    return f"{d_str} {month_word} {y_val}"
+                return f"{d_str} {month_word}"
+
         # Scenario 1: Day precedes month
         if left_tokens:
             day_val = lang.parse_number_tokens(left_tokens)

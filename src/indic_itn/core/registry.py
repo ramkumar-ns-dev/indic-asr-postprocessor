@@ -74,6 +74,7 @@ def list_registered_languages() -> list[str]:
 
 def _auto_register_defaults() -> None:
     """Auto-register default Indic language plugins if not already registered."""
+    from indic_itn.languages.english import EnglishLanguage
     from indic_itn.languages.hindi import HindiLanguage
     from indic_itn.languages.kannada import KannadaLanguage
     from indic_itn.languages.tamil import TamilLanguage
@@ -84,6 +85,7 @@ def _auto_register_defaults() -> None:
         "ta": TamilLanguage,
         "te": TeluguLanguage,
         "kn": KannadaLanguage,
+        "en": EnglishLanguage,
     }
 
     with _LANGUAGES_LOCK:

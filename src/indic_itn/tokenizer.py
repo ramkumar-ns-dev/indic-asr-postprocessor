@@ -86,3 +86,11 @@ class TamilTokenizer(IndicTokenizer):
     def __init__(self) -> None:
         """Initializes TamilTokenizer."""
         super().__init__(lang="ta")
+
+
+class EnglishTokenizer(IndicTokenizer):
+    """Latin-script-aware tokenizer for English ASR text."""
+
+    def __init__(self) -> None:
+        """Initializes EnglishTokenizer."""
+        super().__init__(lang="en")

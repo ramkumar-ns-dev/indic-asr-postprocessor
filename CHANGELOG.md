@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-10-16
+
+### Added
+- **English (`en`) Language Support**: First-class support for English inverse text normalization with `EnglishITN`, `EnglishTokenizer`, `EnglishEntityDetector`, and `load_english_resource`.
+- **English Resource Dictionaries**: Added `resources/en/` JSON mappings for `numbers.json` (cardinals, tens, hundreds, thousands, millions, billions), `ordinals.json`, `temporal.json` (months, weekdays, relative time, am/pm), and `keywords.json`.
+- **Language Detection for English/Latin**: Updated `detect_language` and `auto_normalize_text` to reliably detect Latin text as English (`en`).
+- **English Entity Normalization**:
+  - Currency formatting for dollars (`$`) and rupees (`₹` / `Rs.`).
+  - Dates with ordinal day support (e.g., `July 15th, 2024` -> `15 July 2024` / `July 15, 2024`).
+  - Spoken fractions and compound words (e.g., `one and a half`, `three quarters`, `twenty-five`).
+- **Comprehensive English Test Suite**: Added 350+ test cases covering English numbers, phone numbers, currencies, dates, times, fractions, and multi-entity sentences.
+
+### Fixed
+- **Supported Languages Listing**: Filtered internal helper directories (e.g., `cross_script_english`) from `get_supported_languages()` to only return valid ISO language codes (`['en', 'hi', 'kn', 'ta', 'te']`).
+
 ## [0.2.10] - 2026-08-24
 
 ### Added

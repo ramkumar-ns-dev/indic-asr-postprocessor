@@ -33,8 +33,12 @@ class IndicEntityDetector:
         self._date_words = set(w.lower() for w in date_kw.get("date_words", []))
 
         curr_kw = self.language.currency_keywords
-        self._currency_words = set(curr_kw.get("rupee_words", [])) | set(
-            curr_kw.get("paise_words", [])
+        self._currency_words = (
+            set(curr_kw.get("rupee_words", []))
+            | set(curr_kw.get("paise_words", []))
+            | set(curr_kw.get("dollar_words", []))
+            | set(curr_kw.get("pound_words", []))
+            | set(curr_kw.get("euro_words", []))
         )
 
         dur_kw = self.language.duration_keywords
@@ -186,7 +190,16 @@ class IndicEntityDetector:
         """Get length of contiguous sequence of number tokens."""
         length = 0
         while start_idx + length < len(tokens):
-            if self._is_num(tokens[start_idx + length]):
+            tok = tokens[start_idx + length]
+            if self._is_num(tok):
+                length += 1
+            elif (
+                self.lang_code == "en"
+                and tok.text.lower() == "and"
+                and length > 0
+                and start_idx + length + 1 < len(tokens)
+                and self._is_num(tokens[start_idx + length + 1])
+            ):
                 length += 1
             else:
                 break
@@ -630,31 +643,60 @@ class IndicEntityDetector:
                         candidates.append(make_span(i, i + 1, "ordinal"))
                         i += 1
                         continue
+                if self.lang_code == "en":
+                    is_time_second = (
+                        token.text.lower() == "second"
+                        and i > 0
+                        and tokens[i - 1].text.lower()
+                        in {"a", "one", "per", "every", "each"}
+                    )
+                    if not is_time_second:
+                        candidates.append(make_span(i, i + 1, "ordinal"))
+                        i += 1
+                        continue
 
             num_len = self._get_num_sequence_len(tokens, i)
 
             if num_len > 0:
                 next_idx = i + num_len
 
-                # Currency: [NumSequence] [CurrencyKeyword] [NumSequence] [CurrencyKeyword]
+                # English compound ordinal: e.g. "twenty first", "one hundred and twenty first"
+                if (
+                    self.lang_code == "en"
+                    and next_idx < n
+                    and self._is_ordinal(tokens[next_idx])
+                ):
+                    candidates.append(make_span(i, next_idx + 1, "ordinal"))
+                    i = next_idx + 1
+                    continue
+
+                # Currency: [NumSequence] [CurrencyKeyword] and? [NumSequence] [CurrencyKeyword]
                 if next_idx + 2 < n:
                     c1 = self._clean_tok_text(tokens[next_idx].text)
-                    if (
-                        c1 in self._currency_words or c1.lower() in self._currency_words
-                    ) and self._is_num(tokens[next_idx + 1]):
-                        sub_num_len = self._get_num_sequence_len(tokens, next_idx + 1)
-                        curr2_idx = next_idx + 1 + sub_num_len
-                        if curr2_idx < n:
-                            c2 = self._clean_tok_text(tokens[curr2_idx].text)
-                            if (
-                                c2 in self._currency_words
-                                or c2.lower() in self._currency_words
-                            ):
-                                candidates.append(
-                                    make_span(i, curr2_idx + 1, "currency")
-                                )
-                                i = curr2_idx + 1
-                                continue
+                    if c1 in self._currency_words or c1.lower() in self._currency_words:
+                        sec_num_idx = next_idx + 1
+                        if (
+                            tokens[sec_num_idx].text.lower() == "and"
+                            and sec_num_idx + 1 < n
+                            and self._is_num(tokens[sec_num_idx + 1])
+                        ):
+                            sec_num_idx += 1
+                        if self._is_num(tokens[sec_num_idx]):
+                            sub_num_len = self._get_num_sequence_len(
+                                tokens, sec_num_idx
+                            )
+                            curr2_idx = sec_num_idx + sub_num_len
+                            if curr2_idx < n:
+                                c2 = self._clean_tok_text(tokens[curr2_idx].text)
+                                if (
+                                    c2 in self._currency_words
+                                    or c2.lower() in self._currency_words
+                                ):
+                                    candidates.append(
+                                        make_span(i, curr2_idx + 1, "currency")
+                                    )
+                                    i = curr2_idx + 1
+                                    continue
 
                 # Currency: [NumSequence] [CurrencyKeyword]
                 if next_idx < n:
@@ -842,6 +884,14 @@ class IndicEntityDetector:
                 sub_num_len = self._get_date_num_sequence_len(tokens, i + 1)
                 end_idx = i + 1 + sub_num_len
                 if (
+                    end_idx < n
+                    and tokens[end_idx].text == ","
+                    and end_idx + 1 < n
+                    and self._is_date_num_or_ordinal(tokens[end_idx + 1])
+                ):
+                    yr_len = self._get_date_num_sequence_len(tokens, end_idx + 1)
+                    end_idx = end_idx + 1 + yr_len
+                elif (
                     end_idx < n
                     and self._clean_tok_text(tokens[end_idx].text).lower()
                     in self._date_words

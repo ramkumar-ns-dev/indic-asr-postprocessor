@@ -27,6 +27,7 @@ from indic_itn.core import (
     register_language,
 )
 from indic_itn.detector import (
+    EnglishEntityDetector,
     HindiEntityDetector,
     KannadaEntityDetector,
     TamilEntityDetector,
@@ -34,28 +35,40 @@ from indic_itn.detector import (
 )
 from indic_itn.loader import (
     get_supported_languages,
+    load_english_resource,
     load_hindi_resource,
     load_kannada_resource,
     load_resource,
     load_tamil_resource,
     load_telugu_resource,
 )
-from indic_itn.main import HindiITN, IndicITN, KannadaITN, TamilITN, TeluguITN
+from indic_itn.main import (
+    EnglishITN,
+    HindiITN,
+    IndicITN,
+    KannadaITN,
+    TamilITN,
+    TeluguITN,
+)
 from indic_itn.parsers import BaseParser
 from indic_itn.tokenizer import (
+    EnglishTokenizer,
     HindiTokenizer,
     KannadaTokenizer,
     TamilTokenizer,
     TeluguTokenizer,
 )
 
-__version__ = "0.2.10"
+__version__ = "0.3.0"
 __all__ = [
     "BaseEntityDetector",
     "BaseParser",
     "BaseRewriter",
     "BaseTokenizer",
     "ConfigurationError",
+    "EnglishEntityDetector",
+    "EnglishITN",
+    "EnglishTokenizer",
     "Entity",
     "HindiEntityDetector",
     "HindiITN",
@@ -86,6 +99,7 @@ __all__ = [
     "get_language",
     "get_supported_languages",
     "list_registered_languages",
+    "load_english_resource",
     "load_hindi_resource",
     "load_kannada_resource",
     "load_resource",

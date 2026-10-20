@@ -1,0 +1,180 @@
+{
+  "script_range": "[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*|[^\\s]",
+  "script_digits": {},
+  "currency": {
+    "rupee_words": [
+      "rupees",
+      "rupee",
+      "rs",
+      "rs.",
+      "inr",
+      "₹"
+    ],
+    "dollar_words": [
+      "dollars",
+      "dollar",
+      "usd",
+      "$"
+    ],
+    "pound_words": [
+      "pounds",
+      "pound",
+      "gbp",
+      "£"
+    ],
+    "euro_words": [
+      "euros",
+      "euro",
+      "eur",
+      "€"
+    ],
+    "paise_words": [
+      "cents",
+      "cent",
+      "paise",
+      "paisa",
+      "pence",
+      "penny"
+    ]
+  },
+  "time": {
+    "time_words": [
+      "o'clock",
+      "hours",
+      "hour",
+      "minutes",
+      "minute",
+      "seconds",
+      "second",
+      "am",
+      "pm",
+      "morning",
+      "afternoon",
+      "evening",
+      "night"
+    ],
+    "period_words": [
+      "am",
+      "pm",
+      "AM",
+      "PM",
+      "morning",
+      "afternoon",
+      "evening",
+      "night"
+    ],
+    "unit_words": [
+      "hours",
+      "hour",
+      "minutes",
+      "minute",
+      "seconds",
+      "second"
+    ],
+    "hour_connectors": [
+      "hours",
+      "hour",
+      "o'clock"
+    ],
+    "period_singles": [
+      "am",
+      "pm",
+      "AM",
+      "PM"
+    ],
+    "period_pairs": [
+      [
+        "a",
+        "m"
+      ],
+      [
+        "p",
+        "m"
+      ],
+      [
+        "a.",
+        "m."
+      ],
+      [
+        "p.",
+        "m."
+      ]
+    ],
+    "modifiers": {
+      "half": 30,
+      "quarter": 15
+    }
+  },
+  "decimal": {
+    "indicators": [
+      "point",
+      "dot",
+      "decimal"
+    ]
+  },
+  "percentage": {
+    "indicators": [
+      "percent",
+      "percentage",
+      "%"
+    ]
+  },
+  "phone": {
+    "context_words": [
+      "phone",
+      "mobile",
+      "number",
+      "cell",
+      "call",
+      "dial",
+      "telephone",
+      "contact",
+      "plus"
+    ],
+    "double_tokens": [
+      "double"
+    ],
+    "triple_tokens": [
+      "triple"
+    ],
+    "plus_tokens": [
+      "plus",
+      "+"
+    ]
+  },
+  "otp": {
+    "context_words": [
+      "otp",
+      "pin",
+      "code",
+      "password",
+      "passcode",
+      "verification"
+    ],
+    "phrases": [
+      "verification code",
+      "security code",
+      "one time password",
+      "otp code",
+      "pin code"
+    ]
+  },
+  "duration": {
+    "duration_units": [
+      "hours",
+      "hour",
+      "minutes",
+      "minute",
+      "seconds",
+      "second",
+      "days",
+      "day",
+      "weeks",
+      "week",
+      "months",
+      "month",
+      "years",
+      "year"
+    ]
+  }
+}

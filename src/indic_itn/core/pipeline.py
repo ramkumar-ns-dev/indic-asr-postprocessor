@@ -90,9 +90,11 @@ def normalize_text(
     Returns:
         Normalized string (or dict if return_entities=True or debug=True).
     """
-    resolved_lang = (
-        detect_language(text, default_lang="hi") if language == "auto" else language
-    )
+    if language == "auto":
+        det = detect_language(text, return_details=True)
+        resolved_lang = "en" if det.script_name == "Latin" else det.language
+    else:
+        resolved_lang = language
     engine = IndicITNEngine(lang=resolved_lang, config=config)
     return engine.normalize(text, return_entities=return_entities, debug=debug)
 
@@ -159,6 +161,10 @@ def auto_normalize_text(
     Returns:
         Normalized string (or dict if return_entities=True or debug=True).
     """
-    detected = detect_language(text, default_lang=default_lang)
+    if default_lang == "hi":
+        det = detect_language(text, return_details=True)
+        detected = "en" if det.script_name == "Latin" else det.language
+    else:
+        detected = detect_language(text, default_lang=default_lang)
     engine = IndicITNEngine(lang=detected, config=config)
     return engine.normalize(text, return_entities=return_entities, debug=debug)

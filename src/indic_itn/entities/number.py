@@ -94,6 +94,9 @@ class NumberEntityHandler(BaseEntityHandler):
                 return "".join(result_digits)
 
         parsed_val = lang.parse_number_tokens(tokens)
-        if int(parsed_val) == parsed_val:
-            return str(int(parsed_val))
+        try:
+            if int(parsed_val) == parsed_val:
+                return str(int(parsed_val))
+        except (ValueError, TypeError):
+            return str(parsed_val)
         return str(parsed_val)

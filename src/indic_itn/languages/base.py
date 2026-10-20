@@ -192,6 +192,9 @@ class BaseLanguage(ABC):
         curr_res = cast(dict[str, list[str]], self._keywords_res.get("currency", {}))
         rupee_words = list(curr_res.get("rupee_words", []))
         paise_words = list(curr_res.get("paise_words", []))
+        dollar_words = list(curr_res.get("dollar_words", []))
+        pound_words = list(curr_res.get("pound_words", []))
+        euro_words = list(curr_res.get("euro_words", []))
 
         for tok in (
             CanonicalToken.RUPEE,
@@ -208,6 +211,9 @@ class BaseLanguage(ABC):
         return {
             "rupee_words": rupee_words,
             "paise_words": paise_words,
+            "dollar_words": dollar_words,
+            "pound_words": pound_words,
+            "euro_words": euro_words,
         }
 
     @property

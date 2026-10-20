@@ -33,9 +33,26 @@ def get_supported_languages() -> list[str]:
     supported = []
     if resource_dir.is_dir():
         for item in resource_dir.iterdir():
-            if item.is_dir() and not item.name.startswith(("_", ".")):
+            if (
+                item.is_dir()
+                and not item.name.startswith(("_", "."))
+                and item.name != "cross_script_english"
+            ):
                 supported.append(item.name)
     return sorted(supported)
+
+
+def load_english_resource(name: str) -> dict[str, Any]:
+    """Load an English JSON resource dictionary.
+
+    Args:
+        name: The filename of the resource without extension (e.g., "numbers",
+            "temporal", "ordinals", "keywords").
+
+    Returns:
+        A dictionary containing the parsed resource content.
+    """
+    return load_resource("en", name)
 
 
 def load_hindi_resource(name: str) -> dict[str, Any]:

@@ -506,3 +506,11 @@ class TamilEntityDetector(IndicEntityDetector):
     def __init__(self) -> None:
         """Initializes TamilEntityDetector."""
         super().__init__(lang="ta")
+
+
+class EnglishEntityDetector(IndicEntityDetector):
+    """Latin-script-aware entity detector for English ITN."""
+
+    def __init__(self) -> None:
+        """Initializes EnglishEntityDetector."""
+        super().__init__(lang="en")
