@@ -4,7 +4,7 @@ from indic_itn.config.defaults import PipelineConfig
 from indic_itn.core.span import Span
 from indic_itn.core.tokenizer import IndicTokenizer
 from indic_itn.entities.base import BaseEntityHandler
-from indic_itn.languages.base import BaseLanguage
+from indic_itn.languages.base import ENGLISH_ORDINALS, BaseLanguage
 
 
 class OrdinalEntityHandler(BaseEntityHandler):
@@ -40,7 +40,11 @@ class OrdinalEntityHandler(BaseEntityHandler):
         if not val:
             return text
 
-        if lang.lang_code in ("ta", "te", "kn", "hi"):
+        is_english_tok = text.lower() in ENGLISH_ORDINALS or any(
+            t.lower() in ENGLISH_ORDINALS for t in tokens
+        )
+
+        if lang.lang_code in ("ta", "te", "kn", "hi") and not is_english_tok:
             return str(val)
 
         # Format ordinal suffix based on English or language default

@@ -74,6 +74,15 @@ class NumberEntityHandler(BaseEntityHandler):
             is_digit_sequence = False
 
         if is_digit_sequence and (has_modifier or len(tokens) >= 2):
+            if (
+                lang.lang_code == "te"
+                and not has_modifier
+                and len(tokens) >= 2
+                and all(t.lower() == tokens[0].lower() for t in tokens)
+            ):
+                res = [str(lang.parse_word_to_int(t) or t) for t in tokens]
+                return " ".join(res)
+
             result_digits: list[str] = []
             repeat = 1
             for t in tokens:

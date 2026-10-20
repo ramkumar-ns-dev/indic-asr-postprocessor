@@ -6,7 +6,7 @@ from indic_itn.config.defaults import PipelineConfig
 from indic_itn.core.registry import get_language
 from indic_itn.core.span import Span
 from indic_itn.core.token import Token
-from indic_itn.languages.base import BaseLanguage
+from indic_itn.languages.base import ENGLISH_ORDINALS, BaseLanguage
 
 ZERO_WIDTH_CHARS = re.compile(r"[\u200b\u200c\u200d\u200e\u200f\ufeff\u00ad]")
 
@@ -630,6 +630,29 @@ class IndicEntityDetector:
                         "తరగతిలో",
                         "తరగతికి",
                         "వ తరగతి",
+                        "వ తరగతిలో",
+                        "వ తరగతికి",
+                        "వ",
+                        "స్థానం",
+                        "స్థానంలో",
+                        "ర్యాంకు",
+                        "ర్యాంక్",
+                        "రౌండ్",
+                        "రౌండు",
+                        "నంబర్",
+                        "నంబరు",
+                        "రోజు",
+                        "రోజున",
+                        "సారి",
+                        "వారంలో",
+                        "వారం",
+                        "నెల",
+                        "నెలలో",
+                        "సంవత్సరం",
+                        "భాగం",
+                        "అధ్యాయం",
+                        "పేజీ",
+                        "శ్రేణి",
                         "வகுப்பு",
                         "வகுப்பில்",
                         "ತರಗತಿ",
@@ -639,18 +662,33 @@ class IndicEntityDetector:
                         "standard",
                         "grade",
                         "class",
+                        "rank",
+                        "round",
+                        "position",
+                        "place",
+                        "floor",
                     }:
                         candidates.append(make_span(i, i + 1, "ordinal"))
                         i += 1
                         continue
-                if self.lang_code == "en":
-                    is_time_second = (
-                        token.text.lower() == "second"
-                        and i > 0
-                        and tokens[i - 1].text.lower()
-                        in {"a", "one", "per", "every", "each"}
-                    )
-                    if not is_time_second:
+                is_eng_ord = token.text.lower() in ENGLISH_ORDINALS
+                if self.lang_code == "en" or (self.lang_code == "te" and is_eng_ord):
+                    is_ordinary_second = False
+                    if token.text.lower() == "second":
+                        if i > 0 and tokens[i - 1].text.lower() in {
+                            "a",
+                            "one",
+                            "per",
+                            "every",
+                            "each",
+                        }:
+                            is_ordinary_second = True
+                        elif i + 1 < n and tokens[i + 1].text.lower() in {
+                            "hand",
+                            "hands",
+                        }:
+                            is_ordinary_second = True
+                    if not is_ordinary_second:
                         candidates.append(make_span(i, i + 1, "ordinal"))
                         i += 1
                         continue
