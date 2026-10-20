@@ -397,3 +397,11 @@ class BaseLanguage(ABC):
 
         grand_total += accumulated_value
         return grand_total
+
+    def preprocess(self, text: str) -> str:
+        """Language-specific text preprocessing hook."""
+        return text
+
+    def postprocess(self, text: str) -> str:
+        """Language-specific text postprocessing hook."""
+        return text

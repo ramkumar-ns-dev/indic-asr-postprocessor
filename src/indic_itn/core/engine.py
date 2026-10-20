@@ -126,6 +126,8 @@ class IndicITNEngine:
             return ""
 
         try:
+            if hasattr(self.language, "preprocess"):
+                text = self.language.preprocess(text)
             tokens = self.tokenizer.tokenize(text)
             detected_spans = self.detector.detect(tokens)
 
@@ -137,9 +139,15 @@ class IndicITNEngine:
                 else:
                     handler = self.entity_handlers.get(span.entity_type)
                     if handler:
-                        norm_val = handler.parse(
-                            span, self.language, config=self.config
-                        )
+                        if (
+                            span.entity_type == "number"
+                            and not self.config.normalize_numbers
+                        ):
+                            norm_val = span.original_text
+                        else:
+                            norm_val = handler.parse(
+                                span, self.language, config=self.config
+                            )
                     else:
                         norm_val = span.original_text
 
@@ -159,6 +167,8 @@ class IndicITNEngine:
 
             rewritten_text = self.span_replacer.replace_spans(text, normalized_spans)
             final_text = postprocess_text(rewritten_text)
+            if hasattr(self.language, "postprocess"):
+                final_text = self.language.postprocess(final_text)
 
             if wants_diagnostics:
                 cross_script_res_list = []

@@ -764,6 +764,10 @@ class IndicEntityDetector:
                         "मिनट",
                         "నిమిషాలు",
                         "నిమిషము",
+                        "ನಿಮಿಷ",
+                        "ನಿಮಿಷಗಳು",
+                        "ನಿಮಿಷದ",
+                        "ನಿಮಿಷಗಳ",
                     ):
                         candidates.append(make_span(i, min_idx + 1, "time"))
                         i = min_idx + 1

@@ -256,6 +256,10 @@ class TimeEntityHandler(BaseEntityHandler):
 
             hour_val = lang.parse_number_tokens(left_tokens)
             minute_val = lang.parse_number_tokens(right_tokens) if right_tokens else 0
+            if isinstance(hour_val, float):
+                h = int(hour_val)
+                minute_val = round((hour_val - h) * 60)
+                hour_val = h
 
             return render_time_safe(hour_val, minute_val)
 

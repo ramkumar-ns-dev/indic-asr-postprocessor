@@ -129,7 +129,12 @@ class DurationEntityHandler(BaseEntityHandler):
                 formatted_num = f"{h_val}:45"
             else:
                 val = lang.parse_number_tokens(num_tokens)
-                formatted_num = str(val)
+                if isinstance(val, float):
+                    h = int(val)
+                    m = round((val - h) * 60)
+                    formatted_num = f"{h}:{m:02d}"
+                else:
+                    formatted_num = str(val)
         else:
             val = lang.parse_number_tokens(num_tokens)
             formatted_num = str(val)
