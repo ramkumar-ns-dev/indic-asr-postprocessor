@@ -333,7 +333,7 @@ class BaseLanguage(ABC):
         import re
 
         clean_word = re.sub(
-            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें)$",
+            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें|ତମ|ତମା|ମ|ୟ|ର୍ଥ|ଷ୍ଠ)$",
             "",
             word_lower,
         )
@@ -356,7 +356,7 @@ class BaseLanguage(ABC):
         import re
 
         clean_word = re.sub(
-            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें)$",
+            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें|ତମ|ତମା|ମ|ୟ|ର୍ଥ|ଷ୍ଠ)$",
             "",
             word_lower,
         )

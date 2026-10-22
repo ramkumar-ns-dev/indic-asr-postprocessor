@@ -131,3 +131,11 @@ class TamilDateParser(DateParser):
     def __init__(self) -> None:
         """Initializes TamilDateParser."""
         super().__init__(lang="ta")
+
+
+class OdiaDateParser(DateParser):
+    """Odia-specific date parser."""
+
+    def __init__(self) -> None:
+        """Initializes OdiaDateParser."""
+        super().__init__(lang="or")

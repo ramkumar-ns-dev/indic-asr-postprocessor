@@ -5,6 +5,7 @@ from indic_itn.parsers.currency import (
     CurrencyParser,
     HindiCurrencyParser,
     KannadaCurrencyParser,
+    OdiaCurrencyParser,
     TamilCurrencyParser,
     TeluguCurrencyParser,
 )
@@ -12,6 +13,7 @@ from indic_itn.parsers.date import (
     DateParser,
     HindiDateParser,
     KannadaDateParser,
+    OdiaDateParser,
     TamilDateParser,
     TeluguDateParser,
 )
@@ -19,6 +21,7 @@ from indic_itn.parsers.decimal import (
     DecimalParser,
     HindiDecimalParser,
     KannadaDecimalParser,
+    OdiaDecimalParser,
     TamilDecimalParser,
     TeluguDecimalParser,
 )
@@ -26,12 +29,14 @@ from indic_itn.parsers.number import (
     HindiNumberParser,
     KannadaNumberParser,
     NumberParser,
+    OdiaNumberParser,
     TamilNumberParser,
     TeluguNumberParser,
 )
 from indic_itn.parsers.otp import (
     HindiOtpParser,
     KannadaOtpParser,
+    OdiaOtpParser,
     OtpParser,
     TamilOtpParser,
     TeluguOtpParser,
@@ -39,6 +44,7 @@ from indic_itn.parsers.otp import (
 from indic_itn.parsers.percentage import (
     HindiPercentageParser,
     KannadaPercentageParser,
+    OdiaPercentageParser,
     PercentageParser,
     TamilPercentageParser,
     TeluguPercentageParser,
@@ -46,6 +52,7 @@ from indic_itn.parsers.percentage import (
 from indic_itn.parsers.phone import (
     HindiPhoneParser,
     KannadaPhoneParser,
+    OdiaPhoneParser,
     PhoneParser,
     TamilPhoneParser,
     TeluguPhoneParser,
@@ -53,6 +60,7 @@ from indic_itn.parsers.phone import (
 from indic_itn.parsers.time import (
     HindiTimeParser,
     KannadaTimeParser,
+    OdiaTimeParser,
     TamilTimeParser,
     TeluguTimeParser,
     TimeParser,
@@ -80,6 +88,14 @@ __all__ = [
     "KannadaPhoneParser",
     "KannadaTimeParser",
     "NumberParser",
+    "OdiaCurrencyParser",
+    "OdiaDateParser",
+    "OdiaDecimalParser",
+    "OdiaNumberParser",
+    "OdiaOtpParser",
+    "OdiaPercentageParser",
+    "OdiaPhoneParser",
+    "OdiaTimeParser",
     "OtpParser",
     "PercentageParser",
     "PhoneParser",

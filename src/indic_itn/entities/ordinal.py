@@ -44,7 +44,7 @@ class OrdinalEntityHandler(BaseEntityHandler):
             t.lower() in ENGLISH_ORDINALS for t in tokens
         )
 
-        if lang.lang_code in ("ta", "te", "kn", "hi") and not is_english_tok:
+        if lang.lang_code in ("ta", "te", "kn", "hi", "or") and not is_english_tok:
             return str(val)
 
         # Format ordinal suffix based on English or language default

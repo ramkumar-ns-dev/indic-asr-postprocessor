@@ -127,3 +127,11 @@ class TamilDecimalParser(DecimalParser):
     def __init__(self) -> None:
         """Initializes TamilDecimalParser."""
         super().__init__(lang="ta")
+
+
+class OdiaDecimalParser(DecimalParser):
+    """Odia-specific decimal parser."""
+
+    def __init__(self) -> None:
+        """Initializes OdiaDecimalParser."""
+        super().__init__(lang="or")

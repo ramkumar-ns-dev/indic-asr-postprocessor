@@ -347,3 +347,25 @@ class EnglishITN(IndicITN):
             rewriter=rewriter,
             config=config,
         )
+
+
+class OdiaITN(IndicITN):
+    """Orchestrator for the Odia Inverse Text Normalization (ITN) pipeline."""
+
+    def __init__(
+        self,
+        tokenizer: BaseTokenizer | None = None,
+        detector: BaseEntityDetector | None = None,
+        parsers: list[BaseParser] | None = None,
+        rewriter: BaseRewriter | None = None,
+        config: PipelineConfig | None = None,
+    ) -> None:
+        """Initializes OdiaITN."""
+        super().__init__(
+            lang="or",
+            tokenizer=tokenizer,
+            detector=detector,
+            parsers=parsers,
+            rewriter=rewriter,
+            config=config,
+        )

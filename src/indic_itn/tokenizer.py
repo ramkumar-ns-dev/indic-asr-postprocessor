@@ -94,3 +94,11 @@ class EnglishTokenizer(IndicTokenizer):
     def __init__(self) -> None:
         """Initializes EnglishTokenizer."""
         super().__init__(lang="en")
+
+
+class OdiaTokenizer(IndicTokenizer):
+    """Odia-script-aware tokenizer for Odia ASR text."""
+
+    def __init__(self) -> None:
+        """Initializes OdiaTokenizer."""
+        super().__init__(lang="or")

@@ -24,6 +24,9 @@ class TestCrossLanguageDigitSequences:
             # Kannada digit sequences
             ("kn", "ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು", "9876"),
             ("kn", "ಎರಡು ಎರಡು", "22"),
+            # Odia digit sequences
+            ("or", "ନଅ ଆଠ ସାତ ଛଅ", "9876"),
+            ("or", "ଦୁଇ ଦୁଇ", "22"),
             # Telugu digit sequences vs distributive repeated numbers
             ("te", "తొమ్మిది ఎనిమిది ఏడు ఆరు", "9876"),
             ("te", "రెండు రెండు పుస్తకాలు ఇవ్వండి", "2 2 పుస్తకాలు ఇవ్వండి"),
@@ -78,6 +81,12 @@ class TestCrossLanguageOrdinalsAndProse:
             ("kn", "a second ago", "a second ago"),
             ("kn", "second hand", "second hand"),
             ("kn", "ಹನ್ನೆರಡನೇ ತರಗತಿ", "12 ತರಗತಿ"),
+            # Odia preserves ordinary English prose, normalizes native ordinals
+            ("or", "I came second", "I came second"),
+            ("or", "wait a second", "wait a second"),
+            ("or", "a second ago", "a second ago"),
+            ("or", "second hand", "second hand"),
+            ("or", "ଦଶମ ଶ୍ରେଣୀ", "10 ଶ୍ରେଣୀ"),
         ],
     )
     def test_ordinals_and_second_prose(
@@ -99,6 +108,7 @@ class TestOrdinaryProsePreservation:
             ("ta", "இது எண்களற்ற ஒரு எளிய வாக்கியம் ஆகும்."),
             ("te", "ఇది ఎటువంటి సంఖ్యలు లేని సాధారణ వాక్యం."),
             ("kn", "ಇದು ಯಾವುದೇ ಸಂಖ್ಯೆಗಳಿಲ್ಲದ ಸರಳ ವಾಕ್ಯವಾಗಿದೆ."),
+            ("or", "ଏହା ସାଧାରଣ ବାକ୍ୟ ଯେଉଁଥିରେ କୌଣସି ସଂଖ୍ୟା ନାହିଁ।"),
         ],
     )
     def test_ordinary_prose_untouched(self, lang: str, text: str) -> None:

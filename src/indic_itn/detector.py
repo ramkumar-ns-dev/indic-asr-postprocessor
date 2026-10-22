@@ -69,6 +69,12 @@ class IndicEntityDetector(BaseEntityDetector):
 
         phone_kw = keywords_res.get("phone", {})
         self._phone_context_words = set(phone_kw.get("context_words", []))
+        self._plus_tokens = set(phone_kw.get("plus_tokens", [])) | {
+            "ప్లస్",
+            "प्लस",
+            "plus",
+            "+",
+        }
 
         otp_kw = keywords_res.get("otp", {})
         self._otp_context_words = set(otp_kw.get("context_words", []))
@@ -170,7 +176,7 @@ class IndicEntityDetector(BaseEntityDetector):
 
             # 0. Phone check with plus prefix (e.g. plus 91... or ప్లస్ 91...)
             if (
-                token.text.lower() in ("ప్లస్", "प्लस", "plus", "+")
+                token.text.lower() in self._plus_tokens
                 and i + 1 < n
                 and self._is_num(tokens[i + 1])
             ):
@@ -514,3 +520,11 @@ class EnglishEntityDetector(IndicEntityDetector):
     def __init__(self) -> None:
         """Initializes EnglishEntityDetector."""
         super().__init__(lang="en")
+
+
+class OdiaEntityDetector(IndicEntityDetector):
+    """Odia-script-aware entity detector for Odia ITN."""
+
+    def __init__(self) -> None:
+        """Initializes OdiaEntityDetector."""
+        super().__init__(lang="or")

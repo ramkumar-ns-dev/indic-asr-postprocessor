@@ -157,3 +157,11 @@ class TamilPhoneParser(PhoneParser):
     def __init__(self) -> None:
         """Initializes TamilPhoneParser."""
         super().__init__(lang="ta")
+
+
+class OdiaPhoneParser(PhoneParser):
+    """Odia-specific phone parser."""
+
+    def __init__(self) -> None:
+        """Initializes OdiaPhoneParser."""
+        super().__init__(lang="or")

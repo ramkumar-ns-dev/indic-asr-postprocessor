@@ -74,6 +74,12 @@ class IndicEntityDetector:
         }
         self._double_tokens = set(phone_kw.get("double_tokens", []))
         self._triple_tokens = set(phone_kw.get("triple_tokens", []))
+        self._plus_tokens = set(phone_kw.get("plus_tokens", [])) | {
+            "ప్లస్",
+            "प्लस",
+            "plus",
+            "+",
+        }
 
         otp_kw = self.language.otp_keywords
         self._otp_context_words = set(otp_kw.get("context_words", []))
@@ -139,7 +145,7 @@ class IndicEntityDetector:
             return True
 
         clean_ord = re.sub(
-            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें)$",
+            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें|ତମ|ତମା|ମ|ୟ|ର୍ଥ|ଷ୍ଠ)$",
             "",
             text_lower,
         )
@@ -158,7 +164,7 @@ class IndicEntityDetector:
         t_text = self._clean_tok_text(token.text)
         t_lower = t_text.lower()
         clean_ord = re.sub(
-            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें)$",
+            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें|ତମ|ତମା|ମ|ୟ|ର୍ଥ|ଷ୍ଠ)$",
             "",
             t_lower,
         )
@@ -544,7 +550,7 @@ class IndicEntityDetector:
 
             # 0. Phone check with spoken plus prefix (e.g. plus 91... / +91...)
             if (
-                token.text.lower() in ("ప్లస్", "प्लस", "plus", "+")
+                token.text.lower() in self._plus_tokens
                 and i + 1 < n
                 and self._is_num(tokens[i + 1])
             ):
@@ -658,6 +664,17 @@ class IndicEntityDetector:
                         "ತರಗತಿ",
                         "ತರಗತಿಯ",
                         "ತರಗತಿಯಲ್ಲಿ",
+                        "ଶ୍ରେଣୀ",
+                        "ଶ୍ରେଣୀରେ",
+                        "ସ୍ଥାନ",
+                        "ସ୍ଥାନରେ",
+                        "ଥର",
+                        "ପାହ୍ୟା",
+                        "ଭାଗ",
+                        "ଅଧ୍ୟାୟ",
+                        "ପୃଷ୍ଠା",
+                        "ମହଲା",
+                        "କକ୍ଷା",
                         "कक्षा",
                         "standard",
                         "grade",
@@ -768,6 +785,8 @@ class IndicEntityDetector:
                         "ನಿಮಿಷಗಳು",
                         "ನಿಮಿಷದ",
                         "ನಿಮಿಷಗಳ",
+                        "ମିନିଟ",
+                        "ମିନିଟ୍",
                     ):
                         candidates.append(make_span(i, min_idx + 1, "time"))
                         i = min_idx + 1
@@ -1099,3 +1118,11 @@ class TamilEntityDetector(IndicEntityDetector):
     def __init__(self) -> None:
         """Initialize TamilEntityDetector."""
         super().__init__(lang="ta")
+
+
+class OdiaEntityDetector(IndicEntityDetector):
+    """Odia-script-aware entity detector for Odia ITN."""
+
+    def __init__(self) -> None:
+        """Initialize OdiaEntityDetector."""
+        super().__init__(lang="or")

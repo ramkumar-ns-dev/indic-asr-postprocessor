@@ -351,3 +351,11 @@ class TamilTimeParser(TimeParser):
     def __init__(self) -> None:
         """Initializes TamilTimeParser."""
         super().__init__(lang="ta")
+
+
+class OdiaTimeParser(TimeParser):
+    """Odia-specific time parser."""
+
+    def __init__(self) -> None:
+        """Initializes OdiaTimeParser."""
+        super().__init__(lang="or")

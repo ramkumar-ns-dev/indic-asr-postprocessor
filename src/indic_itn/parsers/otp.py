@@ -102,3 +102,11 @@ class TamilOtpParser(OtpParser):
     def __init__(self) -> None:
         """Initializes TamilOtpParser."""
         super().__init__(lang="ta")
+
+
+class OdiaOtpParser(OtpParser):
+    """Odia-specific OTP parser."""
+
+    def __init__(self) -> None:
+        """Initializes OdiaOtpParser."""
+        super().__init__(lang="or")
