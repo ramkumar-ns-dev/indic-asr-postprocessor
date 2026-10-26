@@ -249,6 +249,10 @@ class KannadaLanguage(BaseLanguage):
         if frac_res is not None:
             return frac_res
 
+        # Check for non-additive pure digit sequences (e.g. phone/account digit sequences like '9 2 1 2 436 2')
+        if len(tokens) >= 3 and all(t.isdigit() for t in tokens):
+            return "".join(tokens)
+
         # Standard integer parse
         return super().parse_number_tokens(tokens)
 
@@ -258,7 +262,9 @@ class KannadaLanguage(BaseLanguage):
         Handles:
             - Detaching Kannada ablative/range suffixes (-rinda, -dinda)
             - Compound tens + single digit combinations
+            - Contextual tens + clipped English five (e.g. '40 ಫೈ' -> '45')
             - Cleaning pause commas in phone numbers when preceded by phone context
+            - Chained digit sequences with repeated 'ಟು'
         """
         if not text:
             return text
@@ -283,7 +289,18 @@ class KannadaLanguage(BaseLanguage):
 
         text = re.sub(tens_pattern, _combine_tens_digit, text)
 
-        # 4. Clean pause-inserted commas in phone digit sequences when phone context is present
+        # 4. Contextual tens + clipped English five (e.g. '40 ಫೈ' -> '45', 'ಫಾರ್ಟಿ ಫೈ' -> '45')
+        tens_for_five = (
+            r"[2-9]0|ಇಪ್ಪತ್|ಮೂವತ್|ನಲವತ್|ಐವತ್|ಅರವತ್|ಎಪ್ಪತ್|ಎಂಭತ್|ಎಂಬತ್|ತೊಂಬತ್|"
+            r"ಟ್ವೆಂಟಿ|ಟ್ವಂಟಿ|ಥರ್ಟಿ|ತರ್ಟಿ|ಫಾರ್ಟಿ|ಫೋರ್ಟಿ|ಫಿಫ್ಟಿ|ಪಿಫ್ಟಿ|ಸಿಕ್ಸ್ಟಿ|ಸೆವೆಂಟಿ|ಏಟಿ|ಎಟಿ|ನೈಂಟಿ"
+        )
+        text = re.sub(
+            rf"(?<!\w)({tens_for_five})\s+ಫೈ(?!\w)",
+            r"\1 ಫೈವ್",
+            text,
+        )
+
+        # 5. Clean pause-inserted commas and ಟು in phone digit sequences when phone context is present
         phone_context_match = re.search(
             r"(?:^|[^\w])(ಫೋನ್|ಮೊಬೈಲ್|ಸಂಖ್ಯೆ|phone|mobile)(?:$|[^\w])",
             text,
@@ -299,7 +316,15 @@ class KannadaLanguage(BaseLanguage):
                 if new_suffix == suffix:
                     break
                 suffix = new_suffix
+            # Clean phonetic English 'two' in phone context
+            suffix = re.sub(r"(?<=\d)\s+ಟು(?!\w)", " 2", suffix)
+            suffix = re.sub(r"(?<!\w)ಟು\s+(?=\d)", "2 ", suffix)
             text = prefix + suffix
+
+        # 6. Chained digit sequence with repeated 'ಟು' (e.g. '9 ಟು 1 ಟು 436 ಟು')
+        if re.search(r"\d\s+ಟು\s+\d", text) and text.count("ಟು") >= 2:
+            text = re.sub(r"(?<=\d)\s+ಟು(?!\w)", " 2", text)
+            text = re.sub(r"(?<!\w)ಟು\s+(?=\d)", "2 ", text)
 
         return text
 

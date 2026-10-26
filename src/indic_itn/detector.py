@@ -271,6 +271,37 @@ class IndicEntityDetector(BaseEntityDetector):
         while i < n:
             token = tokens[i]
 
+            # Skip reduplicated spoken number expressions
+            if hasattr(self.language, "is_reduplicated_expression") and (
+                "-" in token.text
+                or "–" in token.text
+                or "—" in token.text
+                or "−" in token.text
+            ):
+                if self.language.is_reduplicated_expression(token.text):
+                    i += 1
+                    continue
+
+            if (
+                hasattr(self.language, "is_reduplicated_number")
+                and i + 2 < n
+                and tokens[i + 1].text in ("-", "–", "—", "−")
+                and self.language.is_reduplicated_number(
+                    tokens[i].text, tokens[i + 2].text
+                )
+            ):
+                end_p = i + 3
+                while (
+                    end_p + 1 < n
+                    and tokens[end_p].text in ("-", "–", "—", "−")
+                    and self.language.is_reduplicated_number(
+                        tokens[i].text, tokens[end_p + 1].text
+                    )
+                ):
+                    end_p += 2
+                i = end_p
+                continue
+
             # Spoken Negative Entities: e.g. "minus five", "minus 0.5", "minus twenty five percent", "minus 100 rupees"
             if (
                 self._is_negative(token)

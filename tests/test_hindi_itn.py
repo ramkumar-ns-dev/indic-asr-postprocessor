@@ -140,3 +140,30 @@ def test_hindi_realtime_examples() -> None:
     res3 = itn.normalize(ex3)
     assert "₹1000" in res3
     assert "₹500" in res3
+
+
+def test_hindi_reduplicated_number_expressions() -> None:
+    """Test Hindi reduplicated number expressions (एक-एक, दो-दो, etc.) are preserved."""
+    itn = HindiITN()
+
+    # Three reported reproduction cases
+    assert (
+        itn.normalize("मैंने एक-एक करके हर इंसान से बातचीत करी।")
+        == "मैंने एक-एक करके हर इंसान से बातचीत करी।"
+    )
+    assert itn.normalize("मैंने एक-एक बच्चे को चॉकलेट दी।") == "मैंने एक-एक बच्चे को चॉकलेट दी।"
+    assert (
+        itn.normalize("मैंने दो-दो चॉकलेट हर एक बच्चे को दीं।")
+        == "मैंने दो-दो चॉकलेट हर 1 बच्चे को दीं।"
+    )
+
+    # Standalone and contextual
+    assert itn.normalize("एक-एक") == "एक-एक"
+    assert itn.normalize("दो-दो") == "दो-दो"
+    assert itn.normalize("तीन-तीन") == "तीन-तीन"
+    assert itn.normalize("चार-चार") == "चार-चार"
+
+    # Distinguish genuine numeric ranges from reduplication
+    assert itn.normalize("एक-दो") == "1-2"
+    assert itn.normalize("दो-तीन") == "2-3"
+    assert itn.normalize("10-12") == "10-12"

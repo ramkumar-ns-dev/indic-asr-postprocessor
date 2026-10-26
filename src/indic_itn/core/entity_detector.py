@@ -353,6 +353,39 @@ class IndicEntityDetector:
             token = tokens[i]
             t_text = token.text
             t_lower = t_text.lower()
+            # 0. Reduplicated spoken number words joined by hyphen (e.g. "एक-एक", "दो-दो", "तीन-तीन")
+            if hasattr(self.language, "is_reduplicated_expression") and (
+                "-" in t_text or "–" in t_text or "—" in t_text or "−" in t_text
+            ):
+                if self.language.is_reduplicated_expression(t_text):
+                    spans.append(
+                        self._make_span(tokens, i, i + 1, "number", is_protected=True)
+                    )
+                    i += 1
+                    continue
+
+            if (
+                hasattr(self.language, "is_reduplicated_number")
+                and i + 2 < n
+                and tokens[i + 1].text in ("-", "–", "—", "−")
+                and self.language.is_reduplicated_number(
+                    tokens[i].text, tokens[i + 2].text
+                )
+            ):
+                end_p = i + 3
+                while (
+                    end_p + 1 < n
+                    and tokens[end_p].text in ("-", "–", "—", "−")
+                    and self.language.is_reduplicated_number(
+                        tokens[i].text, tokens[end_p + 1].text
+                    )
+                ):
+                    end_p += 2
+                spans.append(
+                    self._make_span(tokens, i, end_p, "number", is_protected=True)
+                )
+                i = end_p
+                continue
 
             # 1. Existing Phone Number with leading '+' or '+91'
             if t_text == "+" or t_text.startswith("+"):
@@ -902,6 +935,37 @@ class IndicEntityDetector:
         i = 0
         while i < n:
             token = tokens[i]
+
+            # 0. Skip reduplicated spoken number expressions (already protected from normalization)
+            if hasattr(self.language, "is_reduplicated_expression") and (
+                "-" in token.text
+                or "–" in token.text
+                or "—" in token.text
+                or "−" in token.text
+            ):
+                if self.language.is_reduplicated_expression(token.text):
+                    i += 1
+                    continue
+
+            if (
+                hasattr(self.language, "is_reduplicated_number")
+                and i + 2 < n
+                and tokens[i + 1].text in ("-", "–", "—", "−")
+                and self.language.is_reduplicated_number(
+                    tokens[i].text, tokens[i + 2].text
+                )
+            ):
+                end_p = i + 3
+                while (
+                    end_p + 1 < n
+                    and tokens[end_p].text in ("-", "–", "—", "−")
+                    and self.language.is_reduplicated_number(
+                        tokens[i].text, tokens[end_p + 1].text
+                    )
+                ):
+                    end_p += 2
+                i = end_p
+                continue
 
             # 0. Phone check with spoken plus prefix (e.g. plus 91... / +91...)
             if (

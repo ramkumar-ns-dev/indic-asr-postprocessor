@@ -1,5 +1,6 @@
 """Hindi language plugin implementation for Indic ITN."""
 
+import re
 from typing import Any
 
 from indic_itn.languages.base import BaseLanguage
@@ -225,3 +226,47 @@ class HindiLanguage(BaseLanguage):
 
         # Standard integer parse
         return super().parse_number_tokens(tokens)
+
+    def is_reduplicated_number(self, token1: str, token2: str) -> bool:
+        """Check if two tokens represent the same spoken Hindi number word.
+
+        Examples:
+            ('एक', 'एक') -> True
+            ('दो', 'दो') -> True
+            ('तीन', 'तीन') -> True
+            ('चार', 'चार') -> True
+            ('पाँच', 'पांच') -> True
+            ('एक', 'दो') -> False (range)
+            ('1', '1') -> False (ASCII digits)
+        """
+        t1 = re.sub(r"[\u200b\u200c\u200d\u200e\u200f\ufeff\u00ad]", "", token1).strip()
+        t2 = re.sub(r"[\u200b\u200c\u200d\u200e\u200f\ufeff\u00ad]", "", token2).strip()
+        if not t1 or not t2:
+            return False
+        # Digits (e.g. '1', '2') are not spoken Hindi number words
+        if t1.isdigit() or t2.isdigit():
+            return False
+        if not self.is_num_token(t1) or not self.is_num_token(t2):
+            return False
+        if t1 == t2 or t1.lower() == t2.lower():
+            return True
+        v1 = self.parse_word_to_int(t1)
+        v2 = self.parse_word_to_int(t2)
+        return v1 is not None and v1 == v2
+
+    def is_reduplicated_expression(self, text: str) -> bool:
+        """Check if a hyphenated text string represents a reduplicated Hindi number expression.
+
+        Examples:
+            'एक-एक' -> True
+            'दो-दो' -> True
+            'तीन-तीन' -> True
+            'चार-चार' -> True
+            'एक-दो' -> False
+            '1-1' -> False
+        """
+        parts = re.split(r"[-–—−]", text)
+        if len(parts) < 2 or not all(bool(p.strip()) for p in parts):
+            return False
+        first = parts[0].strip()
+        return all(self.is_reduplicated_number(first, p.strip()) for p in parts[1:])
