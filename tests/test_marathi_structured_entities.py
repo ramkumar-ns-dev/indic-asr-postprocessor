@@ -262,9 +262,9 @@ class TestMarathiMeasurementUnits:
 
     def test_temperature_units(self, itn: MarathiITN) -> None:
         """Verify temperature units and negative values."""
-        assert itn.normalize("मायनस ५ डिग्री") == "मायनस 5 डिग्री"
-        assert itn.normalize("मायनस पाच डिग्री") == "मायनस 5 डिग्री"
-        assert itn.normalize("मायनस १० डिग्री") == "मायनस 10 डिग्री"
+        assert itn.normalize("मायनस ५ डिग्री") == "-5 डिग्री"
+        assert itn.normalize("मायनस पाच डिग्री") == "-5 डिग्री"
+        assert itn.normalize("मायनस १० डिग्री") == "-10 डिग्री"
 
     def test_non_measurement_contexts(self, itn: MarathiITN) -> None:
         """Verify unit words without numbers are preserved as ordinary words."""
@@ -289,8 +289,8 @@ class TestMarathiRangesAndNegatives:
 
     def test_negative_numbers(self, itn: MarathiITN) -> None:
         """Verify negative values with मायनस."""
-        assert itn.normalize("मायनस पाच") == "मायनस 5"
-        assert itn.normalize("मायनस १०") == "मायनस 10"
+        assert itn.normalize("मायनस पाच") == "-5"
+        assert itn.normalize("मायनस १०") == "-10"
 
     def test_ordinary_words_preserved(self, itn: MarathiITN) -> None:
         """Verify ordinary non-number words are never corrupted."""

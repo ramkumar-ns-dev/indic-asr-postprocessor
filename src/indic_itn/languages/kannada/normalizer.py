@@ -162,6 +162,14 @@ class KannadaLanguage(BaseLanguage):
             return False
         if tok.isdigit() or tok.replace(".", "", 1).isdigit():
             return True
+        if tok.startswith(("-", "−", "–")) and len(tok) > 1:
+            rest = tok[1:]
+            if (
+                rest.isdigit()
+                or rest.replace(".", "", 1).isdigit()
+                or self.is_num_token(rest)
+            ):
+                return True
         if self.is_fractional_token(tok):
             return True
         if tok in self._digits_map or tok.lower() in self._digits_map:
@@ -308,25 +316,25 @@ class KannadaLanguage(BaseLanguage):
 
         # 1. Canonical unit abbreviations for kilometers, kilograms, meters, centimeters
         text = re.sub(
-            r"(\b\d+(?:\.\d+)?)\s*(?:k[\u0cbf\u0cc6i]lometers?|kilometers?|kilometres?|ಕಿಲೋಮೀಟರ್|ಕಿಲೋಮೀಟರು|ಕಿಮೀ)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:k[\u0cbf\u0cc6i]lometers?|kilometers?|kilometres?|ಕಿಲೋಮೀಟರ್|ಕಿಲೋಮೀಟರು|ಕಿಮೀ)(?!\w)",
             r"\1 km",
             text,
             flags=re.IGNORECASE,
         )
         text = re.sub(
-            r"(\b\d+(?:\.\d+)?)\s*(?:kilograms?|ಕಿಲೋಗ್ರಾಮ್|ಕಿಲೋಗ್ರಾಂ|ಕೆಜಿ)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:kilograms?|ಕಿಲೋಗ್ರಾಮ್|ಕಿಲೋಗ್ರಾಂ|ಕೆಜಿ)(?!\w)",
             r"\1 kg",
             text,
             flags=re.IGNORECASE,
         )
         text = re.sub(
-            r"(\b\d+(?:\.\d+)?)\s*(?:meters?|metres?|ಮೀಟರ್|ಮೀಟರು)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:meters?|metres?|ಮೀಟರ್|ಮೀಟರು)(?!\w)",
             r"\1 m",
             text,
             flags=re.IGNORECASE,
         )
         text = re.sub(
-            r"(\b\d+(?:\.\d+)?)\s*(?:centimeters?|centimetres?|ಸೆಂಟಿಮೀಟರ್|ಸೆಂಮೀ)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:centimeters?|centimetres?|ಸೆಂಟಿಮೀಟರ್|ಸೆಂಮೀ)(?!\w)",
             r"\1 cm",
             text,
             flags=re.IGNORECASE,

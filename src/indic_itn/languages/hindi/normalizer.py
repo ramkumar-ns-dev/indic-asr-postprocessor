@@ -78,6 +78,14 @@ class HindiLanguage(BaseLanguage):
             return False
         if tok.isdigit():
             return True
+        if tok.startswith(("-", "−")) and len(tok) > 1:
+            rest = tok[1:]
+            if (
+                rest.isdigit()
+                or rest.replace(".", "", 1).isdigit()
+                or self.is_num_token(rest)
+            ):
+                return True
         if self.is_fractional_token(tok):
             return True
         if tok in self._digits_map or tok.lower() in self._digits_map:

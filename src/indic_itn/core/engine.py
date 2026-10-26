@@ -134,8 +134,12 @@ class IndicITNEngine:
             normalized_spans: list[Span] = []
             for span in detected_spans:
                 if span.is_protected:
-                    # Protected span: preserve original written text exactly
-                    norm_val = span.original_text
+                    # Protected span: preserve original written text or canonicalized normalized text
+                    norm_val = (
+                        span.normalized_text
+                        if span.normalized_text is not None
+                        else span.original_text
+                    )
                 else:
                     handler = self.entity_handlers.get(span.entity_type)
                     if handler:

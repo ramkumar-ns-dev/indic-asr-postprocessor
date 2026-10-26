@@ -314,6 +314,59 @@ class BaseLanguage(ABC):
         units = list(dur_res.get("duration_units", []))
         return {"duration_units": units}
 
+    @property
+    def negative_keywords(self) -> set[str]:
+        """Return set of negative indicator words and symbols for this language."""
+        words: set[str] = {"-", "−", "–", "minus", "negative"}
+        for tok in (CanonicalToken.MINUS,):
+            words.update(self.cross_script_resolver.get_aliases_for_token(tok))
+        neg_res = self._keywords_res.get("negative", {})
+        if isinstance(neg_res, dict):
+            words.update(neg_res.get("indicators", []))
+        elif isinstance(neg_res, list):
+            words.update(neg_res)
+        native_map: dict[str, list[str]] = {
+            "hi": ["ऋण", "ऋणात्मक"],
+            "mr": ["ऋण", "उणे"],
+            "kn": ["ಋಣ", "ಋಣಾತ್ಮಕ"],
+            "or": ["ଋଣ", "ଋଣାତ୍ମକ"],
+            "te": ["ఋణ", "ఋణాತ್ಮక"],
+            "ta": ["எதிர்மறை"],
+        }
+        words.update(native_map.get(self.lang_code, []))
+        return words
+
+    def is_negative_token(self, token: str) -> bool:
+        """Check if a token is a recognized negative sign or word."""
+        tok = token.strip()
+        tok_lower = tok.lower()
+        if tok in self.negative_keywords or tok_lower in self.negative_keywords:
+            return True
+        res = self.cross_script_resolver.resolve(tok)
+        return res.canonical_token == CanonicalToken.MINUS
+
+    def is_num_token(self, token: str) -> bool:
+        """Check if a token represents any numeric token."""
+        tok = token.strip()
+        if tok.isdigit():
+            return True
+        if tok.startswith(("-", "−", "–")) and len(tok) > 1:
+            rest = tok[1:]
+            if (
+                rest.isdigit()
+                or rest.replace(".", "", 1).isdigit()
+                or self.is_num_token(rest)
+            ):
+                return True
+        if tok in self._digits_map or tok.lower() in self._digits_map:
+            return True
+        if tok in self._numbers_map or tok.lower() in self._numbers_map:
+            return True
+        if tok in self._multipliers_map or tok.lower() in self._multipliers_map:
+            return True
+        res = self.cross_script_resolver.resolve(tok)
+        return res.numeric_value is not None
+
     def parse_word_to_int(self, word: str) -> int | None:
         """Parse a single word token into an integer if recognized."""
         word_str = word.strip()

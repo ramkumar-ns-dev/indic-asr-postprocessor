@@ -45,6 +45,16 @@ class CurrencyParser(BaseParser):
         """
         tokens = [t.text for t in self._tokenizer.tokenize(entity.text)]
 
+        from indic_itn.core.registry import get_language
+
+        lang_obj = get_language(self.lang)
+        is_negative = bool(entity.metadata.get("is_negative"))
+        if tokens and lang_obj.is_negative_token(tokens[0]):
+            is_negative = True
+            tokens = tokens[1:]
+        elif is_negative and tokens and lang_obj.is_negative_token(tokens[0]):
+            tokens = tokens[1:]
+
         # Find rupee and paise segments using indicators
         rupee_idx = -1
         paise_idx = -1
@@ -94,7 +104,7 @@ class CurrencyParser(BaseParser):
             rupee_val = int(
                 self._number_parser.parse(
                     Entity(rupee_str, "number", 0, len(rupee_str))
-                )
+                ).lstrip("-−–")
             )
 
         if paise_tokens:
@@ -102,19 +112,20 @@ class CurrencyParser(BaseParser):
             paise_val = int(
                 self._number_parser.parse(
                     Entity(paise_str, "number", 0, len(paise_str))
-                )
+                ).lstrip("-−–")
             )
 
+        sign = "-" if is_negative else ""
         # Format output
         if rupee_val > 0 and paise_val > 0:
-            return f"₹{rupee_val}.{paise_val:02d}"
+            return f"{sign}₹{rupee_val}.{paise_val:02d}"
         if rupee_val > 0:
-            return f"₹{rupee_val}"
+            return f"{sign}₹{rupee_val}"
         if paise_val > 0:
-            return f"₹0.{paise_val:02d}"
+            return f"{sign}₹0.{paise_val:02d}"
 
         # Fallback if both are 0
-        return "₹0"
+        return f"{sign}₹0"
 
 
 class HindiCurrencyParser(CurrencyParser):

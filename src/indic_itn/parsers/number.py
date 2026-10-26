@@ -95,11 +95,20 @@ class NumberParser(BaseParser):
         from indic_itn.core.registry import get_language
 
         lang_obj = get_language(self.lang)
+        is_negative = bool(entity.metadata.get("is_negative"))
+        if tokens and lang_obj.is_negative_token(tokens[0]):
+            is_negative = True
+            tokens = tokens[1:]
+        elif is_negative and tokens and lang_obj.is_negative_token(tokens[0]):
+            tokens = tokens[1:]
+
+        if not tokens:
+            return "-0" if is_negative else "0"
+
         if hasattr(lang_obj, "parse_number_tokens"):
             val = lang_obj.parse_number_tokens(tokens)
-            if int(val) == val:
-                return str(int(val))
-            return str(val)
+            res = str(int(val)) if int(val) == val else str(val)
+            return f"-{res.lstrip('-−–')}" if is_negative else res
 
         grand_total = 0
         accumulated_value = 0
@@ -121,7 +130,8 @@ class NumberParser(BaseParser):
                 accumulated_value += val
 
         grand_total += accumulated_value
-        return str(grand_total)
+        res = str(grand_total)
+        return f"-{res.lstrip('-−–')}" if is_negative else res
 
 
 class HindiNumberParser(NumberParser):

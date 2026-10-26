@@ -30,8 +30,16 @@ class CurrencyEntityHandler(BaseEntityHandler):
             Formatted currency string (e.g. '₹500', '₹560000', '₹5.50').
         """
         text = span.original_text.strip()
+        is_negative = bool(span.metadata.get("is_negative"))
+
         tokenizer = IndicTokenizer(lang=lang.lang_code)
         tokens = [t.text for t in tokenizer.tokenize(text)]
+
+        if tokens and lang.is_negative_token(tokens[0]):
+            is_negative = True
+            tokens = tokens[1:]
+        elif is_negative and tokens and lang.is_negative_token(tokens[0]):
+            tokens = tokens[1:]
 
         curr_kw = lang.currency_keywords
         rupee_words = set(curr_kw.get("rupee_words", []))
@@ -125,21 +133,22 @@ class CurrencyEntityHandler(BaseEntityHandler):
         if int(paise_val) == paise_val:
             paise_val = int(paise_val)
 
+        sign = "-" if is_negative else ""
         fmt = config.currency_format if config else "symbol"
         if fmt == "text":
             if rupee_val > 0 and paise_val > 0:
-                return f"{rupee_val} {major_name} {paise_val} {minor_name}"
+                return f"{sign}{rupee_val} {major_name} {paise_val} {minor_name}"
             if rupee_val > 0:
-                return f"{rupee_val} {major_name}"
+                return f"{sign}{rupee_val} {major_name}"
             if paise_val > 0:
-                return f"{paise_val} {minor_name}"
-            return f"0 {major_name}"
+                return f"{sign}{paise_val} {minor_name}"
+            return f"{sign}0 {major_name}"
 
         if rupee_val > 0 and paise_val > 0:
-            return f"{symbol}{rupee_val}.{paise_val:02d}"
+            return f"{sign}{symbol}{rupee_val}.{paise_val:02d}"
         if rupee_val > 0:
-            return f"{symbol}{rupee_val}"
+            return f"{sign}{symbol}{rupee_val}"
         if paise_val > 0:
-            return f"{symbol}0.{paise_val:02d}"
+            return f"{sign}{symbol}0.{paise_val:02d}"
 
-        return f"{symbol}0"
+        return f"{sign}{symbol}0"

@@ -263,7 +263,7 @@ class TestOdiaNoisyAndMalformedInput:
 
     def test_stray_latin_letters_on_units(self, itn: OdiaITN) -> None:
         """Verify stray Latin letter after unit is cleaned."""
-        assert itn.normalize("ମାଇନସ 5 ଡିଗ୍ରୀe") == "ମାଇନସ 5 ଡିଗ୍ରୀ"
+        assert itn.normalize("ମାଇନସ 5 ଡିଗ୍ରୀe") == "-5 ଡିଗ୍ରୀ"
 
     def test_unknown_tokens_in_sequence(self, itn: OdiaITN) -> None:
         """Verify unknown tokens are preserved without crashing."""
@@ -340,4 +340,4 @@ class TestOdiaStage1And2Regressions:
         """Verify Stage 2 numeric ranges and negative values."""
         assert itn.normalize("୫ରୁ ୧୦") == "5 ରୁ 10"
         assert itn.normalize("ପାଞ୍ଚରୁ ଦଶ") == "5 ରୁ 10"
-        assert itn.normalize("ମାଇନସ ୫ ଡିଗ୍ରୀ") == "ମାଇନସ 5 ଡିଗ୍ରୀ"
+        assert itn.normalize("ମାଇନସ ୫ ଡିଗ୍ରୀ") == "-5 ଡିଗ୍ରୀ"

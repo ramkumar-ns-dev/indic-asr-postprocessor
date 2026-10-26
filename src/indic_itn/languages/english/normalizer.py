@@ -71,9 +71,19 @@ class EnglishLanguage(BaseLanguage):
             or tok in self._multipliers_map
         ):
             return True
+        if tok.startswith(("-", "−")) and len(tok) > 1:
+            rest = tok[1:]
+            if (
+                rest.isdigit()
+                or rest.replace(".", "", 1).isdigit()
+                or self.is_num_token(rest)
+            ):
+                return True
         if "-" in tok:
             parts = tok.split("-")
-            if all(
+            if any(
+                p in self._numbers_map or p in self._digits_map for p in parts
+            ) and all(
                 p in self._numbers_map or p in self._digits_map or p.isdigit()
                 for p in parts
             ):

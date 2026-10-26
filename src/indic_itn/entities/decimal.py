@@ -30,8 +30,16 @@ class DecimalEntityHandler(BaseEntityHandler):
             Formatted decimal string.
         """
         text = span.original_text.strip()
+        is_negative = bool(span.metadata.get("is_negative"))
+
         tokenizer = IndicTokenizer(lang=lang.lang_code)
         tokens = [t.text for t in tokenizer.tokenize(text)]
+
+        if tokens and lang.is_negative_token(tokens[0]):
+            is_negative = True
+            tokens = tokens[1:]
+        elif is_negative and tokens and lang.is_negative_token(tokens[0]):
+            tokens = tokens[1:]
 
         dec_kw = lang.decimal_keywords
         indicators = set(dec_kw.get("indicators", []))
@@ -40,13 +48,14 @@ class DecimalEntityHandler(BaseEntityHandler):
 
         split_idx = -1
         for idx, t in enumerate(tokens):
-            if t.lower() in indicators or t in indicators:
+            if t.lower() in indicators or t in indicators or t == ".":
                 split_idx = idx
                 break
 
         if split_idx == -1:
             val = lang.parse_number_tokens(tokens)
-            return str(val)
+            val_str = str(val)
+            return f"-{val_str.lstrip('-−–')}" if is_negative else val_str
 
         left_tokens = tokens[:split_idx]
         right_tokens = tokens[split_idx + 1 :]
@@ -75,4 +84,5 @@ class DecimalEntityHandler(BaseEntityHandler):
                         fractional_parts.append("".join(mapped_chars))
 
         fractional_str = "".join(fractional_parts) if fractional_parts else "0"
-        return f"{integer_val}.{fractional_str}"
+        res = f"{integer_val}.{fractional_str}"
+        return f"-{res.lstrip('-−–')}" if is_negative else res

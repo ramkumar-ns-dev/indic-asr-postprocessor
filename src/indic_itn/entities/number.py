@@ -30,16 +30,27 @@ class NumberEntityHandler(BaseEntityHandler):
             ASCII numeric string (e.g. '2', '500', '10000', '20510000').
         """
         text = span.original_text.strip()
+        is_negative = bool(span.metadata.get("is_negative"))
 
         # Convert native script digits to ASCII digits if present
         script_digits = lang.script_digits
         converted_digits = "".join(script_digits.get(c, c) for c in text)
 
         if converted_digits.isdigit():
-            return converted_digits
+            return f"-{converted_digits}" if is_negative else converted_digits
 
         tokenizer = IndicTokenizer(lang=lang.lang_code)
         tokens = [t.text for t in tokenizer.tokenize(text)]
+
+        # Check for leading negative marker
+        if tokens and lang.is_negative_token(tokens[0]):
+            is_negative = True
+            tokens = tokens[1:]
+        elif is_negative and tokens and lang.is_negative_token(tokens[0]):
+            tokens = tokens[1:]
+
+        if not tokens:
+            return "-0" if is_negative else "0"
 
         phone_kw = lang.phone_keywords
         double_tokens = set(phone_kw.get("double_tokens", []))
@@ -81,7 +92,8 @@ class NumberEntityHandler(BaseEntityHandler):
                 and all(t.lower() == tokens[0].lower() for t in tokens)
             ):
                 res = [str(lang.parse_word_to_int(t) or t) for t in tokens]
-                return " ".join(res)
+                joined = " ".join(res)
+                return f"-{joined.lstrip('-−–')}" if is_negative else joined
 
             result_digits: list[str] = []
             repeat = 1
@@ -100,12 +112,18 @@ class NumberEntityHandler(BaseEntityHandler):
                     result_digits.append(t * repeat)
                 repeat = 1
             if result_digits:
-                return "".join(result_digits)
+                res_str = "".join(result_digits)
+                return f"-{res_str.lstrip('-−–')}" if is_negative else res_str
 
         parsed_val = lang.parse_number_tokens(tokens)
         try:
             if int(parsed_val) == parsed_val:
-                return str(int(parsed_val))
+                res_val = str(int(parsed_val))
+            else:
+                res_val = str(parsed_val)
         except (ValueError, TypeError):
-            return str(parsed_val)
-        return str(parsed_val)
+            res_val = str(parsed_val)
+
+        if is_negative:
+            return f"-{res_val.lstrip('-−–')}"
+        return res_val

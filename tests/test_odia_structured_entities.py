@@ -264,9 +264,9 @@ class TestOdiaMeasurementUnits:
 
     def test_temperature_units(self, itn: OdiaITN) -> None:
         """Verify temperature units and negative values."""
-        assert itn.normalize("ମାଇନସ ୫ ଡିଗ୍ରୀ") == "ମାଇନସ 5 ଡିଗ୍ରୀ"
-        assert itn.normalize("ମାଇନସ ପାଞ୍ଚ ଡିଗ୍ରୀ") == "ମାଇନସ 5 ଡିଗ୍ରୀ"
-        assert itn.normalize("ମାଇନସ ୧୦ ଡିଗ୍ରୀ") == "ମାଇନସ 10 ଡିଗ୍ରୀ"
+        assert itn.normalize("ମାଇନସ ୫ ଡିଗ୍ରୀ") == "-5 ଡିଗ୍ରୀ"
+        assert itn.normalize("ମାଇନସ ପାଞ୍ଚ ଡିଗ୍ରୀ") == "-5 ଡିଗ୍ରୀ"
+        assert itn.normalize("ମାଇନସ ୧୦ ଡିଗ୍ରୀ") == "-10 ଡିଗ୍ରୀ"
 
     def test_non_measurement_contexts(self, itn: OdiaITN) -> None:
         """Verify unit words without numbers are preserved as ordinary words."""
@@ -291,8 +291,8 @@ class TestOdiaRangesAndNegatives:
 
     def test_negative_numbers(self, itn: OdiaITN) -> None:
         """Verify negative values with ମାଇନସ."""
-        assert itn.normalize("ମାଇନସ ପାଞ୍ଚ") == "ମାଇନସ 5"
-        assert itn.normalize("ମାଇନସ ୧୦") == "ମାଇନସ 10"
+        assert itn.normalize("ମାଇନସ ପାଞ୍ଚ") == "-5"
+        assert itn.normalize("ମାଇନସ ୧୦") == "-10"
 
     def test_ordinary_words_with_suffixes_preserved(self, itn: OdiaITN) -> None:
         """Verify ordinary non-number words are never corrupted by suffix rules."""
@@ -351,10 +351,7 @@ class TestOdiaPipelineFullSentencesAndMultiEntity:
 
     def test_multiple_structured_entities_in_sentence(self, itn: OdiaITN) -> None:
         """Test sentence containing date, time, currency, and percentage."""
-        text = (
-            "ମୋର ଜନ୍ମ ୨୫ ଡିସେମ୍ବର ୨୦୨୫ ରେ ହୋଇଥିଲା ଏବଂ "
-            "ମୁଁ ପାଞ୍ଚ ଶହ ଟଙ୍କା ଦେଇ ପଚିଶ ପ୍ରତିଶତ ରିହାତି ପାଇଲି"
-        )
+        text = "ମୋର ଜନ୍ମ ୨୫ ଡିସେମ୍ବର ୨୦୨୫ ରେ ହୋଇଥିଲା ଏବଂ ମୁଁ ପାଞ୍ଚ ଶହ ଟଙ୍କା ଦେଇ ପଚିଶ ପ୍ରତିଶତ ରିହାତି ପାଇଲି"
         expected = "ମୋର ଜନ୍ମ 25 ଡିସେମ୍ବର 2025 ରେ ହୋଇଥିଲା ଏବଂ ମୁଁ ₹500 ଦେଇ 25% ରିହାତି ପାଇଲି"
         assert itn.normalize(text) == expected
 

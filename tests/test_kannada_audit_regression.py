@@ -208,10 +208,10 @@ class TestKannadaCase8NegativeAndTemperature:
 
     def test_negative_temperature_normalization(self, itn: KannadaITN) -> None:
         """Verify negative temperature expressions preserve unit and clean stray character."""
-        assert itn.normalize("ಮೈನಸ್ 5 ಡಿಗ್ರಿe") == "ಮೈನಸ್ 5 ಡಿಗ್ರಿ"
-        assert itn.normalize("ಮೈನಸ್ ಐದು ಡಿಗ್ರಿ") == "ಮೈನಸ್ 5 ಡಿಗ್ರಿ"
-        assert itn.normalize("ಇದು ಮೈನಸ್ ಐದು ಡಿಗ್ರಿ") == "ಇದು ಮೈನಸ್ 5 ಡಿಗ್ರಿ"
-        assert itn.normalize("ಮೈನಸ್ 10 ಡಿಗ್ರಿ") == "ಮೈನಸ್ 10 ಡಿಗ್ರಿ"
+        assert itn.normalize("ಮೈನಸ್ 5 ಡಿಗ್ರಿe") == "-5 ಡಿಗ್ರಿ"
+        assert itn.normalize("ಮೈನಸ್ ಐದು ಡಿಗ್ರಿ") == "-5 ಡಿಗ್ರಿ"
+        assert itn.normalize("ಇದು ಮೈನಸ್ ಐದು ಡಿಗ್ರಿ") == "ಇದು -5 ಡಿಗ್ರಿ"
+        assert itn.normalize("ಮೈನಸ್ 10 ಡಿಗ್ರಿ") == "-10 ಡಿಗ್ರಿ"
 
 
 class TestKannadaCase9MixedSpeechPreservation:
@@ -266,7 +266,7 @@ class TestCrossLanguageRegressions:
             ("hi", "डेढ़", "1.5"),
             ("hi", "डेढ़ बजे", "1:30 बजे"),
             ("hi", "पांच सौ", "500"),
-            ("hi", "माइनस पांच डिग्री", "माइनस 5 डिग्री"),
+            ("hi", "माइनस पांच डिग्री", "-5 डिग्री"),
             # Tamil numbers & ordinals
             ("ta", "ஐந்து", "5"),
             ("ta", "இரண்டு", "2"),

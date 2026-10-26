@@ -1,6 +1,7 @@
 """Language-independent Entity Detector and Priority Overlap Resolver."""
 
 import re
+from typing import Any
 
 from indic_itn.config.defaults import PipelineConfig
 from indic_itn.core.registry import get_language
@@ -85,6 +86,9 @@ class IndicEntityDetector:
         self._otp_context_words = set(otp_kw.get("context_words", []))
         self._otp_phrases = set(otp_kw.get("phrases", []))
 
+        self._negative_markers = self.language.negative_keywords
+        self._negative_markers_lower = {w.lower() for w in self._negative_markers}
+
         self._numeric_date_pattern = re.compile(r"^\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}$")
         self._numeric_time_pattern = re.compile(
             r"^\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm|AM|PM)?$"
@@ -93,6 +97,84 @@ class IndicEntityDetector:
     def _clean_tok_text(self, text: str) -> str:
         """Strip zero-width characters and formatting marks from token text."""
         return ZERO_WIDTH_CHARS.sub("", text)
+
+    def _is_negative(self, token: Token) -> bool:
+        """Check if a token represents a negative marker or minus sign."""
+        t_clean = self._clean_tok_text(token.text)
+        t_lower = t_clean.lower()
+        if t_clean in self._negative_markers or t_lower in self._negative_markers_lower:
+            return True
+        return self.language.is_negative_token(t_clean)
+
+    def _is_binary_subtraction(self, tokens: list[Token], idx: int) -> bool:
+        """Check if the negative marker at idx is a binary subtraction operator."""
+        if idx == 0:
+            return False
+        prev_tok = tokens[idx - 1]
+        prev_clean = self._clean_tok_text(prev_tok.text)
+        prev_lower = prev_clean.lower()
+
+        range_connectors = {
+            "to",
+            "from",
+            "between",
+            "through",
+            "and",
+            "or",
+            "से",
+            "तक",
+            "और",
+            "या",
+            "ते",
+            "पर्यन्त",
+            "किंवा",
+            "आणि",
+            "నుండి",
+            "నుంచి",
+            "వరకు",
+            "దాకా",
+            "మరియు",
+            "లేదా",
+            "ರಿಂದ",
+            "ವರೆಗೆ",
+            "ಮತ್ತು",
+            "ಅಥವಾ",
+            "முதல்",
+            "வரை",
+            "மற்றும்",
+            "அல்லது",
+            "ରୁ",
+            "ଯାଏଁ",
+            "ଏବଂ",
+            "କିମ୍ବା",
+            ",",
+            ";",
+            ":",
+            "(",
+            "[",
+            "{",
+            "=",
+            "<",
+            ">",
+            "/",
+            "\\",
+            "is",
+            "was",
+            "be",
+            "are",
+            "equals",
+            "at",
+            "by",
+            "in",
+            "of",
+        }
+        if prev_lower in range_connectors or prev_clean in range_connectors:
+            return False
+
+        if self._is_negative(prev_tok):
+            return False
+
+        return self._is_num(prev_tok)
 
     def _get_period_len(self, tokens: list[Token], idx: int) -> int:
         """Get length of time period indicator starting at idx."""
@@ -219,6 +301,8 @@ class IndicEntityDetector:
         entity_type: str,
         confidence: float = 1.0,
         is_protected: bool = False,
+        is_negative: bool = False,
+        normalized_text: str | None = None,
     ) -> Span:
         """Construct Span object preserving exact original character offsets and whitespace."""
         span_tokens = tokens[start_pos:end_pos]
@@ -234,15 +318,24 @@ class IndicEntityDetector:
                     parts.append(" " * gap)
         reconstructed_text = "".join(parts)
 
+        meta: dict[str, Any] = {}
+        if is_negative:
+            meta["is_negative"] = True
+
+        norm = normalized_text
+        if norm is None and is_protected:
+            norm = reconstructed_text
+
         return Span(
             start_idx=start_offset,
             end_idx=end_offset,
             original_text=reconstructed_text,
             entity_type=entity_type,
-            normalized_text=reconstructed_text if is_protected else None,
+            normalized_text=norm,
             is_protected=is_protected,
             language=self.lang_code,
             confidence=confidence,
+            metadata=meta,
         )
 
     def _detect_existing_numeric_spans(self, tokens: list[Token]) -> list[Span]:
@@ -300,7 +393,25 @@ class IndicEntityDetector:
                     i = end_p
                     continue
 
-            # 2. Existing Hyphenated Phone Number: e.g. "98765-43210"
+            # 2. Existing Hyphenated Phone Number: e.g. "98765-43210" as single token or 3 tokens
+            if "-" in t_text:
+                parts = t_text.split("-")
+                if (
+                    len(parts) == 2
+                    and all(p.isdigit() for p in parts)
+                    and sum(len(p) for p in parts) == 10
+                ):
+                    if (
+                        self.config.preserve_phone_numbers
+                        and self.config.preserve_existing_numbers
+                    ):
+                        spans.append(
+                            self._make_span(
+                                tokens, i, i + 1, "phone", is_protected=True
+                            )
+                        )
+                    i += 1
+                    continue
             if (
                 i + 2 < n
                 and self._is_ascii_digits(tokens[i].text)
@@ -337,6 +448,13 @@ class IndicEntityDetector:
                 continue
 
             # 4. Existing Date: e.g. "12/08/2026", "12-08-2026", "2026-08-12", "12.08.2026"
+            if self._numeric_date_pattern.match(t_text):
+                if self.config.preserve_dates and self.config.preserve_existing_numbers:
+                    spans.append(
+                        self._make_span(tokens, i, i + 1, "date", is_protected=True)
+                    )
+                i += 1
+                continue
             if (
                 i + 4 < n
                 and self._is_ascii_digits(tokens[i].text)
@@ -373,6 +491,231 @@ class IndicEntityDetector:
                     )
                 i = end_t
                 continue
+
+            # 5b. Existing Signed Number/Decimal/%/Currency: e.g. "-5", "- 5", "minus 5", "-5.5", "-25%", "-₹100"
+            is_signed_token = (
+                t_text.startswith(("-", "−", "–"))
+                and len(t_text) > 1
+                and self._is_ascii_digits(t_text[1:])
+            )
+            is_neg = self._is_negative(token) and not self._is_binary_subtraction(
+                tokens, i
+            )
+
+            if is_signed_token:
+                val = f"-{t_text[1:]}"
+                if self.config.preserve_existing_numbers:
+                    spans.append(
+                        self._make_span(
+                            tokens,
+                            i,
+                            i + 1,
+                            "number",
+                            is_protected=True,
+                            is_negative=True,
+                            normalized_text=val,
+                        )
+                    )
+                i += 1
+                continue
+
+            if is_neg and i + 1 < n:
+                # Signed Decimal: e.g. "-12.5", "- 12.5", "minus 12.5"
+                if (
+                    i + 3 < n
+                    and self._is_ascii_digits(tokens[i + 1].text)
+                    and tokens[i + 2].text == "."
+                    and self._is_ascii_digits(tokens[i + 3].text)
+                ):
+                    if i + 4 < n and tokens[i + 4].text == "%":
+                        if (
+                            self.config.preserve_percentages
+                            and self.config.preserve_existing_numbers
+                        ):
+                            val = f"-{tokens[i + 1].text}.{tokens[i + 3].text}%"
+                            spans.append(
+                                self._make_span(
+                                    tokens,
+                                    i,
+                                    i + 5,
+                                    "percentage",
+                                    is_protected=True,
+                                    is_negative=True,
+                                    normalized_text=val,
+                                )
+                            )
+                        i += 5
+                        continue
+                    if (
+                        self.config.preserve_decimals
+                        and self.config.preserve_existing_numbers
+                    ):
+                        val = f"-{tokens[i + 1].text}.{tokens[i + 3].text}"
+                        spans.append(
+                            self._make_span(
+                                tokens,
+                                i,
+                                i + 4,
+                                "decimal",
+                                is_protected=True,
+                                is_negative=True,
+                                normalized_text=val,
+                            )
+                        )
+                    i += 4
+                    continue
+
+                # Signed Percentage: e.g. "-25%", "minus 25%"
+                if (
+                    self._is_ascii_digits(tokens[i + 1].text)
+                    and i + 2 < n
+                    and tokens[i + 2].text == "%"
+                ):
+                    if (
+                        self.config.preserve_percentages
+                        and self.config.preserve_existing_numbers
+                    ):
+                        val = f"-{tokens[i + 1].text}%"
+                        spans.append(
+                            self._make_span(
+                                tokens,
+                                i,
+                                i + 3,
+                                "percentage",
+                                is_protected=True,
+                                is_negative=True,
+                                normalized_text=val,
+                            )
+                        )
+                    i += 3
+                    continue
+                if tokens[i + 1].text.endswith("%") and self._is_ascii_digits(
+                    tokens[i + 1].text[:-1]
+                ):
+                    if (
+                        self.config.preserve_percentages
+                        and self.config.preserve_existing_numbers
+                    ):
+                        val = f"-{tokens[i + 1].text}"
+                        spans.append(
+                            self._make_span(
+                                tokens,
+                                i,
+                                i + 2,
+                                "percentage",
+                                is_protected=True,
+                                is_negative=True,
+                                normalized_text=val,
+                            )
+                        )
+                    i += 2
+                    continue
+
+                # Signed Currency: e.g. "-₹500", "minus ₹500", "-$500", "minus Rs 500"
+                curr_symbols = ("₹", "$", "rs", "rs.", "inr", "usd", "eur")
+                t1_lower = tokens[i + 1].text.lower()
+                if (
+                    t1_lower in curr_symbols
+                    and i + 2 < n
+                    and self._is_ascii_digits(tokens[i + 2].text)
+                ):
+                    end_c = i + 3
+                    dec_c_str = ""
+                    if (
+                        i + 4 < n
+                        and tokens[i + 3].text == "."
+                        and self._is_ascii_digits(tokens[i + 4].text)
+                    ):
+                        end_c = i + 5
+                        dec_c_str = f".{tokens[i + 4].text}"
+                    if (
+                        self.config.preserve_currency_numbers
+                        and self.config.preserve_existing_numbers
+                    ):
+                        sym = tokens[i + 1].text
+                        val = f"-{sym}{tokens[i + 2].text}{dec_c_str}"
+                        spans.append(
+                            self._make_span(
+                                tokens,
+                                i,
+                                end_c,
+                                "currency",
+                                is_protected=True,
+                                is_negative=True,
+                                normalized_text=val,
+                            )
+                        )
+                    i = end_c
+                    continue
+                if (
+                    any(tokens[i + 1].text.startswith(s) for s in ("₹", "$"))
+                    and len(tokens[i + 1].text) > 1
+                    and self._is_ascii_digits(tokens[i + 1].text[1:])
+                ):
+                    if (
+                        self.config.preserve_currency_numbers
+                        and self.config.preserve_existing_numbers
+                    ):
+                        val = f"-{tokens[i + 1].text}"
+                        spans.append(
+                            self._make_span(
+                                tokens,
+                                i,
+                                i + 2,
+                                "currency",
+                                is_protected=True,
+                                is_negative=True,
+                                normalized_text=val,
+                            )
+                        )
+                    i += 2
+                    continue
+                if (
+                    self._is_ascii_digits(tokens[i + 1].text)
+                    and i + 2 < n
+                    and tokens[i + 2].text.lower() in curr_symbols
+                ):
+                    if (
+                        self.config.preserve_currency_numbers
+                        and self.config.preserve_existing_numbers
+                    ):
+                        val = f"-{tokens[i + 1].text} {tokens[i + 2].text}"
+                        spans.append(
+                            self._make_span(
+                                tokens,
+                                i,
+                                i + 3,
+                                "currency",
+                                is_protected=True,
+                                is_negative=True,
+                                normalized_text=val,
+                            )
+                        )
+                    i += 3
+                    continue
+
+                # Signed Plain ASCII Number: e.g. "-5", "- 5", "minus 5", "negative 5"
+                if self._is_ascii_digits(tokens[i + 1].text):
+                    t1_txt = tokens[i + 1].text
+                    if not (
+                        len(t1_txt) == 10
+                        or (len(t1_txt) == 11 and t1_txt.startswith("0"))
+                    ):
+                        if self.config.preserve_existing_numbers:
+                            val = f"-{t1_txt}"
+                            spans.append(
+                                self._make_span(
+                                    tokens,
+                                    i,
+                                    i + 2,
+                                    "number",
+                                    is_protected=True,
+                                    is_negative=True,
+                                    normalized_text=val,
+                                )
+                            )
+                        i += 2
+                        continue
 
             # 6. Existing Decimal: e.g. "12.5", "12.50", "3.14", "99.99"
             if (
@@ -533,7 +876,11 @@ class IndicEntityDetector:
 
         # Second, detect spoken entities and mixed spoken/written entities
         def make_span(
-            start_pos: int, end_pos: int, entity_type: str, confidence: float = 1.0
+            start_pos: int,
+            end_pos: int,
+            entity_type: str,
+            confidence: float = 1.0,
+            is_negative: bool = False,
         ) -> Span:
             return self._make_span(
                 tokens,
@@ -542,6 +889,7 @@ class IndicEntityDetector:
                 entity_type,
                 confidence=confidence,
                 is_protected=False,
+                is_negative=is_negative,
             )
 
         i = 0
@@ -558,6 +906,99 @@ class IndicEntityDetector:
                 if sub_num_len >= 1:
                     candidates.append(make_span(i, i + 1 + sub_num_len, "phone"))
                     i += 1 + sub_num_len
+                    continue
+
+            # 0b. Spoken Negative Entities: e.g. "minus five", "minus 0.5", "minus twenty five percent", "minus 100 rupees"
+            if (
+                self._is_negative(token)
+                and not self._is_binary_subtraction(tokens, i)
+                and i + 1 < n
+            ):
+                # Currency: [NegativeMarker] [CurrencyKeyword] [NumSequence]
+                c_tok = self._clean_tok_text(tokens[i + 1].text)
+                if (
+                    (
+                        c_tok in self._currency_words
+                        or c_tok.lower() in self._currency_words
+                    )
+                    and i + 2 < n
+                    and self._is_num(tokens[i + 2])
+                ):
+                    sub_num_len = self._get_num_sequence_len(tokens, i + 2)
+                    candidates.append(
+                        make_span(i, i + 2 + sub_num_len, "currency", is_negative=True)
+                    )
+                    i = i + 2 + sub_num_len
+                    continue
+
+                sub_num_len = self._get_num_sequence_len(tokens, i + 1)
+                if sub_num_len > 0:
+                    next_idx = i + 1 + sub_num_len
+
+                    # Currency: [NegativeMarker] [NumSequence] [CurrencyKeyword]
+                    if next_idx < n:
+                        c1 = self._clean_tok_text(tokens[next_idx].text)
+                        if (
+                            c1 in self._currency_words
+                            or c1.lower() in self._currency_words
+                        ):
+                            candidates.append(
+                                make_span(i, next_idx + 1, "currency", is_negative=True)
+                            )
+                            i = next_idx + 1
+                            continue
+
+                    # Decimal: [NegativeMarker] [NumSequence] [DecimalIndicator] [NumSequence]
+                    if next_idx + 1 < n:
+                        dec1 = self._clean_tok_text(tokens[next_idx].text)
+                        if (
+                            dec1 in self._decimal_indicators
+                            or dec1.lower() in self._decimal_indicators
+                        ) and self._is_num(tokens[next_idx + 1]):
+                            sub_dec_len = self._get_num_sequence_len(
+                                tokens, next_idx + 1
+                            )
+                            end_d = next_idx + 1 + sub_dec_len
+                            # Decimal Percentage: e.g. "minus five point five percent"
+                            if end_d < n:
+                                pct_dec = self._clean_tok_text(tokens[end_d].text)
+                                if (
+                                    pct_dec in self._percentage_indicators
+                                    or pct_dec.lower() in self._percentage_indicators
+                                ):
+                                    candidates.append(
+                                        make_span(
+                                            i, end_d + 1, "percentage", is_negative=True
+                                        )
+                                    )
+                                    i = end_d + 1
+                                    continue
+                            candidates.append(
+                                make_span(i, end_d, "decimal", is_negative=True)
+                            )
+                            i = end_d
+                            continue
+
+                    # Percentage: [NegativeMarker] [NumSequence] [PercentageIndicator]
+                    if next_idx < n:
+                        pct1 = self._clean_tok_text(tokens[next_idx].text)
+                        if (
+                            pct1 in self._percentage_indicators
+                            or pct1.lower() in self._percentage_indicators
+                        ):
+                            candidates.append(
+                                make_span(
+                                    i, next_idx + 1, "percentage", is_negative=True
+                                )
+                            )
+                            i = next_idx + 1
+                            continue
+
+                    # Plain spoken number: [NegativeMarker] [NumSequence]
+                    candidates.append(
+                        make_span(i, next_idx, "number", is_negative=True)
+                    )
+                    i = next_idx
                     continue
 
             # 1. Standalone Weekday

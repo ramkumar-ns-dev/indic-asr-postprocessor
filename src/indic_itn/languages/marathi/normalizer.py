@@ -81,6 +81,14 @@ class MarathiLanguage(BaseLanguage):
             return False
         if tok.isdigit():
             return True
+        if tok.startswith(("-", "−")) and len(tok) > 1:
+            rest = tok[1:]
+            if (
+                rest.isdigit()
+                or rest.replace(".", "", 1).isdigit()
+                or self.is_num_token(rest)
+            ):
+                return True
         if self.is_fractional_token(tok):
             return True
         if tok in self._digits_map or tok.lower() in self._digits_map:
@@ -343,38 +351,38 @@ class MarathiLanguage(BaseLanguage):
 
         # 1. Canonical unit abbreviations for kilometers, kilograms, meters, centimeters, millimeters
         text = re.sub(
-            r"(\b-?\d+(?:\.\d+)?)\s*(?:kilometers?|kilometres?|किलोमीटर|किलोमीटर्स|किमी|कि\.मी\.)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:kilometers?|kilometres?|किलोमीटर|किलोमीटर्स|किमी|कि\.मी\.)(?!\w)",
             r"\1 km",
             text,
             flags=re.IGNORECASE,
         )
         text = re.sub(
-            r"(\b-?\d+(?:\.\d+)?)\s*(?:kilograms?|किलोग्राम|किलोग्रॅम|केजी|के\.जी\.)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:kilograms?|किलोग्राम|किलोग्रॅम|केजी|के\.जी\.)(?!\w)",
             r"\1 kg",
             text,
             flags=re.IGNORECASE,
         )
         text = re.sub(
-            r"(\b-?\d+(?:\.\d+)?)\s*(?:meters?|metres?|मीटर|मीटर्स)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:meters?|metres?|मीटर|मीटर्स)(?!\w)",
             r"\1 m",
             text,
             flags=re.IGNORECASE,
         )
         text = re.sub(
-            r"(\b-?\d+(?:\.\d+)?)\s*(?:centimeters?|centimetres?|सेंटीमीटर|सेंटीमीटर्स|सेमी|से\.मी\.)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:centimeters?|centimetres?|सेंटीमीटर|सेंटीमीटर्स|सेमी|से\.मी\.)(?!\w)",
             r"\1 cm",
             text,
             flags=re.IGNORECASE,
         )
         text = re.sub(
-            r"(\b-?\d+(?:\.\d+)?)\s*(?:millimeters?|millimetres?|मिलीमीटर|मिलीमीटर्स|मिमी|मि\.मी\.)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:millimeters?|millimetres?|मिलीमीटर|मिलीमीटर्स|मिमी|मि\.मी\.)(?!\w)",
             r"\1 mm",
             text,
             flags=re.IGNORECASE,
         )
 
         # 2. Clean stray ASR character on temperature units
-        text = re.sub(r"(\b-?\d+(?:\.\d+)?\s*(?:डिग्री|डिग्रि))e\b", r"\1", text)
-        text = re.sub(r"(\b-?\d+(?:\.\d+)?\s*degrees?)e\b", r"\1", text)
+        text = re.sub(r"((?<!\w)-?\d+(?:\.\d+)?\s*(?:डिग्री|डिग्रि))e\b", r"\1", text)
+        text = re.sub(r"((?<!\w)-?\d+(?:\.\d+)?\s*degrees?)e\b", r"\1", text)
 
         return text
