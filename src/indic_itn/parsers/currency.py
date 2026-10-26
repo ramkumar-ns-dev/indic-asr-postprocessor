@@ -155,3 +155,11 @@ class OdiaCurrencyParser(CurrencyParser):
     def __init__(self) -> None:
         """Initializes OdiaCurrencyParser."""
         super().__init__(lang="or")
+
+
+class MarathiCurrencyParser(CurrencyParser):
+    """Marathi-specific currency parser."""
+
+    def __init__(self) -> None:
+        """Initializes MarathiCurrencyParser."""
+        super().__init__(lang="mr")

@@ -369,3 +369,25 @@ class OdiaITN(IndicITN):
             rewriter=rewriter,
             config=config,
         )
+
+
+class MarathiITN(IndicITN):
+    """Orchestrator for the Marathi Inverse Text Normalization (ITN) pipeline."""
+
+    def __init__(
+        self,
+        tokenizer: BaseTokenizer | None = None,
+        detector: BaseEntityDetector | None = None,
+        parsers: list[BaseParser] | None = None,
+        rewriter: BaseRewriter | None = None,
+        config: PipelineConfig | None = None,
+    ) -> None:
+        """Initializes MarathiITN."""
+        super().__init__(
+            lang="mr",
+            tokenizer=tokenizer,
+            detector=detector,
+            parsers=parsers,
+            rewriter=rewriter,
+            config=config,
+        )

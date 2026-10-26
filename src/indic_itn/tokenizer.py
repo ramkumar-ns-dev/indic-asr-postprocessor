@@ -102,3 +102,11 @@ class OdiaTokenizer(IndicTokenizer):
     def __init__(self) -> None:
         """Initializes OdiaTokenizer."""
         super().__init__(lang="or")
+
+
+class MarathiTokenizer(IndicTokenizer):
+    """Devanagari-script-aware tokenizer for Marathi ASR text."""
+
+    def __init__(self) -> None:
+        """Initializes MarathiTokenizer."""
+        super().__init__(lang="mr")

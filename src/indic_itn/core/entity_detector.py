@@ -145,7 +145,7 @@ class IndicEntityDetector:
             return True
 
         clean_ord = re.sub(
-            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें|ତମ|ତମା|ମ|ୟ|ର୍ଥ|ଷ୍ଠ)$",
+            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें|व्या|ତମ|ତମା|ମ|ୟ|ର୍ଥ|ଷ୍ଠ)$",
             "",
             text_lower,
         )
@@ -164,7 +164,7 @@ class IndicEntityDetector:
         t_text = self._clean_tok_text(token.text)
         t_lower = t_text.lower()
         clean_ord = re.sub(
-            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें|ତମ|ତମା|ମ|ୟ|ର୍ଥ|ଷ୍ଠ)$",
+            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें|व्या|ତମ|ତମା|ମ|ୟ|ର୍ଥ|ଷ୍ଠ)$",
             "",
             t_lower,
         )
@@ -675,6 +675,21 @@ class IndicEntityDetector:
                         "ପୃଷ୍ଠା",
                         "ମହଲା",
                         "କକ୍ଷା",
+                        "इयत्ता",
+                        "वर्ग",
+                        "वर्गात",
+                        "स्थान",
+                        "स्थानावर",
+                        "क्रमांक",
+                        "फेरी",
+                        "मजला",
+                        "मजल्यावर",
+                        "अध्याय",
+                        "भाग",
+                        "दिवस",
+                        "दिवशी",
+                        "वेळ",
+                        "वेळी",
                         "कक्षा",
                         "standard",
                         "grade",
@@ -787,6 +802,9 @@ class IndicEntityDetector:
                         "ನಿಮಿಷಗಳ",
                         "ମିନିଟ",
                         "ମିନିଟ୍",
+                        "मिनिट",
+                        "मिनिटे",
+                        "मिनिटात",
                     ):
                         candidates.append(make_span(i, min_idx + 1, "time"))
                         i = min_idx + 1
@@ -1126,3 +1144,11 @@ class OdiaEntityDetector(IndicEntityDetector):
     def __init__(self) -> None:
         """Initialize OdiaEntityDetector."""
         super().__init__(lang="or")
+
+
+class MarathiEntityDetector(IndicEntityDetector):
+    """Devanagari-script-aware entity detector for Marathi ITN."""
+
+    def __init__(self) -> None:
+        """Initialize MarathiEntityDetector."""
+        super().__init__(lang="mr")

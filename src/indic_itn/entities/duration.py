@@ -55,6 +55,19 @@ class DurationEntityHandler(BaseEntityHandler):
                 "मिनट",
                 "सेकंड",
                 "सेकण्ड",
+                "तास",
+                "तासाचा",
+                "तासात",
+                "मिनिटे",
+                "मिनिटात",
+                "सेकंदात",
+                "दिवस",
+                "आठवडा",
+                "आठवडे",
+                "महिना",
+                "महिने",
+                "वर्ष",
+                "वर्षे",
                 "hours",
                 "hour",
                 "hr",
@@ -107,18 +120,21 @@ class DurationEntityHandler(BaseEntityHandler):
                 "ଘଣ୍ଟା",
                 "ଘଣ୍ଟେ",
                 "ଘଣ୍ଟାର",
+                "तास",
+                "तासाचा",
+                "तासात",
             }
             for u in unit_tokens
         )
 
         if is_hour_unit:
             first_tok = num_tokens[0]
-            # Handle 'डेढ़'/'ଦେଢ଼', 'ढाई'/'ଅଢ଼େଇ', 'साढ़े'/'ସାଢ଼େ X', 'सवा'/'ସବା X', 'पौने'/'ପୌଣେ X'
-            if first_tok in ("डेढ़", "डेढ़", "डेढ", "ଦେଢ଼", "ଦେଢ"):
+            # Handle 'डेढ़'/'ଦେଢ଼'/'दीड', 'ढाई'/'ଅଢ଼େଇ'/'अडीच', 'साढ़े'/'सवा'/'सव्वा', 'पौने'/'पावणे'
+            if first_tok in ("डेढ़", "डेढ़", "डेढ", "ଦେଢ଼", "ଦେଢ", "दीड"):
                 formatted_num = "1:30"
-            elif first_tok in ("ढाई", "ଅଢ଼େଇ", "ଅଢେଇ"):
+            elif first_tok in ("ढाई", "ଅଢ଼େଇ", "ଅଢେଇ", "अडीच"):
                 formatted_num = "2:30"
-            elif first_tok in ("सवा", "ସବା", "ସୱା") and len(num_tokens) == 1:
+            elif first_tok in ("सवा", "ସବା", "ସୱା", "सव्वा") and len(num_tokens) == 1:
                 formatted_num = "1:15"
             elif (
                 first_tok in ("साढ़े", "साढ़े", "साडे", "ସାଢ଼େ", "ସାଢେ")
@@ -126,10 +142,10 @@ class DurationEntityHandler(BaseEntityHandler):
             ):
                 base_val = lang.parse_number_tokens(num_tokens[1:])
                 formatted_num = f"{base_val}:30"
-            elif first_tok in ("सवा", "ସବା", "ସୱା") and len(num_tokens) > 1:
+            elif first_tok in ("सवा", "ସବା", "ସୱା", "सव्वा") and len(num_tokens) > 1:
                 base_val = lang.parse_number_tokens(num_tokens[1:])
                 formatted_num = f"{base_val}:15"
-            elif first_tok in ("पौने", "ପୌଣେ") and len(num_tokens) > 1:
+            elif first_tok in ("पौने", "पवणे", "पावणे", "ପୌଣେ") and len(num_tokens) > 1:
                 base_val = lang.parse_number_tokens(num_tokens[1:])
                 h_val = base_val - 1 if base_val > 1 else 12
                 formatted_num = f"{h_val}:45"

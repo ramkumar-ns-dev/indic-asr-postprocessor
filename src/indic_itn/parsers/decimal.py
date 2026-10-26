@@ -135,3 +135,11 @@ class OdiaDecimalParser(DecimalParser):
     def __init__(self) -> None:
         """Initializes OdiaDecimalParser."""
         super().__init__(lang="or")
+
+
+class MarathiDecimalParser(DecimalParser):
+    """Marathi-specific decimal parser."""
+
+    def __init__(self) -> None:
+        """Initializes MarathiDecimalParser."""
+        super().__init__(lang="mr")

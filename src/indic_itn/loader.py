@@ -118,3 +118,16 @@ def load_odia_resource(name: str) -> dict[str, Any]:
         A dictionary containing the parsed resource content.
     """
     return load_resource("or", name)
+
+
+def load_marathi_resource(name: str) -> dict[str, Any]:
+    """Load a Marathi JSON resource dictionary.
+
+    Args:
+        name: The filename of the resource without extension (e.g., "numbers",
+            "temporal", "ordinals", "keywords").
+
+    Returns:
+        A dictionary containing the parsed resource content.
+    """
+    return load_resource("mr", name)

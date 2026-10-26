@@ -165,3 +165,11 @@ class OdiaPhoneParser(PhoneParser):
     def __init__(self) -> None:
         """Initializes OdiaPhoneParser."""
         super().__init__(lang="or")
+
+
+class MarathiPhoneParser(PhoneParser):
+    """Marathi-specific phone parser."""
+
+    def __init__(self) -> None:
+        """Initializes MarathiPhoneParser."""
+        super().__init__(lang="mr")

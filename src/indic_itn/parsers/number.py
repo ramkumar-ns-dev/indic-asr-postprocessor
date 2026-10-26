@@ -64,7 +64,7 @@ class NumberParser(BaseParser):
         import re
 
         clean_ord = re.sub(
-            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें|ତମ|ତମା|ମ|ୟ|ର୍ଥ|ଷ୍ଠ)$",
+            r"(st|nd|rd|th|ஆம்|ஆவது|வது|వ|వవ|నే|ನೇಯ|वां|वा|वीं|वी|वें|व्या|ତମ|ତମା|ମ|ୟ|ର୍ଥ|ଷ୍ଠ)$",
             "",
             text_lower,
         )
@@ -162,3 +162,11 @@ class OdiaNumberParser(NumberParser):
     def __init__(self) -> None:
         """Initializes OdiaNumberParser."""
         super().__init__(lang="or")
+
+
+class MarathiNumberParser(NumberParser):
+    """Marathi-specific number parser."""
+
+    def __init__(self) -> None:
+        """Initializes MarathiNumberParser."""
+        super().__init__(lang="mr")

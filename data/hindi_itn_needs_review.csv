@@ -1,0 +1,8 @@
+input_text,candidate_output,expected_output,category,reason_for_review,verification_status
+उसने चयन का पहला राउंड पास कर लिया,उसने चयन का पहला राउंड पास कर लिया,उसने चयन का 1 राउंड पास कर लिया,ordinal,mismatch_normalizer_vs_target,needs_review
+उसने चयन का दूसरा राउंड पास कर लिया,उसने चयन का दूसरा राउंड पास कर लिया,उसने चयन का 2 राउंड पास कर लिया,ordinal,mismatch_normalizer_vs_target,needs_review
+उसने चयन का तीसरा राउंड पास कर लिया,उसने चयन का तीसरा राउंड पास कर लिया,उसने चयन का 3 राउंड पास कर लिया,ordinal,mismatch_normalizer_vs_target,needs_review
+कृपया मुझे वह पुस्तक दो,कृपया मुझे वह पुस्तक 2,कृपया मुझे वह पुस्तक दो,cardinal,lexical_ambiguity_verb_vs_numeral,needs_review
+परियोजना की लागत दो अरब रुपये है,परियोजना की लागत 2 अरब रुपये है,परियोजना की लागत ₹2000000000 है,currency,unsupported_scale_multiplier,needs_review
+घड़ी में पांच बजकर चालीस सेकंड हुए,घड़ी में 5:00 40 सेकंड हुए,5:00:40,time,detached_seconds_without_minute,needs_review
+उसने एक चौथाई हिस्सा मांगा,उसने 1 चौथाई हिस्सा मांगा,उसने 0.25 हिस्सा मांगा,cardinal,unhandled_fraction_vocabulary,needs_review

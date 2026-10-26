@@ -105,3 +105,11 @@ class OdiaPercentageParser(PercentageParser):
     def __init__(self) -> None:
         """Initializes OdiaPercentageParser."""
         super().__init__(lang="or")
+
+
+class MarathiPercentageParser(PercentageParser):
+    """Marathi-specific percentage parser."""
+
+    def __init__(self) -> None:
+        """Initializes MarathiPercentageParser."""
+        super().__init__(lang="mr")

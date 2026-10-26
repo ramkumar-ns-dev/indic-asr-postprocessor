@@ -200,9 +200,9 @@ class TimeEntityHandler(BaseEntityHandler):
         if modifier is not None:
             hour = 0
             minute = modifiers[modifier]
-            if modifier in ("डेढ़", "डेढ़", "డేఢ్", "ଦେଢ଼", "ଦେଢ"):
+            if modifier in ("डेढ़", "डेढ़", "డేఢ్", "ଦେଢ଼", "ଦେଢ", "दीड"):
                 hour = 1
-            elif modifier in ("ढाई", "ఢాయ్", "ଅଢ଼େଇ", "ଅଢେଇ"):
+            elif modifier in ("ढाई", "ఢాయ్", "ଅଢ଼େଇ", "ଅଢେଇ", "अडीच"):
                 hour = 2
             elif modifier in ("సాడే", "సాడె"):
                 num_tokens = get_clean_num_tokens(
@@ -214,7 +214,7 @@ class TimeEntityHandler(BaseEntityHandler):
                 left_tokens = get_clean_num_tokens(tokens[:modifier_idx])
                 if left_tokens:
                     hour = lang.parse_number_tokens(left_tokens)
-            elif modifier in ("పావు", "సవా", "ముప్పाవు", "ముప్పావు"):
+            elif modifier in ("పావు", "సవా", "ముప్పाవు", "ముప్పావు", "सव्वा"):
                 left_tokens = get_clean_num_tokens(tokens[:modifier_idx])
                 if left_tokens:
                     hour = lang.parse_number_tokens(left_tokens)
@@ -230,7 +230,7 @@ class TimeEntityHandler(BaseEntityHandler):
                 )
                 if num_tokens:
                     next_hour = lang.parse_number_tokens(num_tokens)
-                    if modifier in ("पौने", "పౌనే", "ପୌଣେ"):
+                    if modifier in ("पौने", "पवणे", "पावणे", "పౌనే", "ପୌଣେ"):
                         hour = next_hour - 1 if next_hour > 1 else 12
                     else:
                         hour = next_hour

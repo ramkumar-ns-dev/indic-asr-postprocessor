@@ -528,3 +528,11 @@ class OdiaEntityDetector(IndicEntityDetector):
     def __init__(self) -> None:
         """Initializes OdiaEntityDetector."""
         super().__init__(lang="or")
+
+
+class MarathiEntityDetector(IndicEntityDetector):
+    """Devanagari-script-aware entity detector for Marathi ITN."""
+
+    def __init__(self) -> None:
+        """Initializes MarathiEntityDetector."""
+        super().__init__(lang="mr")
