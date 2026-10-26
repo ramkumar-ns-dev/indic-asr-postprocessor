@@ -37,7 +37,14 @@ class TimeEntityHandler(BaseEntityHandler):
             r"^\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm|AM|PM)?$"
         )
         if numeric_time_pattern.match(text):
-            return text.lower()
+            m = re.match(r"^(\d{1,2}:\d{2}(?::\d{2})?)\s*([a-zA-Z.]+)?$", text)
+            if m:
+                t_part = m.group(1)
+                p_part = m.group(2)
+                if p_part:
+                    return f"{t_part} {p_part}"
+                return t_part
+            return text
 
         tokenizer = IndicTokenizer(lang=lang.lang_code)
         tokens = [t.text for t in tokenizer.tokenize(text)]
@@ -94,6 +101,7 @@ class TimeEntityHandler(BaseEntityHandler):
                     period_is_prefix = period_idx == 0
                     break
 
+        is_spoken_words = not any(c.isdigit() for c in text)
         normalized_period = period_word
         if period_word:
             p_clean = period_word.lower().replace(" ", "").replace(".", "")
@@ -134,9 +142,13 @@ class TimeEntityHandler(BaseEntityHandler):
                     am_set.add(a.lower().replace(" ", "").replace(".", ""))
 
             if p_clean in pm_set:
-                normalized_period = "pm"
+                normalized_period = (
+                    "pm" if (is_spoken_words or period_word.islower()) else "PM"
+                )
             elif p_clean in am_set:
-                normalized_period = "am"
+                normalized_period = (
+                    "am" if (is_spoken_words or period_word.islower()) else "AM"
+                )
 
         def get_clean_num_tokens(
             tok_list: list[str], start_offset: int = 0
@@ -270,6 +282,18 @@ class TimeEntityHandler(BaseEntityHandler):
                 hour_val = lang.parse_number_tokens([num_tokens[0]])
                 minute_val = lang.parse_number_tokens([num_tokens[1]])
                 return render_time_safe(hour_val, minute_val)
+
+            tok = num_tokens[0]
+            if len(num_tokens) == 1 and tok.isdigit() and len(tok) in (3, 4):
+                if len(tok) == 3:
+                    compact_h = int(tok[0])
+                    compact_m = int(tok[1:])
+                else:
+                    compact_h = int(tok[:2])
+                    compact_m = int(tok[2:])
+                max_hour = 12 if normalized_period in ("am", "pm", "AM", "PM") else 23
+                if 0 <= compact_h <= max_hour and 0 <= compact_m <= 59:
+                    return render_time_safe(compact_h, compact_m)
 
             hour_val = lang.parse_number_tokens(num_tokens)
             return render_time_safe(hour_val, 0)

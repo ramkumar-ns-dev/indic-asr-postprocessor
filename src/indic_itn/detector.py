@@ -163,8 +163,13 @@ class IndicEntityDetector(BaseEntityDetector):
         if prev_lower in range_connectors or prev_clean in range_connectors:
             return False
 
-        if self._is_negative(prev_tok):
-            return False
+        # Safeguard: Hyphen preceded by AM/PM or followed by a time expression is a range connector, not negation
+        if prev_lower in ("am", "pm", "a.m.", "p.m.", "am.", "pm."):
+            return True
+        if idx + 2 < len(tokens) and tokens[idx + 2].text == ":":
+            return True
+        if idx + 2 < len(tokens) and tokens[idx + 2].text.lower() in ("am", "pm"):
+            return True
 
         return self._is_num(prev_tok)
 
@@ -483,9 +488,17 @@ class IndicEntityDetector(BaseEntityDetector):
                         "मिनट",
                         "నిమిషాలు",
                         "నిమిషము",
+                        "నిమిషాలకు",
+                        "నిమిషానికి",
+                        "నిమిషాల",
+                        "నిమిషం",
                     ):
-                        entities.append(make_entity(i, min_idx + 1, "time"))
-                        i = min_idx + 1
+                        if tokens[min_idx].text in ("నిమిషాలకు", "నిమిషానికి"):
+                            entities.append(make_entity(i, min_idx, "time"))
+                            i = min_idx
+                        else:
+                            entities.append(make_entity(i, min_idx + 1, "time"))
+                            i = min_idx + 1
                         continue
 
                 # C2. Time: [NumSequence] [TimeModifierSuffix] (e.g. ఒకటి నర, ఐదు పావు)

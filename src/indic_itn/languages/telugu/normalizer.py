@@ -1,5 +1,6 @@
 """Telugu language plugin implementation for Indic ITN."""
 
+import re
 from typing import Any
 
 from indic_itn.languages.base import BaseLanguage
@@ -33,3 +34,64 @@ class TeluguLanguage(BaseLanguage):
                 return " ".join(tokens)
 
         return super().parse_number_tokens(tokens)
+
+    def preprocess(self, text: str) -> str:
+        """Preprocess Telugu text before entity detection and tokenization.
+
+        Handles:
+            - Normalizing candidate ASR number-five variants ('అఐదు', 'యిదు') to standard 'ఐదు'
+            - Compound spoken years (e.g., '2000 3లో' -> '2000 3 __TELO__')
+            - Spoken Telugu number words with attached locative suffix 'లో'
+              (e.g., 'మూడులో' -> 'మూడు __TELO__', 'ఒకటిలో' -> 'ఒకటి __TELO__')
+              while preserving 4-digit numeric years like '2003లో', '1998లో', '2000లో', '2025లో'.
+        """
+        if not text:
+            return text
+
+        # 1. Candidate ASR variants for number 5
+        text = re.sub(
+            r"(?<![\u0C00-\u0C7F\w])(అఐదు|యిదు)(?![\u0C00-\u0C7F\w])", "ఐదు", text
+        )
+
+        # 2. Spoken years with partial numeric transcript: e.g. "2000 3లో" -> "2000 3 __TELO__"
+        text = re.sub(
+            r"\b(\d{4})\s+(\d{1,2})లో(?![\u0C00-\u0C7F\w])",
+            r"\1 \2 __TELO__",
+            text,
+        )
+
+        # 3. Spoken Telugu word numbers ending in bound locative suffix 'లో'
+        # e.g., 'మూడులో' -> 'మూడు __TELO__', 'ఒకటిలో' -> 'ఒకటి __TELO__'
+        def _detach_num_lo(match: re.Match[str]) -> str:
+            stem = match.group(1)
+            if (
+                self.is_num_token(stem)
+                or stem in self._numbers_map
+                or stem in self._digits_map
+            ):
+                return f"{stem} __TELO__"
+            return match.group(0)
+
+        text = re.sub(
+            r"(?<![\u0C00-\u0C7F\w])([\u0C00-\u0C7F]+)లో(?![\u0C00-\u0C7F\w])",
+            _detach_num_lo,
+            text,
+        )
+
+        return text
+
+    def postprocess(self, text: str) -> str:
+        """Postprocess Telugu text after entity normalization.
+
+        Re-attaches the Telugu locative suffix 'లో' to normalized numerals.
+        """
+        if not text:
+            return text
+
+        # Re-attach 'లో' to the normalized number digits: e.g. "2003 __TELO__" -> "2003లో"
+        text = re.sub(r"(\d+)\s*__TELO__", r"\1లో", text)
+
+        # If __TELO__ remains for any un-normalized word, restore 'లో'
+        text = re.sub(r"\s*__TELO__", "లో", text)
+
+        return text

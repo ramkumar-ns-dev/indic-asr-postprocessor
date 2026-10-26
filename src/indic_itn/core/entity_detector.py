@@ -171,8 +171,13 @@ class IndicEntityDetector:
         if prev_lower in range_connectors or prev_clean in range_connectors:
             return False
 
-        if self._is_negative(prev_tok):
-            return False
+        # Safeguard: Hyphen preceded by AM/PM or followed by a time expression is a range connector, not negation
+        if prev_lower in ("am", "pm", "a.m.", "p.m.", "am.", "pm."):
+            return True
+        if idx + 2 < len(tokens) and tokens[idx + 2].text == ":":
+            return True
+        if idx + 2 < len(tokens) and tokens[idx + 2].text.lower() in ("am", "pm"):
+            return True
 
         return self._is_num(prev_tok)
 
@@ -700,6 +705,8 @@ class IndicEntityDetector:
                     if not (
                         len(t1_txt) == 10
                         or (len(t1_txt) == 11 and t1_txt.startswith("0"))
+                        or (i + 2 < n and tokens[i + 2].text == ":")
+                        or (i + 2 < n and tokens[i + 2].text.lower() in ("am", "pm"))
                     ):
                         if self.config.preserve_existing_numbers:
                             val = f"-{t1_txt}"
@@ -1237,6 +1244,10 @@ class IndicEntityDetector:
                         "मिनट",
                         "నిమిషాలు",
                         "నిమిషము",
+                        "నిమిషాలకు",
+                        "నిమిషానికి",
+                        "నిమిషాల",
+                        "నిమిషం",
                         "ನಿಮಿಷ",
                         "ನಿಮಿಷಗಳು",
                         "ನಿಮಿಷದ",
@@ -1247,8 +1258,12 @@ class IndicEntityDetector:
                         "मिनिटे",
                         "मिनिटात",
                     ):
-                        candidates.append(make_span(i, min_idx + 1, "time"))
-                        i = min_idx + 1
+                        if tokens[min_idx].text in ("నిమిషాలకు", "నిమిషానికి"):
+                            candidates.append(make_span(i, min_idx, "time"))
+                            i = min_idx
+                        else:
+                            candidates.append(make_span(i, min_idx + 1, "time"))
+                            i = min_idx + 1
                         continue
 
                 # Time: [NumSequence] [TimeModifierSuffix]

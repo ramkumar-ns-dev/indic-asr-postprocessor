@@ -14,7 +14,11 @@ from indic_itn import (
     load_english_resource,
     load_resource,
 )
+from indic_itn.base import Entity
+from indic_itn.core.span import Span
+from indic_itn.entities.time import TimeEntityHandler
 from indic_itn.languages.english.normalizer import EnglishLanguage
+from indic_itn.parsers.time import TimeParser
 
 
 class TestEnglishRegistryAndInit:
@@ -241,6 +245,204 @@ class TestEnglishTemporal:
         """Test that non-date temporal mentions are preserved without guessing."""
         assert itn.normalize("meet me in July") == "meet me in July"
         assert itn.normalize("on Monday morning") == "on Monday morning"
+
+
+class TestEnglishTimeRegression:
+    """Comprehensive regression suite for English time normalization and colon preservation."""
+
+    @pytest.fixture
+    def itn(self) -> IndicITN:
+        """Fixture providing IndicITN instance with lang=en."""
+        return IndicITN(lang="en")
+
+    @pytest.fixture
+    def en_itn(self) -> EnglishITN:
+        """Fixture providing EnglishITN orchestrator."""
+        return EnglishITN()
+
+    def test_reported_actual_vs_expected_range(
+        self, itn: IndicITN, en_itn: EnglishITN
+    ) -> None:
+        """Verify the reported actual-vs-expected bug: '830 AM to 930 PM' -> '8:30 AM to 9:30 PM'."""
+        text = "830 AM to 930 PM"
+        expected = "8:30 AM to 9:30 PM"
+        assert itn.normalize(text) == expected
+        assert en_itn.normalize(text) == expected
+        assert auto_normalize_text(text) == expected
+
+    def test_required_behavior_table(self, itn: IndicITN) -> None:
+        """Verify all exact test cases from the required behavior specification table."""
+        cases = [
+            ("830 AM", "8:30 AM"),
+            ("930 PM", "9:30 PM"),
+            ("8:30 AM", "8:30 AM"),
+            ("9:30 PM", "9:30 PM"),
+            ("10:10 AM", "10:10 AM"),
+            ("12:45 PM", "12:45 PM"),
+            ("8:00 AM", "8:00 AM"),
+            ("12:00 PM", "12:00 PM"),
+            ("830 AM to 930 PM", "8:30 AM to 9:30 PM"),
+            ("The meeting is at 8:30 AM.", "The meeting is at 8:30 AM."),
+        ]
+        for inp, expected in cases:
+            assert itn.normalize(inp) == expected, f"Failed on input: {inp}"
+
+    def test_single_and_double_digit_hours(self, itn: IndicITN) -> None:
+        """Verify single-digit (1-9) and double-digit (10-12) hours in compact and colon forms."""
+        # Single-digit hours
+        assert itn.normalize("130 AM") == "1:30 AM"
+        assert itn.normalize("745 PM") == "7:45 PM"
+        assert itn.normalize("830 AM") == "8:30 AM"
+        assert itn.normalize("930 PM") == "9:30 PM"
+        assert itn.normalize("8:30 AM") == "8:30 AM"
+        assert itn.normalize("9:30 PM") == "9:30 PM"
+
+        # Double-digit hours
+        assert itn.normalize("1010 AM") == "10:10 AM"
+        assert itn.normalize("1115 AM") == "11:15 AM"
+        assert itn.normalize("1245 PM") == "12:45 PM"
+        assert itn.normalize("10:10 AM") == "10:10 AM"
+        assert itn.normalize("11:15 AM") == "11:15 AM"
+        assert itn.normalize("12:45 PM") == "12:45 PM"
+
+    def test_minute_values_boundaries(self, itn: IndicITN) -> None:
+        """Verify minute values: 00, 05, 10, 30, and 59 in compact and colon formats."""
+        # 00
+        assert itn.normalize("8:00 AM") == "8:00 AM"
+        assert itn.normalize("800 AM") == "8:00 AM"
+        assert itn.normalize("1200 PM") == "12:00 PM"
+        assert itn.normalize("12:00 PM") == "12:00 PM"
+
+        # 05 (leading zero minute)
+        assert itn.normalize("8:05 AM") == "8:05 AM"
+        assert itn.normalize("805 AM") == "8:05 AM"
+        assert itn.normalize("1205 PM") == "12:05 PM"
+
+        # 10
+        assert itn.normalize("10:10 AM") == "10:10 AM"
+        assert itn.normalize("1010 AM") == "10:10 AM"
+
+        # 30
+        assert itn.normalize("8:30 AM") == "8:30 AM"
+        assert itn.normalize("830 AM") == "8:30 AM"
+
+        # 59
+        assert itn.normalize("8:59 AM") == "8:59 AM"
+        assert itn.normalize("859 AM") == "8:59 AM"
+        assert itn.normalize("1159 PM") == "11:59 PM"
+
+    def test_am_pm_capitalization_and_formatting_conventions(
+        self, itn: IndicITN
+    ) -> None:
+        """Verify AM/PM capitalization preservation and existing spoken conventions."""
+        # Uppercase markers preserved
+        assert itn.normalize("830 AM") == "8:30 AM"
+        assert itn.normalize("930 PM") == "9:30 PM"
+        assert itn.normalize("8:30 AM") == "8:30 AM"
+        assert itn.normalize("9:30 PM") == "9:30 PM"
+
+        # Lowercase markers preserved
+        assert itn.normalize("830 am") == "8:30 am"
+        assert itn.normalize("930 pm") == "9:30 pm"
+        assert itn.normalize("8:30 am") == "8:30 am"
+        assert itn.normalize("9:30 pm") == "9:30 pm"
+
+        # Existing spoken convention (lowercase am/pm)
+        assert itn.normalize("five thirty PM") == "5:30 pm"
+        assert itn.normalize("ten fifteen AM") == "10:15 am"
+
+    def test_time_ranges_and_connectors(self, itn: IndicITN) -> None:
+        """Verify time ranges with 'to', hyphen '-', 'from ... to', and 'between ... and'."""
+        assert itn.normalize("830 AM to 930 PM") == "8:30 AM to 9:30 PM"
+        assert itn.normalize("8:30 AM to 9:30 PM") == "8:30 AM to 9:30 PM"
+        assert itn.normalize("8:30 AM - 9:30 PM") == "8:30 AM - 9:30 PM"
+        assert itn.normalize("830 AM - 930 PM") == "8:30 AM - 9:30 PM"
+        assert itn.normalize("from 8:30 AM to 9:30 PM") == "from 8:30 AM to 9:30 PM"
+        assert (
+            itn.normalize("between 830 AM and 930 PM") == "between 8:30 AM and 9:30 PM"
+        )
+
+    def test_times_embedded_in_prose(self, itn: IndicITN) -> None:
+        """Verify compact and colon times embedded in prose sentences."""
+        assert (
+            itn.normalize("The meeting is at 8:30 AM.") == "The meeting is at 8:30 AM."
+        )
+        assert (
+            itn.normalize("The meeting is at 830 AM.") == "The meeting is at 8:30 AM."
+        )
+        assert (
+            itn.normalize("Office hours are 830 AM to 930 PM daily.")
+            == "Office hours are 8:30 AM to 9:30 PM daily."
+        )
+        assert (
+            itn.normalize("Please arrive by 800 AM tomorrow morning.")
+            == "Please arrive by 8:00 AM tomorrow morning."
+        )
+
+    def test_non_time_numeric_strings_safeguard(self, itn: IndicITN) -> None:
+        """Verify non-time numeric strings are not converted to time expressions."""
+        # Unrelated 3-digit and 4-digit numbers without time evidence
+        assert itn.normalize("order 830") == "order 830"
+        assert itn.normalize("year 1999") == "year 1999"
+        assert itn.normalize("in 2024") == "in 2024"
+        assert itn.normalize("830 books were sold") == "830 books were sold"
+        assert itn.normalize("postal code 560034") == "postal code 560034"
+        assert itn.normalize("call 9876543210") == "call 9876543210"
+        assert itn.normalize("value is 10.10") == "value is 10.10"
+
+        # Invalid hour / minute sequences accompanied by AM/PM
+        assert itn.normalize("875 AM") == "875 AM"
+        assert itn.normalize("1999 AM") == "1999 AM"
+        assert itn.normalize("2500 PM") == "2500 PM"
+
+    def test_time_normalization_idempotency(self, itn: IndicITN) -> None:
+        """Verify that repeated normalization is strictly idempotent."""
+        samples = [
+            "830 AM",
+            "930 PM",
+            "8:30 AM",
+            "9:30 PM",
+            "10:10 AM",
+            "12:45 PM",
+            "8:00 AM",
+            "12:00 PM",
+            "830 AM to 930 PM",
+            "8:30 AM to 9:30 PM",
+            "8:30 AM - 9:30 PM",
+            "830 AM - 930 PM",
+            "The meeting is at 8:30 AM.",
+            "The meeting is at 830 AM.",
+            "805 AM",
+            "859 AM",
+        ]
+        for s in samples:
+            pass1 = itn.normalize(s)
+            pass2 = itn.normalize(pass1)
+            assert pass1 == pass2, f"Idempotency violated for: {s}"
+
+    def test_lower_level_time_handlers(self) -> None:
+        """Verify TimeEntityHandler and TimeParser directly on compact and colon time spans."""
+        lang = get_language("en")
+        handler = TimeEntityHandler()
+        parser = TimeParser(lang="en")
+
+        # Compact form
+        span_compact = Span(
+            start_idx=0, end_idx=6, original_text="830 AM", entity_type="time"
+        )
+        assert handler.parse(span_compact, lang) == "8:30 AM"
+
+        entity_compact = Entity("830 AM", "time", 0, 6)
+        assert parser.parse(entity_compact) == "8:30 AM"
+
+        # Colon form
+        span_colon = Span(
+            start_idx=0, end_idx=7, original_text="8:30 AM", entity_type="time"
+        )
+        assert handler.parse(span_colon, lang) == "8:30 AM"
+
+        entity_colon = Entity("8:30 AM", "time", 0, 7)
+        assert parser.parse(entity_colon) == "8:30 AM"
 
 
 class TestEnglishCurrency:
