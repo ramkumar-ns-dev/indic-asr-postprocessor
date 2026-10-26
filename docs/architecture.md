@@ -1,6 +1,6 @@
 # indic-itn Architecture
 
-This document describes the design and components of the `indic-itn` package, which is designed to normalize Hindi ASR (Automated Speech Recognition) output.
+This document describes the design and components of the `indic-itn` package, which is designed to normalize spoken-form ASR (Automatic Speech Recognition) transcriptions across 7 languages (English, Hindi, Kannada, Marathi, Odia, Tamil, and Telugu).
 
 ## Normalization Pipeline Flow
 

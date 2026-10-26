@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2] - 2026-10-26
+
+### Added
+- **Marathi (`mr`) Language Support**:
+  - Full Inverse Text Normalization support with `MarathiITN`, `MarathiTokenizer`, `MarathiEntityDetector`, and `load_marathi_resource`.
+  - Comprehensive Marathi resource dictionaries (`numbers.json`, `ordinals.json`, `temporal.json`, `keywords.json`, and cross-script English mappings).
+  - Dedicated Marathi test suites covering basic entities, structured formats, and real-world conversational transcripts.
+- **Odia (`or`) Language Support**:
+  - Full Inverse Text Normalization support with `OdiaITN`, `OdiaTokenizer`, `OdiaEntityDetector`, and `load_odia_resource`.
+  - Complete Odia resource dictionaries and cross-script mappings (`numbers.json`, `ordinals.json`, `temporal.json`, `keywords.json`).
+  - Dedicated Odia test suites covering numbers, currency, dates, times, decimals, and structured entities.
+- **Cross-Language Negative Number & Subtraction Support**:
+  - Added support for negative numbers and signed values across all languages (`-5`, `-10°C`, `माइनस ५`, `ऋण`, etc.).
+  - Preserved binary subtraction expressions and mathematical range invariants.
+  - Added cross-language regression test suite `test_negative_numbers_cross_language.py`.
+- **Hindi Reduplicated Number Expressions**:
+  - Added normalization support for repeated/reduplicated number expressions (e.g., `एक एक` -> `1 1`, `दो दो` -> `2 2`) in Hindi ITN.
+- **Kannada English Numeral Preservation**:
+  - Added regression tests and verification ensuring ASCII/English numerals are strictly preserved in Kannada transcripts.
+
+### Fixed
+- **English Time Formatting & Compact Timestamps**:
+  - Compact 3-digit and 4-digit token parsing with strict boundary validation (`0800` -> `8:00 am`, `1430` -> `2:30 pm`).
+  - Preserved existing colon-formatted timestamps (`12:45 PM`) without unwanted lowercasing or corruption.
+- **Telugu Language-Specific ITN Enhancements**:
+  - Improved number and ordinal normalization patterns and resources, with dedicated regression suite.
+
 ## [0.3.1] - 2026-10-20
 
 ### Added
