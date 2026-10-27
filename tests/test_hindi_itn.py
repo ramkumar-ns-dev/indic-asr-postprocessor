@@ -47,11 +47,11 @@ def test_hindi_itn_pipeline_integration() -> None:
     assert itn.normalize("मेरा ओटीपी छह पाँच चार तीन दो एक है") == "मेरा ओटीपी 654321 है"
 
     # Currency
-    assert itn.normalize("पाँच लाख साठ हजार रुपये") == "₹560000"
+    assert itn.normalize("पाँच लाख साठ हजार रुपये") == "₹5,60,000"
     assert itn.normalize("दो सौ रुपये") == "₹200"
     assert itn.normalize("पचास रुपये बीस पैसे") == "₹50.20"
     assert itn.normalize("500 rupees") == "₹500"
-    assert itn.normalize("₹1000") == "₹1000"
+    assert itn.normalize("₹1000") == "₹1,000"
 
     # Date
     assert itn.normalize("पच्चीस दिसंबर दो हजार पच्चीस") == "25 दिसंबर 2025"
@@ -138,7 +138,7 @@ def test_hindi_realtime_examples() -> None:
     # Real-time Example 3: Currency with symbol and spoken words
     ex3 = "मेरे पिता ने मुझे ₹1000 दिए मैंने उसमें पाँच सौ रुपये की चॉकलेट खरीदी"
     res3 = itn.normalize(ex3)
-    assert "₹1000" in res3
+    assert "₹1,000" in res3
     assert "₹500" in res3
 
 

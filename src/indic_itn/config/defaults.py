@@ -1,6 +1,7 @@
 """Default configuration parameters and pipeline policy options."""
 
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,8 @@ class PipelineConfig:
         preserve_decimals: Whether to protect and preserve existing written decimals.
         preserve_percentages: Whether to protect and preserve existing written percentages.
         preserve_currency_numbers: Whether to protect and preserve existing written currencies.
+        format_currency: Enable thousands-separator formatting for currency amounts in postprocessing.
+        currency_grouping: Digit grouping strategy for currency formatting ("indian", "international").
         redact_logs: Whether to redact sensitive values (e.g. phone numbers) in debug logs.
         entity_priority: Priority order for resolving overlapping candidate spans.
     """
@@ -52,6 +55,8 @@ class PipelineConfig:
     preserve_decimals: bool = True
     preserve_percentages: bool = True
     preserve_currency_numbers: bool = True
+    format_currency: bool = True
+    currency_grouping: str = "indian"
     redact_logs: bool = False
     entity_priority: tuple[str, ...] = field(
         default_factory=lambda: (
@@ -68,3 +73,20 @@ class PipelineConfig:
             "number",
         )
     )
+
+    @classmethod
+    def for_voice_conversation(
+        cls,
+        currency_grouping: str = "indian",
+        **kwargs: Any,
+    ) -> "PipelineConfig":
+        """Factory preset for voice conversation transcription pipelines.
+
+        Enables currency thousands-separator formatting with specified grouping strategy
+        (defaulting to "indian" numbering system).
+        """
+        return cls(
+            format_currency=True,
+            currency_grouping=currency_grouping,
+            **kwargs,
+        )

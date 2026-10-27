@@ -140,9 +140,9 @@ def test_hindi_currency_fractional_and_numeric() -> None:
     assert itn.normalize("सवा सौ रुपये") == "₹125"
     assert itn.normalize("ढाई सौ रुपये") == "₹250"
     assert itn.normalize("साढ़े पाँच सौ रुपये") == "₹550"
-    assert itn.normalize("डेढ़ हजार रुपये") == "₹1500"
-    assert itn.normalize("सवा हजार रुपये") == "₹1250"
-    assert itn.normalize("ढाई हजार रुपये") == "₹2500"
+    assert itn.normalize("डेढ़ हजार रुपये") == "₹1,500"
+    assert itn.normalize("सवा हजार रुपये") == "₹1,250"
+    assert itn.normalize("ढाई हजार रुपये") == "₹2,500"
 
     # Full sentences
     assert itn.normalize("डेढ़ सौ रुपये खर्च हुए") == "₹150 खर्च हुए"
@@ -154,7 +154,7 @@ def test_hindi_currency_fractional_and_numeric() -> None:
     assert itn.normalize("₹125") == "₹125"
     assert itn.normalize("₹150") == "₹150"
     assert itn.normalize("₹550") == "₹550"
-    assert itn.normalize("₹1500") == "₹1500"
+    assert itn.normalize("₹1500") == "₹1,500"
 
 
 def test_hindi_decimals_preservation() -> None:

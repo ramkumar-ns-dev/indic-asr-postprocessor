@@ -176,22 +176,22 @@ class TestMarathiCurrency:
         assert itn.normalize("दोनशे रुपये") == "₹200"
         assert itn.normalize("पन्नास रुपये वीस पैसे") == "₹50.20"
         assert itn.normalize("एकशे रुपये पन्नास पैसे") == "₹100.50"
-        assert itn.normalize("पाच लाख साठ हजार रुपये") == "₹560000"
+        assert itn.normalize("पाच लाख साठ हजार रुपये") == "₹5,60,000"
 
     def test_currency_with_fractional_scales(self, itn: MarathiITN) -> None:
         """Verify currency with fractional scale modifiers."""
         assert itn.normalize("दीडशे रुपये") == "₹150"
-        assert itn.normalize("अडीच हजार रुपये") == "₹2500"
+        assert itn.normalize("अडीच हजार रुपये") == "₹2,500"
         assert itn.normalize("साडे पाचशे रुपये") == "₹550"
-        assert itn.normalize("दीड लाख रुपये") == "₹150000"
-        assert itn.normalize("साडे चार कोटी रुपये") == "₹45000000"
+        assert itn.normalize("दीड लाख रुपये") == "₹1,50,000"
+        assert itn.normalize("साडे चार कोटी रुपये") == "₹4,50,00,000"
 
     def test_digits_and_existing_currency(self, itn: MarathiITN) -> None:
         """Verify currency with native digits and already-normalized inputs."""
         assert itn.normalize("५०० रुपये") == "₹500"
         assert itn.normalize("500 rupees") == "₹500"
-        assert itn.normalize("₹1000") == "₹1000"
-        assert itn.normalize("₹१०००") == "₹1000"
+        assert itn.normalize("₹1000") == "₹1,000"
+        assert itn.normalize("₹१०००") == "₹1,000"
         assert itn.normalize("₹50.20") == "₹50.20"
 
     def test_currency_in_sentence(self, itn: MarathiITN) -> None:
@@ -357,7 +357,7 @@ class TestMarathiPipelineFullSentencesAndMultiEntity:
     def test_cross_language_zero_regression(self) -> None:
         """Verify English, Hindi, Tamil, Telugu, Kannada, and Odia pass without deviation."""
         hi_itn = HindiITN()
-        assert hi_itn.normalize("पाँच लाख साठ हजार रुपये") == "₹560000"
+        assert hi_itn.normalize("पाँच लाख साठ हजार रुपये") == "₹5,60,000"
         assert hi_itn.normalize("डेढ़ घंटे") == "1:30 घंटे"
         assert hi_itn.normalize("पच्चीस प्रतिशत") == "25%"
 

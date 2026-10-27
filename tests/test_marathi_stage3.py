@@ -342,7 +342,7 @@ class TestMarathiStage1And2Regressions:
     def test_currency(self, itn: MarathiITN) -> None:
         """Verify Stage 2 monetary values with rupee symbol."""
         assert itn.normalize("पाचशे रुपये") == "₹500"
-        assert itn.normalize("दोन हजार रुपये") == "₹2000"
+        assert itn.normalize("दोन हजार रुपये") == "₹2,000"
 
     def test_percentages(self, itn: MarathiITN) -> None:
         """Verify Stage 2 percentage normalization with % symbol."""

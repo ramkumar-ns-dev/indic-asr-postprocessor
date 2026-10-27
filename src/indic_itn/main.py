@@ -236,7 +236,16 @@ class IndicITN:
                 normalized_val = entity.text
             entity_rewrites[entity] = normalized_val
 
-        return self.rewriter.rewrite(text, entity_rewrites)
+        rewritten = self.rewriter.rewrite(text, entity_rewrites)
+        if self.config.format_currency:
+            from indic_itn.postprocessing.currency_formatter import (
+                format_currency_amounts,
+            )
+
+            rewritten = format_currency_amounts(
+                rewritten, grouping=self.config.currency_grouping
+            )
+        return rewritten
 
 
 class HindiITN(IndicITN):

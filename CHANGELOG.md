@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.3] - 2026-10-27
+
+### Added
+- **Currency Formatting Post-Processing Layer**:
+  - Non-invasive, default-on currency formatting layer adding thousands-separators to normalized currency expressions across all supported languages (e.g., `₹1,000`, `₹5,60,000`, `$1,000,000`).
+  - Supports both Indian numbering format (`grouping="indian"`, default) and International standard grouping (`grouping="international"`).
+  - Configurable via `PipelineConfig(format_currency=True/False, currency_grouping="indian"/"international")` with factory preset `PipelineConfig.for_voice_conversation()`.
+  - Exported standalone utilities `format_currency_amounts` and `CurrencyFormatter` at the package root (`from indic_itn import format_currency_amounts, CurrencyFormatter`).
+  - Idempotent execution preventing double-formatting on pre-formatted or mixed text.
+
+### Fixed
+- **Telugu Year Normalization**:
+  - Fixed spoken four-digit year expressions in Telugu ITN to normalize accurately without spurious space separation or scale duplication.
+
 ## [0.3.2] - 2026-10-26
 
 ### Added

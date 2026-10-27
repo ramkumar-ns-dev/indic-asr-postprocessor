@@ -30,8 +30,8 @@ def test_kannada_itn_pipeline_integration() -> None:
 
     # Currency
     assert itn.normalize("ಎರಡು ನೂರು ರೂಪಾಯಿ") == "₹200"
-    assert itn.normalize("ಐದು ಲಕ್ಷ ರೂಪಾಯಿ") == "₹500000"
-    assert itn.normalize("₹1000") == "₹1000"
+    assert itn.normalize("ಐದು ಲಕ್ಷ ರೂಪಾಯಿ") == "₹5,00,000"
+    assert itn.normalize("₹1000") == "₹1,000"
 
     # Date
     assert itn.normalize("ಇಪ್ಪತ್ತೈದು ಡಿಸೆಂಬರ್ ಎರಡು ಸಾವಿರ ಇಪ್ಪತ್ತೈದು") == "25 ಡಿಸೆಂಬರ್ 2025"
@@ -120,5 +120,5 @@ def test_kannada_realtime_examples() -> None:
     # Real-time Example 3: Currency with symbol and spoken words
     ex3 = "ನನ್ನ ತಂದೆ ನನಗೆ ₹1000 ಕೊಟ್ಟರು ನಾನು ಅದರಲ್ಲಿ ಐದು ನೂರು ರೂಪಾಯಿ ಚಾಕೊಲೇಟ್ ಖರೀದಿಸಿದೆ"
     res3 = itn.normalize(ex3)
-    assert "₹1000" in res3
+    assert "₹1,000" in res3
     assert "₹500" in res3

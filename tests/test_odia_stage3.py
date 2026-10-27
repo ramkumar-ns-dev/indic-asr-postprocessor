@@ -323,7 +323,7 @@ class TestOdiaStage1And2Regressions:
     def test_currency(self, itn: OdiaITN) -> None:
         """Verify Stage 2 monetary values with rupee symbol."""
         assert itn.normalize("ପାଞ୍ଚ ଶହ ଟଙ୍କା") == "₹500"
-        assert itn.normalize("ଦୁଇ ହଜାର ଟଙ୍କା") == "₹2000"
+        assert itn.normalize("ଦୁଇ ହଜାର ଟଙ୍କା") == "₹2,000"
 
     def test_percentages(self, itn: OdiaITN) -> None:
         """Verify Stage 2 percentage normalization with % symbol."""

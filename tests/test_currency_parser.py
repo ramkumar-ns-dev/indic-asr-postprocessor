@@ -46,7 +46,7 @@ def test_currency_normalization_pipeline() -> None:
     assert processor.normalize(text1) == "वह मुझे ₹200 देगा"
 
     text2 = "इसकी कीमत पाँच लाख साठ हजार रुपये है"
-    assert processor.normalize(text2) == "इसकी कीमत ₹560000 है"
+    assert processor.normalize(text2) == "इसकी कीमत ₹5,60,000 है"
 
     text3 = "इसकी कीमत पांच रुपये पचास पैसे है"
     assert processor.normalize(text3) == "इसकी कीमत ₹5.50 है"

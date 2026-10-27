@@ -36,10 +36,10 @@ def test_telugu_itn_pipeline_integration() -> None:
     assert itn.normalize("నా ఓటీపీ ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి") == "నా ఓటీపీ 654321"
 
     # Currency
-    assert itn.normalize("ఐదు లక్షల అరవై వేల రూపాయలు") == "₹560000"
+    assert itn.normalize("ఐదు లక్షల అరవై వేల రూపాయలు") == "₹5,60,000"
     assert itn.normalize("రెండు వందల రూపాయలు") == "₹200"
     assert itn.normalize("యాభై రూపాయలు ఇరవై పైసలు") == "₹50.20"
-    assert itn.normalize("₹1000") == "₹1000"
+    assert itn.normalize("₹1000") == "₹1,000"
 
     # Date
     assert itn.normalize("ఇరవై ఐదు డిసెంబర్ రెండు వేల ఇరవై ఐదు") == "25 డిసెంబర్ 2025"
@@ -113,7 +113,7 @@ def test_telugu_realtime_examples() -> None:
     # Real-time Example 3: Currency with symbol and spoken words
     ex3 = "మా నాన్న నాకు ₹1000 ఇచ్చారు నేను అందులో ఐదు వందల రూపాయల చాక్లెట్ కొన్నాను"
     res3 = itn.normalize(ex3)
-    assert "₹1000" in res3
+    assert "₹1,000" in res3
     assert "₹500" in res3
 
 
@@ -250,7 +250,7 @@ def test_telugu_bug5_large_numbers_and_currency() -> None:
     assert itn.normalize("నాకు 1000000 కావాలి") == "నాకు 1000000 కావాలి"
 
     # Spoken వెయ్యి with currency
-    assert itn.normalize("నాకు వెయ్యి రూపాయలు కావాలి") == "నాకు ₹1000 కావాలి"
+    assert itn.normalize("నాకు వెయ్యి రూపాయలు కావాలి") == "నాకు ₹1,000 కావాలి"
 
     # Hundreds composition
     assert itn.normalize("నాకు 15 వందలు కావాలి") == "నాకు 1500 కావాలి"

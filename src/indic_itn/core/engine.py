@@ -174,6 +174,15 @@ class IndicITNEngine:
             if hasattr(self.language, "postprocess"):
                 final_text = self.language.postprocess(final_text)
 
+            if self.config.format_currency:
+                from indic_itn.postprocessing.currency_formatter import (
+                    format_currency_amounts,
+                )
+
+                final_text = format_currency_amounts(
+                    final_text, grouping=self.config.currency_grouping
+                )
+
             if wants_diagnostics:
                 cross_script_res_list = []
                 resolver = getattr(self.language, "cross_script_resolver", None)

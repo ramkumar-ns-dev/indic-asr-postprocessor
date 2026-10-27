@@ -1,4 +1,4 @@
-# indic-itn (v0.3.2)
+# indic-itn (v0.3.3)
 
 Inverse Text Normalization (ITN) for Multilingual Indian Languages and Indian English (Hindi, Tamil, Telugu, Kannada, Marathi, Odia, English, etc.).
 
@@ -10,10 +10,11 @@ Inverse Text Normalization (ITN) for Multilingual Indian Languages and Indian En
 
 * **Zero Context Deletion**: Operating on span-based substitutions (`text[:start] + normalized_span + text[end:]`), ensuring surrounding text before and after numeric expressions is never lost or corrupted.
 * **Language Plugin Architecture**: Decouples core normalization engine logic from language-specific vocabulary. Adding a new language (e.g. Malayalam `ml`) requires creating a language plugin directory without touching the core engine.
+* **Default-On Currency Formatting**: Automatically groups numeric currency amounts using standard Indian thousands-separator notation (`₹1,000`, `₹5,60,000`) or international notation with zero regression risk to other numeric entities.
 * **Specialized Phone Number Entity**: Phone numbers are processed as unformatted digit sequences (`9876543210`), supporting spoken native/English digits, repeated digit phrases (`double`/`triple`), optional country codes (`+91`), `plus`, and `zero`.
 * **Deterministic Entity Priority Resolution**: Candidate spans are classified and resolved in strict priority order (URL > Email > Phone > OTP > Date > Time > Currency > Decimal > Percentage > Ordinal > Number) to prevent overlapping span corruption.
 * **Code-Switching Support**: Seamlessly handles mixed Indic script and English spoken digit expressions (e.g. `"mera phone number hai nine eight seven six..."`).
-* **100% Backward Compatibility**: Full support for legacy entry points (`HindiITN`, `TeluguITN`, `KannadaITN`, `TamilITN`, `MarathiITN`, `OdiaITN`, `EnglishITN`, `IndicITN`, `Token`, `Entity`, `load_resource`).
+* **100% Backward Compatibility**: Full support for legacy entry points (`HindiITN`, `TeluguITN`, `KannadaITN`, `TamilITN`, `MarathiITN`, `OdiaITN`, `EnglishITN`, `IndicITN`, `Token`, `Entity`, `load_resource`, `format_currency_amounts`).
 
 ---
 
@@ -48,6 +49,9 @@ indic_itn.core.span_replacer (Right-to-Left Safe Substring Replacer)
       │
       ▼
 indic_itn.normalization.postprocess (Whitespace & Punctuation Cleanup)
+      │
+      ▼
+indic_itn.postprocessing.currency_formatter (Currency Amounts Grouping)
       │
       ▼
 Final Normalized Written Text
@@ -199,7 +203,36 @@ print(kn.normalize("ನನ್ನ ಬಳಿ ಐದು ನೂರು ರೂಪಾ�
 # Output: "ನನ್ನ ಬಳಿ ₹500 ಇದೆ"
 ```
 
-### 3. Debug & Entity Metadata Mode
+### 4. Currency Formatting Postprocessing (Default-On)
+
+`indic-itn` automatically formats normalized currency amounts with thousands separators (`₹1,000`, `₹5,60,000`, `$1,000,000`):
+
+```python
+from indic_itn import HindiITN, PipelineConfig, format_currency_amounts
+
+# 1. Default normalization applies Indian grouping automatically:
+itn = HindiITN()
+print(itn.normalize("मुझे एक हज़ार रुपये चाहिए।"))
+# Output: "मुझे ₹1,000 चाहिए।"
+
+print(itn.normalize("पाँच लाख साठ हजार रुपये"))
+# Output: "₹5,60,000"
+
+# 2. Standalone formatter utility:
+print(format_currency_amounts("Total balance: ₹500000"))
+# Output: "Total balance: ₹5,00,000"
+
+# International 3-digit grouping:
+print(format_currency_amounts("Total: $1000000", grouping="international"))
+# Output: "Total: $1,000,000"
+
+# 3. Explicit opt-out (unformatted raw numerals):
+itn_raw = HindiITN(config=PipelineConfig(format_currency=False))
+print(itn_raw.normalize("मुझे एक हज़ार रुपये चाहिए।"))
+# Output: "मुझे ₹1000 चाहिए।"
+```
+
+### 5. Debug & Entity Metadata Mode
 
 ```python
 from indic_itn import IndicITNEngine

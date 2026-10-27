@@ -57,6 +57,10 @@ from indic_itn.main import (
     TeluguITN,
 )
 from indic_itn.parsers import BaseParser
+from indic_itn.postprocessing import (
+    CurrencyFormatter,
+    format_currency_amounts,
+)
 from indic_itn.tokenizer import (
     EnglishTokenizer,
     HindiTokenizer,
@@ -67,13 +71,14 @@ from indic_itn.tokenizer import (
     TeluguTokenizer,
 )
 
-__version__ = "0.3.2"
+__version__ = "0.3.3"
 __all__ = [
     "BaseEntityDetector",
     "BaseParser",
     "BaseRewriter",
     "BaseTokenizer",
     "ConfigurationError",
+    "CurrencyFormatter",
     "EnglishEntityDetector",
     "EnglishITN",
     "EnglishTokenizer",
@@ -110,6 +115,7 @@ __all__ = [
     "UnsupportedLanguageError",
     "auto_normalize_text",
     "detect_language",
+    "format_currency_amounts",
     "get_language",
     "get_supported_languages",
     "list_registered_languages",

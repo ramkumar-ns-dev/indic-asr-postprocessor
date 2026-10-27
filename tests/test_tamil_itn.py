@@ -30,7 +30,7 @@ def test_tamil_itn_pipeline_integration() -> None:
 
     # Currency
     assert itn.normalize("இரண்டு நூறு ரூபாய்") == "₹200"
-    assert itn.normalize("ஐந்து லட்சம் ரூபாய்") == "₹500000"
+    assert itn.normalize("ஐந்து லட்சம் ரூபாய்") == "₹5,00,000"
 
     # Date
     assert (
@@ -120,5 +120,5 @@ def test_user_reported_realtime_examples() -> None:
     # Real-time Example 3: Currency with symbol and spoken words
     ex3 = "என் தந்தை எனக்கு ₹1000 கொடுத்தார் நான் அதில் ஐநூறு ரூபாய் சாக்லேட் வாங்கினேன்"
     res3 = itn.normalize(ex3)
-    assert "₹1000" in res3
+    assert "₹1,000" in res3
     assert "₹500" in res3

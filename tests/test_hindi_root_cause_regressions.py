@@ -117,11 +117,11 @@ def test_failure_4_postposition_ke_and_1000_protection() -> None:
 
     # Literal written digits 1000 must be preserved
     assert itn.normalize("मेरे घर 1000 लिए") == "मेरे घर 1000 लिए"
-    assert itn.normalize("₹1000") == "₹1000"
+    assert itn.normalize("₹1000") == "₹1,000"
     assert itn.normalize("1000") == "1000"
 
     # Explicit spoken thousand
-    assert itn.normalize("एक हजार रुपये") == "₹1000"
+    assert itn.normalize("एक हजार रुपये") == "₹1,000"
 
 
 # ============================================================================

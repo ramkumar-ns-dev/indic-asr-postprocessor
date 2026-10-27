@@ -8,7 +8,7 @@ def test_hindi_english_code_mixing() -> None:
     itn = HindiITN()
 
     # Currency with English words
-    assert itn.normalize("पाँच lakh rupees") == "₹500000"
+    assert itn.normalize("पाँच lakh rupees") == "₹5,00,000"
     assert itn.normalize("500 rupees") == "₹500"
     assert itn.normalize("two hundred rupees") == "₹200"
 
@@ -36,7 +36,7 @@ def test_tamil_english_code_mixing() -> None:
     # Currency
     assert itn.normalize("500 rupees") == "₹500"
     assert itn.normalize("two hundred rupees") == "₹200"
-    assert itn.normalize("ஐந்து lakh rupees") == "₹500000"
+    assert itn.normalize("ஐந்து lakh rupees") == "₹5,00,000"
 
     # Dates
     assert itn.normalize("25 December 2025") == "25 December 2025"

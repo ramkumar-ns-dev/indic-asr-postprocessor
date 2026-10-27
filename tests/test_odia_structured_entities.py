@@ -174,22 +174,22 @@ class TestOdiaCurrency:
         assert itn.normalize("ଦୁଇ ଶହ ଟଙ୍କା") == "₹200"
         assert itn.normalize("ପଚାଶ ଟଙ୍କା କୋଡ଼ିଏ ପଇସା") == "₹50.20"
         assert itn.normalize("ଏକ ଶହ ଟଙ୍କା ପଚାଶ ପଇସା") == "₹100.50"
-        assert itn.normalize("ପାଞ୍ଚ ଲକ୍ଷ ଷାଠିଏ ହଜାର ଟଙ୍କା") == "₹560000"
+        assert itn.normalize("ପାଞ୍ଚ ଲକ୍ଷ ଷାଠିଏ ହଜାର ଟଙ୍କା") == "₹5,60,000"
 
     def test_currency_with_fractional_scales(self, itn: OdiaITN) -> None:
         """Verify currency with fractional scale modifiers."""
         assert itn.normalize("ଦେଢ଼ ଶହ ଟଙ୍କା") == "₹150"
         assert itn.normalize("ସବା ଶହ ଟଙ୍କା") == "₹125"
-        assert itn.normalize("ଅଢ଼େଇ ହଜାର ଟଙ୍କା") == "₹2500"
+        assert itn.normalize("ଅଢ଼େଇ ହଜାର ଟଙ୍କା") == "₹2,500"
         assert itn.normalize("ସାଢ଼େ ପାଞ୍ଚ ଶହ ଟଙ୍କା") == "₹550"
-        assert itn.normalize("ଦେଢ଼ ଲକ୍ଷ ଟଙ୍କା") == "₹150000"
+        assert itn.normalize("ଦେଢ଼ ଲକ୍ଷ ଟଙ୍କା") == "₹1,50,000"
 
     def test_digits_and_existing_currency(self, itn: OdiaITN) -> None:
         """Verify currency with native digits and already-normalized inputs."""
         assert itn.normalize("୫୦୦ ଟଙ୍କା") == "₹500"
         assert itn.normalize("500 rupees") == "₹500"
-        assert itn.normalize("₹1000") == "₹1000"
-        assert itn.normalize("₹୧୦୦୦") == "₹1000"
+        assert itn.normalize("₹1000") == "₹1,000"
+        assert itn.normalize("₹୧୦୦୦") == "₹1,000"
         assert itn.normalize("₹50.20") == "₹50.20"
 
     def test_currency_in_sentence(self, itn: OdiaITN) -> None:
@@ -358,7 +358,7 @@ class TestOdiaPipelineFullSentencesAndMultiEntity:
     def test_cross_language_zero_regression(self) -> None:
         """Verify English, Hindi, Tamil, Telugu, and Kannada pass without deviation."""
         hi_itn = HindiITN()
-        assert hi_itn.normalize("पाँच लाख साठ हजार रुपये") == "₹560000"
+        assert hi_itn.normalize("पाँच लाख साठ हजार रुपये") == "₹5,60,000"
         assert hi_itn.normalize("डेढ़ घंटे") == "1:30 घंटे"
         assert hi_itn.normalize("पच्चीस प्रतिशत") == "25%"
 

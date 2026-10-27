@@ -304,7 +304,7 @@ def test_telugu_cross_entity_preservation() -> None:
     )
 
     # Currency
-    assert itn.normalize("ఐదు లక్షల అరవై వేల రూపాయలు") == "₹560000"
+    assert itn.normalize("ఐదు లక్షల అరవై వేల రూపాయలు") == "₹5,60,000"
     assert itn.normalize("రెండు వందల రూపాయలు") == "₹200"
 
     # Ordinals

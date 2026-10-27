@@ -156,7 +156,7 @@ class TestKannadaNativeNumberPreservation:
         assert itn.normalize("ಎರಡು ಕೋಟಿ ಐದು ಲಕ್ಷ ಹತ್ತು ಸಾವಿರ") == "20510000"
         assert itn.normalize("ಐವತ್ತು ಆರು") == "56"
         assert itn.normalize("ಎರಡು ನೂರು ರೂಪಾಯಿ") == "₹200"
-        assert itn.normalize("ಐದು ಲಕ್ಷ ರೂಪಾಯಿ") == "₹500000"
+        assert itn.normalize("ಐದು ಲಕ್ಷ ರೂಪಾಯಿ") == "₹5,00,000"
 
     def test_native_kannada_spoken_years(self, itn: KannadaITN) -> None:
         """Verify spoken years with scale bases normalize additively rather than concatenating."""
