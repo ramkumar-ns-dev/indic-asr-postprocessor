@@ -513,7 +513,7 @@ class IndicEntityDetector:
                     i += 5
                     continue
 
-            # 5. Existing Time: e.g. "5:30", "05:30", "5:30 PM", "17:30"
+            # 5. Existing Time: e.g. "5:30", "05:30", "5:30 PM", "17:30", "10:10:00", "10:10:00 AM"
             if (
                 i + 2 < n
                 and self._is_ascii_digits(tokens[i].text)
@@ -521,8 +521,14 @@ class IndicEntityDetector:
                 and self._is_ascii_digits(tokens[i + 2].text)
             ):
                 end_t = i + 3
-                if i + 3 < n and tokens[i + 3].text.lower() in ("am", "pm"):
-                    end_t = i + 4
+                if (
+                    end_t + 1 < n
+                    and tokens[end_t].text == ":"
+                    and self._is_ascii_digits(tokens[end_t + 1].text)
+                ):
+                    end_t += 2
+                if end_t < n and tokens[end_t].text.lower() in ("am", "pm"):
+                    end_t += 1
                 if self.config.preserve_times and self.config.preserve_existing_numbers:
                     spans.append(
                         self._make_span(tokens, i, end_t, "time", is_protected=True)

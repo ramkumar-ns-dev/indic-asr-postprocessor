@@ -430,16 +430,23 @@ class IndicEntityDetector(BaseEntityDetector):
                 and tokens[i + 1].text == ":"
                 and tokens[i + 2].text.isdigit()
             ):
-                joined_time = "".join([t.text for t in tokens[i : i + 3]])
-                if i + 3 < n and tokens[i + 3].text.lower() in ("am", "pm"):
-                    joined_time_am_pm = f"{joined_time} {tokens[i + 3].text.lower()}"
+                end_idx = i + 3
+                if (
+                    end_idx + 1 < n
+                    and tokens[end_idx].text == ":"
+                    and tokens[end_idx + 1].text.isdigit()
+                ):
+                    end_idx += 2
+                joined_time = "".join([t.text for t in tokens[i:end_idx]])
+                if end_idx < n and tokens[end_idx].text.lower() in ("am", "pm"):
+                    joined_time_am_pm = f"{joined_time} {tokens[end_idx].text.lower()}"
                     if self._numeric_time_pattern.match(joined_time_am_pm):
-                        entities.append(make_entity(i, i + 4, "time"))
-                        i += 4
+                        entities.append(make_entity(i, end_idx + 1, "time"))
+                        i = end_idx + 1
                         continue
                 if self._numeric_time_pattern.match(joined_time):
-                    entities.append(make_entity(i, i + 3, "time"))
-                    i += 3
+                    entities.append(make_entity(i, end_idx, "time"))
+                    i = end_idx
                     continue
 
             # Check for Telugu "పావు తక్కువ" [NumSequence]
