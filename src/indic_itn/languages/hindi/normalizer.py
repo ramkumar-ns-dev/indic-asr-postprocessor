@@ -44,6 +44,23 @@ HINDI_SCALES: dict[str, int] = {
     "billion": 1000000000,
 }
 
+DEV_WORD_CHAR = r"[\u0900-\u0963\u0966-\u097F\w]"
+
+HINDI_INDEF_PRONOUNS = r"(?:मैं|मै|वह|यह|तू|तुम|आप)"
+HINDI_INDEF_NOUNS = (
+    r"(?:लड़की|लड़का|महिला|पुरुष|औरत|आदमी|छात्रा|छात्र|"
+    r"शिक्षिका|शिक्षक|अध्यापिका|अध्यापक|बच्चा|बच्ची|इंसान|व्यक्ति|डॉक्टर)"
+)
+HINDI_INDEF_COPULA = r"(?:हूँ|हूं|है|हैं|हो|था|थी|थे|थीं)"
+
+HINDI_INDEF_PREPROCESS_PAT = re.compile(
+    rf"(?<!{DEV_WORD_CHAR})({HINDI_INDEF_PRONOUNS}(?:\s+(?:भी|तो))?)\s+(?:[1१]|एक)\s+({HINDI_INDEF_NOUNS})\s+(?:(नहीं)\s+)?({HINDI_INDEF_COPULA})(?!{DEV_WORD_CHAR})"
+)
+
+HINDI_INDEF_POSTPROCESS_PAT = re.compile(
+    rf"(?<!{DEV_WORD_CHAR})({HINDI_INDEF_PRONOUNS}(?:\s+(?:भी|तो))?)\s+(?:[1१])\s+({HINDI_INDEF_NOUNS})\s+(?:(नहीं)\s+)?({HINDI_INDEF_COPULA})(?!{DEV_WORD_CHAR})"
+)
+
 
 class HindiLanguage(BaseLanguage):
     """Hindi language plugin for Devanagari script and spoken Hindi."""
@@ -51,6 +68,53 @@ class HindiLanguage(BaseLanguage):
     def __init__(self) -> None:
         """Initialize Hindi language plugin."""
         super().__init__(lang_code="hi")
+
+    def preprocess(self, text: str) -> str:
+        """Preprocess Hindi text before entity detection and tokenization.
+
+        Protects Hindi indefinite article 'एक' / '1' preceding feminine or masculine
+        singular nouns in copular identification contexts (e.g. 'मैं 1 लड़की हूँ' or
+        'मैं एक लड़की हूँ') using a sentinel token so that it is not converted into
+        an isolated numeral, which would cause downstream English translation to emit
+        redundant numeric articles ('a 1 girl').
+        """
+        if not text:
+            return text
+
+        def _repl_indef_article(m: re.Match[str]) -> str:
+            pronoun = m.group(1)
+            noun = m.group(2)
+            negation = f" {m.group(3)}" if m.group(3) else ""
+            copula = m.group(4)
+            return f"{pronoun} __HINDI_INDEF_ARTICLE__ {noun}{negation} {copula}"
+
+        return HINDI_INDEF_PREPROCESS_PAT.sub(_repl_indef_article, text)
+
+    def postprocess(self, text: str) -> str:
+        """Postprocess Hindi text after entity normalization.
+
+        Restores the protected Hindi indefinite article placeholder '__HINDI_INDEF_ARTICLE__'
+        to 'एक', and corrects any lingering '1' in copular indefinite article constructions
+        to 'एक'. This ensures 'मैं 1 लड़की हूँ।' produces 'मैं एक लड़की हूँ।', which
+        translates cleanly to 'I am a girl.' in English without 'a 1 girl'.
+        """
+        if not text:
+            return text
+
+        # 1. Restore protected indefinite article placeholder
+        text = text.replace("__HINDI_INDEF_ARTICLE__", "एक")
+
+        # 2. Defensive check for any lingering numeric '1' in copular indefinite article context
+        def _repl_lingering_indef(m: re.Match[str]) -> str:
+            pronoun = m.group(1)
+            noun = m.group(2)
+            negation = f" {m.group(3)}" if m.group(3) else ""
+            copula = m.group(4)
+            return f"{pronoun} एक {noun}{negation} {copula}"
+
+        text = HINDI_INDEF_POSTPROCESS_PAT.sub(_repl_lingering_indef, text)
+
+        return text
 
     def is_fractional_token(self, token: str) -> bool:
         """Check if a token represents a Hindi fractional word or modifier."""
