@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.4] - 2026-10-31
+
+### Added
+- **Tamil (`ta`) ITN Hardening**:
+  - Comprehensive coverage for spoken Tamil cardinal and ordinal numbers, including pure Tamil script, phonetic English words, and mixed-script forms.
+  - Spoken year, date, percentage, and time normalizations with robust handling for negative numbers and ambiguous boundary conditions.
+  - Added dedicated test suites: `test_tamil_comprehensive_number_normalization.py`, `test_tamil_dates_years_time_regressions.py`, `test_tamil_english_phonetic_numbers.py`, `test_tamil_mixed_script_numbers.py`, and `test_tamil_negative_and_ambiguity_cases.py`.
+- **Kannada (`kn`) Targeted ITN Normalization & Hardening**:
+  - Added support for orthographic fraction base variants ending in `ವರೇ` (e.g., `ಒಂದೂವರೇ`, `ಎರಡೂವರೇ`).
+  - Added grammatical case suffix parsing (`ರಲ್ಲಿ`, `ದಲ್ಲಿ`, `ನೇ`, `ರ`, `ಕ್ಕೆ`, `ಗೆ`) for numeric and year tokens.
+  - Handled spoken four-digit century year forms (e.g., `1000 ಒಂಬೈನೂರ...` -> `19XX`, `ಹತ್ತೊಂಬೈನೂರು` -> `1900`).
+  - Standardized canonical unit abbreviations (`km`, `kg`, `g`, `L`, `m`, `cm`).
+  - Added regression test suite `test_kannada_targeted_itn_regressions.py`.
+
+### Fixed
+- **Hindi (`hi`) Indefinite Article Normalization**:
+  - Preserved Hindi indefinite article 'एक' before count/non-count nouns (e.g., "एक समस्या", "एक किताब") to prevent spurious numeric conversion to '1'.
+  - Added regression test suite `test_hindi_indefinite_article_regression.py`.
+
 ## [0.3.3] - 2026-10-27
 
 ### Added
