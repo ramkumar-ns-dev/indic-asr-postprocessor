@@ -86,6 +86,32 @@ class DateParser(BaseParser):
 
         # Scenario 2: Month is followed by Day (e.g. డిసెంబర్ ఇరవై ఐదు)
         if right_tokens:
+            if getattr(self, "lang", "") == "ta" and len(right_tokens) >= 2:
+                for split in range(1, len(right_tokens)):
+                    d_tokens = right_tokens[:split]
+                    y_tokens = right_tokens[split:]
+                    d_str = " ".join(d_tokens)
+                    day_num = self._number_parser.parse(
+                        Entity(d_str, "number", 0, len(d_str))
+                    )
+                    if day_num == "0":
+                        from indic_itn.core.registry import get_language
+
+                        day_val = get_language(self.lang).parse_ordinal_to_int(d_str)
+                        if day_val is not None and day_val > 0:
+                            day_num = str(day_val)
+                    if day_num and day_num.isdigit() and 1 <= int(day_num) <= 31:
+                        y_str = " ".join(y_tokens)
+                        year_num = self._number_parser.parse(
+                            Entity(y_str, "number", 0, len(y_str))
+                        )
+                        if (
+                            year_num
+                            and year_num.isdigit()
+                            and 100 <= int(year_num) <= 9999
+                        ):
+                            return f"{month_word} {day_num} {year_num}"
+
             day_str = " ".join(right_tokens)
             day_num = self._number_parser.parse(
                 Entity(day_str, "number", 0, len(day_str))
