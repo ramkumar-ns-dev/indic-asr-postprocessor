@@ -206,15 +206,111 @@ class OdiaLanguage(BaseLanguage):
 
         return None
 
+    def parse_spoken_year(self, tokens: list[str]) -> int | None:
+        """Parse colloquial spoken years into four-digit years (1900-2099).
+
+        Handles:
+            - 1000 + 900 ASR century forms: ['1000', 'ନଅ', 'ଶହ', 'ସତଚାଳିଶ'] -> 1947
+            - 2000 + decade/unit: ['2000', 'ଛବିଶ'] -> 2026, ['ଦୁଇ ହଜାର', 'ଚାରି'] -> 2004
+            - Spoken English years in Odia: ['ନାଇନଟିନ', 'ନାଇଣ୍ଟି', 'ଏଇଟ'] -> 1998
+            - Tens century pairs: ['ଟ୍ୱେଣ୍ଟି', 'ଟ୍ୱେଣ୍ଟି', 'ସିକ୍ସ'] -> 2026, ['ଟ୍ୱେଣ୍ଟି', 'ଟେନ'] -> 2010
+        """
+        clean = [t for t in tokens if t.lower() not in {"and", "ଏଣ୍ଡ"}]
+        if not clean:
+            return None
+
+        # 1. Spoken 1000 + 900 patterns: e.g. ['1000', 'ନଅ', 'ଶହ', 'ସତଚାଳିଶ'] -> 1947
+        if len(clean) >= 2:
+            if clean[0] in ("1000", "୧୦୦୦", "ଏକ ହଜାର", "ହଜାର", "ହଜାରେ"):
+                if len(clean) >= 3 and clean[1] == "ନଅ" and clean[2] in ("ଶହ", "ଶହେ"):
+                    if len(clean) == 3:
+                        return 1900
+                    rest = super().parse_number_tokens(clean[3:])
+                    if isinstance(rest, int) and 0 <= rest <= 99:
+                        return 1900 + rest
+                elif clean[1] in ("900", "୯୦୦", "ନଅଶହ", "ନଅଶହେ"):
+                    if len(clean) == 2:
+                        return 1900
+                    rest = super().parse_number_tokens(clean[2:])
+                    if isinstance(rest, int) and 0 <= rest <= 99:
+                        return 1900 + rest
+
+        # 2. Spoken 2000 + rest: e.g. ['2000', 'ଛବିଶ'] -> 2026, ['ଦୁଇ ହଜାର', 'ଚାରି'] -> 2004
+        if len(clean) >= 2:
+            if clean[0] in (
+                "2000",
+                "୨୦୦୦",
+                "ଦୁଇ ହଜାର",
+                "ଦୁଇହଜାର",
+                "ଟୁ ଥାଉଜେଣ୍ଡ",
+                "ଟୁ ଥାଉଜାଣ୍ଡ",
+            ):
+                rest = super().parse_number_tokens(clean[1:])
+                if isinstance(rest, int) and 1 <= rest <= 99:
+                    return 2000 + rest
+            if (
+                len(clean) >= 3
+                and clean[0] in ("ଦୁଇ", "ଟୁ")
+                and clean[1]
+                in (
+                    "ହଜାର",
+                    "ହଜାରେ",
+                    "ଥାଉଜେଣ୍ଡ",
+                    "ଥାଉଜାଣ୍ଡ",
+                )
+            ):
+                rest = super().parse_number_tokens(clean[2:])
+                if isinstance(rest, int) and 1 <= rest <= 99:
+                    return 2000 + rest
+
+        # 3. Two thousand X: e.g. ['two', 'thousand', 'four'] / ['ଟୁ', 'ଥାଉଜେଣ୍ଡ', 'ଫୋର'] -> 2004
+        if (
+            len(clean) >= 3
+            and clean[0].lower() in ("two", "ଟୁ")
+            and clean[1].lower() in ("thousand", "ଥାଉଜେଣ୍ଡ", "ଥାଉଜାଣ୍ଡ")
+        ):
+            rest = super().parse_number_tokens(clean[2:])
+            if isinstance(rest, int) and 1 <= rest <= 99:
+                return 2000 + rest
+
+        # 4. Spoken century pairs in Odia or English-phonetic:
+        # e.g. ['ନାଇନଟିନ', 'ନାଇଣ୍ଟି', 'ଏଇଟ'] -> 1998, ['ଟ୍ୱେଣ୍ଟି', 'ଟ୍ୱେଣ୍ଟି', 'ସିକ୍ସ'] -> 2026
+        # e.g. ['ଟ୍ୱେଣ୍ଟି', 'ଟ୍ୱେଣ୍ଟି'] -> 2020, ['ଟ୍ୱେଣ୍ଟି', 'ଟେନ'] -> 2010
+        if len(clean) >= 2:
+            c_val = self.parse_word_to_int(clean[0])
+            if c_val in (19, 20):
+                if len(clean) == 3 and clean[1] in (
+                    "zero",
+                    "ଜିରୋ",
+                    "ଶୂନ",
+                    "ଓ",
+                    "oh",
+                    "0",
+                    "୦",
+                ):
+                    d_val = self.parse_word_to_int(clean[2])
+                    if d_val is not None and 0 <= d_val <= 9:
+                        return c_val * 100 + d_val
+                rest_val = super().parse_number_tokens(clean[1:])
+                if isinstance(rest_val, int) and 10 <= rest_val <= 99:
+                    return c_val * 100 + rest_val
+
+        return None
+
     def parse_number_tokens(self, tokens: list[str]) -> Any:
         """Parse a list of spoken number/fraction tokens into an int or float."""
         if not tokens:
             return 0
 
-        # First check if this is an Odia fractional expression
+        # 1. First check if this is an Odia fractional expression
         frac_res = self.parse_fractional_expression(tokens)
         if frac_res is not None:
             return frac_res
+
+        # 2. Check for spoken four-digit years
+        year_res = self.parse_spoken_year(tokens)
+        if year_res is not None:
+            return year_res
 
         # Standard integer parse
         return super().parse_number_tokens(tokens)
@@ -223,6 +319,10 @@ class OdiaLanguage(BaseLanguage):
         """Preprocess Odia text before entity detection and tokenization.
 
         Handles:
+            - Native script digits with attached grammatical suffixes (e.g. '୧୯୪୭ରେ' -> '1947ରେ')
+            - Spoken number words with attached grammatical suffixes (e.g. 'ଉଣାଇଶ ଶହ ସତଚାଳିଶରେ' -> '1947ରେ')
+            - English number connector 'and' / 'ଏଣ୍ଡ' between numbers:
+              ('100 and 57' -> '157', '5,500 and 54' -> '5,554', 'ୱାନ ହଣ୍ଡ୍ରେଡ ଏଣ୍ଡ ଫାଇଭ' -> '105')
             - Standalone half-hour and quarter-hour clock times ending with '-ଟା':
               'ଦେଢ଼ଟା' / 'ଦେଢଟା' -> 'ଦେଢ଼ ବାଜିଛି'
               'ଅଢ଼େଇଟା' / 'ଅଢେଇଟା' -> 'ଅଢ଼େଇ ବାଜିଛି'
@@ -231,15 +331,119 @@ class OdiaLanguage(BaseLanguage):
               'ପୌଣେ ଛଅଟା' -> 'ପୌଣେ ଛଅ ବାଜିଛି'
             - Clock time with classifier '-ଟା' before time verbs (ବାଜି, ବାଜିକି, ବାଜିଲା, ବାଜିଛି):
               'ପାଞ୍ଚଟା ବାଜି ତିରିଶ ମିନିଟ' -> 'ପାଞ୍ଚ ବାଜି ତିରିଶ ମିନିଟ'
-            - Ranges with postposition '-ରୁ' between numeric endpoints:
+            - Ranges with postposition '-ରୁ' between numeric endpoints (validated against prose):
               'ପାଞ୍ଚରୁ ଦଶ' -> 'ପାଞ୍ଚ ରୁ ଦଶ'
               '୫ରୁ ୧୦' -> '୫ ରୁ ୧୦'
+            - Phone/OTP pause comma cleaning with context.
         """
         if not text:
             return text
 
         boundary_pre = r"(?<![\u0b00-\u0b7f\w])"
         boundary_post = r"(?![\u0b00-\u0b7f\w])"
+
+        # 0a. Convert native digits with attached grammatical suffix (ରେ|ର|କୁ)
+        def _repl_script_digits_suf(m: re.Match[str]) -> str:
+            d_part = m.group(1)
+            suf = m.group(2)
+            arabic_d = "".join(self.script_digits.get(ch, ch) for ch in d_part)
+            return f"{arabic_d}{suf}"
+
+        text = re.sub(
+            boundary_pre + r"([0-9\u0b66-\u0b6f]+)(ରେ|ର|କୁ)" + boundary_post,
+            _repl_script_digits_suf,
+            text,
+        )
+
+        # 0b. Detach spoken number words ending with locative/genitive suffix (ରେ|ର|କୁ)
+        def _repl_num_word_suf(m: re.Match[str]) -> str:
+            tok = m.group(1)
+            if (
+                tok in self._numbers_map
+                or tok.lower() in self._numbers_map
+                or tok in ODIA_FRACTION_BASES
+                or tok in ODIA_FRACTION_MODIFIERS
+            ):
+                return tok
+            for s in ("ରେ", "କୁ", "ର"):
+                if tok.endswith(s):
+                    stem = tok[: -len(s)]
+                    if (
+                        self.is_num_token(stem)
+                        or self.parse_word_to_int(stem) is not None
+                        or stem in ODIA_FRACTION_BASES
+                        or stem in ODIA_FRACTION_MODIFIERS
+                    ):
+                        return f"{stem} __ODIA_SUF_{s}__"
+            return tok
+
+        text = re.sub(
+            boundary_pre + r"([\u0b00-\u0b7f\w]+?)(?=[\s,.]|$)",
+            _repl_num_word_suf,
+            text,
+        )
+
+        # 0c. English connector "and" / "ଏଣ୍ଡ" between numbers
+        # Normalize English hyphenated numbers (fifty-seven -> fifty seven)
+        text = re.sub(
+            r"(?i)\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(one|two|three|four|five|six|seven|eight|nine)\b",
+            r"\1 \2",
+            text,
+        )
+
+        # Digits + and/ଏଣ୍ଡ + digits: e.g. 100 and 57 -> 157, 5,500 and 54 -> 5,554
+        def _repl_digit_and(m: re.Match[str]) -> str:
+            raw_l = m.group(1)
+            raw_r = m.group(2)
+            clean_l = "".join(
+                self.script_digits.get(ch, ch) for ch in raw_l.replace(",", "")
+            )
+            clean_r = "".join(
+                self.script_digits.get(ch, ch) for ch in raw_r.replace(",", "")
+            )
+            if clean_l.isdigit() and clean_r.isdigit():
+                val_l = int(clean_l)
+                val_r = int(clean_r)
+                if (val_l >= 100 and val_l % 100 == 0 and 1 <= val_r < 100) or (
+                    val_l >= 1000 and val_l % 1000 == 0 and 1 <= val_r < 1000
+                ):
+                    res = val_l + val_r
+                    if "," in raw_l:
+                        s = str(res)
+                        if len(s) > 3:
+                            return s[:-3] + "," + s[-3:]
+                    return str(res)
+            return m.group(0)
+
+        pat_digits = (
+            boundary_pre
+            + r"([0-9\u0b66-\u0b6f,]+)\s+(?:and|ଏଣ୍ଡ)\s+([0-9\u0b66-\u0b6f]+)"
+            + boundary_post
+        )
+        text = re.sub(pat_digits, _repl_digit_and, text)
+
+        # Words + and/ଏଣ୍ଡ + words: e.g. one hundred and five -> one hundred five
+        scale_words = (
+            r"(?:one\s+hundred|one\s+thousand|two\s+hundred|two\s+thousand|hundred|thousand|"
+            r"ୱାନ\s+ହଣ୍ଡ୍ରେଡ|ୱାନ\s+ଥାଉଜେଣ୍ଡ|ୱାନ\s+ଥାଉଜାଣ୍ଡ|ଟୁ\s+ହଣ୍ଡ୍ରେଡ|ଟୁ\s+ଥାଉଜେଣ୍ଡ|"
+            r"ହଣ୍ଡ୍ରେଡ|ଥାଉଜେଣ୍ଡ|ଶହ|ଶହେ|ହଜାର|ହଜାରେ)"
+        )
+
+        def _repl_word_and(m: re.Match[str]) -> str:
+            scale_part = m.group(1)
+            rest_part = m.group(2)
+            rest_tokens = rest_part.strip().split()
+            val_r = super(OdiaLanguage, self).parse_number_tokens(rest_tokens)
+            if isinstance(val_r, int) and 1 <= val_r < 100:
+                return f"{scale_part} {rest_part}"
+            return m.group(0)
+
+        pat_words = (
+            boundary_pre
+            + rf"({scale_words})\s+(?:and|ଏଣ୍ଡ)\s+([A-Za-z\u0b00-\u0b7f-]+(?:\s+[A-Za-z\u0b00-\u0b7f-]+){{0,2}})"
+            + boundary_post
+        )
+        text = re.sub(pat_words, _repl_word_and, text, flags=re.IGNORECASE)
 
         # 1. Half-hour / quarter-hour clock times with -ଟା
         text = re.sub(
@@ -269,12 +473,29 @@ class OdiaLanguage(BaseLanguage):
             text,
         )
 
-        # 3. Numeric ranges: number + -ରୁ + number
+        # 3. Numeric ranges: number + -ରୁ + number (validated endpoints to protect prose)
+        def _repl_range(m: re.Match[str]) -> str:
+            w1 = m.group(1).strip()
+            w2 = m.group(2).strip()
+            is_w1_num = bool(
+                re.fullmatch(r"[0-9\u0b66-\u0b6f]+", w1)
+                or self.is_num_token(w1)
+                or self.parse_word_to_int(w1) is not None
+            )
+            is_w2_num = bool(
+                re.fullmatch(r"[0-9\u0b66-\u0b6f]+", w2)
+                or self.is_num_token(w2)
+                or self.parse_word_to_int(w2) is not None
+            )
+            if is_w1_num and is_w2_num:
+                return f"{w1} ରୁ {w2}"
+            return m.group(0)
+
         text = re.sub(
             boundary_pre
             + r"([0-9\u0b66-\u0b6f]+|[\u0b00-\u0b7f\w]+?)ରୁ\s+([0-9\u0b66-\u0b6f]+|[\u0b00-\u0b7f\w]+)"
             + boundary_post,
-            r"\1 ରୁ \2",
+            _repl_range,
             text,
         )
 
@@ -320,12 +541,16 @@ class OdiaLanguage(BaseLanguage):
         return text
 
     def postprocess(self, text: str) -> str:
-        """Postprocess Odia text for canonical units, temperatures, and spacing.
+        """Postprocess Odia text for canonical units, temperatures, suffixes, and spacing.
 
         Handles:
+            - Re-attaching Odia grammatical suffixes to normalized numerals:
+              '1947 __ODIA_SUF_ରେ__' -> '1947ରେ'
             - Canonical unit abbreviation:
-              '1 kilometer' / '1 km', '5 କିଲୋମିଟର' -> '5 km'
-              '5 କିଲୋଗ୍ରାମ' -> '5 kg'
+              '1 kilometer' / '1 km', '5 କିଲୋମିଟର' -> '5 km', '1 kିlometer' -> '1 km'
+              '5 କିଲୋଗ୍ରାମ' -> '5 kg', '2 kିlogram' -> '2 kg'
+              '500 grams' / '୫୦୦ ଗ୍ରାମ' -> '500 g' (protecting 'ଗ୍ରାମ ପଞ୍ଚାୟତ')
+              '1 liter' -> '1 L', '2.5 liters' -> '2.5 L'
               '10 ମିଟର' -> '10 m'
               '20 ସେଣ୍ଟିମିଟର' -> '20 cm'
               '10 ମିଲିମିଟର' -> '10 mm'
@@ -335,7 +560,15 @@ class OdiaLanguage(BaseLanguage):
         if not text:
             return text
 
-        # 1. Canonical unit abbreviations for kilometers, kilograms, meters, centimeters, millimeters
+        # 0. Re-attach protected grammatical suffixes
+        text = re.sub(r"(\d+)\s*__ODIA_SUF_ରେ__", r"\1ରେ", text)
+        text = re.sub(r"(\d+)\s*__ODIA_SUF_ର__", r"\1ର", text)
+        text = re.sub(r"(\d+)\s*__ODIA_SUF_କୁ__", r"\1କୁ", text)
+        text = text.replace("__ODIA_SUF_ରେ__", "ରେ")
+        text = text.replace("__ODIA_SUF_ର__", "ର")
+        text = text.replace("__ODIA_SUF_କୁ__", "କୁ")
+
+        # 1. Canonical unit abbreviations for kilometers, kilograms, grams, liters, meters, centimeters, millimeters
         text = re.sub(
             r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:k[\u0b00-\u0b7fi]lometers?|kilometers?|kilometres?|କିଲୋମିଟର|କିଲୋମିଟର୍|କିମି)(?!\w)",
             r"\1 km",
@@ -343,8 +576,20 @@ class OdiaLanguage(BaseLanguage):
             flags=re.IGNORECASE,
         )
         text = re.sub(
-            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:kilograms?|କିଲୋଗ୍ରାମ|କିଲୋଗ୍ରାମ୍|କେଜି)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:k[\u0b00-\u0b7fi]lograms?|kilograms?|kilogrammes?|କିଲୋଗ୍ରାମ|କିଲୋଗ୍ରାମ୍|କେଜି)(?!\w)",
             r"\1 kg",
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:grams?|gm|gms|ଗ୍ରାମ୍|ଗ୍ରାମ)(?!\s*ପଞ୍ଚାୟତ)(?![A-Za-z\u0b00-\u0b7f])",
+            r"\1 g",
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:liters?|litres?)(?![A-Za-z\u0b00-\u0b7f])",
+            r"\1 L",
             text,
             flags=re.IGNORECASE,
         )
