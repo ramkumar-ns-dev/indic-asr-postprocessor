@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.5] - 2026-11-04
+
+### Added
+- **Marathi (`mr`) Comprehensive ITN Audit & Targeted Production Hardening**:
+  - Full support for compound fraction expressions without space (`साडेतीन` -> `3.5`, `साडेचार` -> `4.5`, `सव्वादोन` -> `2.25`, `पावणेचार` -> `3.75`) and their interaction with scales (`साडेतीन हजार` -> `3500`, `साडेतीन हजार रुपये` -> `₹3,500`), clock times (`साडेतीन वाजता` -> `3:30`), and durations (`साडेतीन तास` -> `3:30 तास`).
+  - Standardized canonical unit abbreviations for grams (`500 grams` / `५०० ग्रॅम` / `५०० ग्राम` -> `500 g`), liters (`1 liter` -> `1 L`), and mixed-script ASR artifacts (`1 kिlometer` -> `1 km`, `2 kिlogram` -> `2 kg`), with negative lookahead protecting Marathi `ग्राम` in words like `ग्रामपंचायत`, `ग्रामसेवक`, and `ग्रामसभा`.
+  - Added spoken four-digit year normalization (1900–2099) for hybrid millennium ASR forms (`1000 नऊशे सत्तेचाळीस` -> `1947`), spoken English century pairs in Devanagari (`नाइन्टीन नाइंटी एट` -> `1998`, `ट्वेंटी ट्वेंटी सिक्स` -> `2026`), and bound grammatical suffixes on years and numbers (`१९४७मध्ये` -> `1947 मध्ये`, `१९४७साली` -> `1947 साली`, `२०२६मध्ये` -> `2026 मध्ये`).
+  - Added support for unspaced range connector `ते` (`५ते१०` -> `5 ते 10`, `1ते2` -> `1 ते 2`) and inflected number stems with ablative `-पासून` and terminative `-पर्यंत` (`एकापासून दोनपर्यंत` -> `1 पासून 2 पर्यंत`, `दोनपासून पाचपर्यंत` -> `2 पासून 5 पर्यंत`).
+  - Added phonetic negative loanwords (`नेगेटिव्ह`, `नेगेटिव`, `निगेटिव्ह`, `निगेटिव`) and cleaned temperature suffix artifacts (`अंशe`).
+  - Handled English "and" / `अँड` numeric connector composition (`100 and 57` -> `157`, `5,500 and 54` -> `5,554`, `वन हंड्रेड अँड फाइव्ह` -> `105`).
+  - Added dedicated comprehensive test suite: `tests/test_marathi_comprehensive_itn_hardening.py` (297 tests).
+- **Odia (`or`) Comprehensive ITN Audit & Targeted Production Hardening**:
+  - Standardized canonical unit abbreviations for grams (`୫୦୦ ଗ୍ରାମ` -> `500 g`) and liters (`୧ ଲିଟର` -> `1 L`), with safeguards protecting `ଗ୍ରାମ ପଞ୍ଚାୟତ`.
+  - Added spoken year recognition for hybrid millennium sequences (`1000 ନଅ ଶହ ସତଚାଳିଶ` -> `1947`), English century pairs (`ନାଇନଟିନ ନାଇଣ୍ଟି ଏଇଟ` -> `1998`), and bound grammatical suffixes (`୧୯୪୭ରେ` -> `1947ରେ`).
+  - Fixed range postposition `-ରୁ` detachment with strict two-sided numeric endpoint validation to protect ordinary Odia prose (`କଟକରୁ ଭୁବନେଶ୍ୱର`, `ଘରୁ ବାହାରିଲେ`).
+  - Added negative loanword indicators (`ନେଗେଟିଭ`, `ନେଗେଟିଭ୍`).
+  - Handled English connector "and" / `ଏଣ୍ଡ` composition (`100 and 57` -> `157`, `୫,୫୦୦ and ୫୪` -> `5,554`).
+  - Added dedicated comprehensive test suite: `tests/test_odia_comprehensive_itn_hardening.py`.
+
 ## [0.3.4] - 2026-10-31
 
 ### Added
