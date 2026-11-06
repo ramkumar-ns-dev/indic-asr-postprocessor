@@ -1,6 +1,6 @@
 """Integration tests for native script digits across all Indic language ITN pipelines."""
 
-from indic_itn import HindiITN, KannadaITN, TamilITN, TeluguITN
+from indic_itn import HindiITN, KannadaITN, PunjabiITN, TamilITN, TeluguITN
 
 
 def test_hindi_native_digits() -> None:
@@ -45,3 +45,14 @@ def test_tamil_native_digits() -> None:
     assert itn.normalize("௨௫ டிசம்பர் ௨௦௨௫") == "25 டிசம்பர் 2025"
     assert itn.normalize("௯.௫") == "9.5"
     assert itn.normalize("௨௫%") == "25%"
+
+
+def test_punjabi_native_digits() -> None:
+    """Test PunjabiITN with Gurmukhi script digits (੦-੯)."""
+    itn = PunjabiITN()
+
+    assert itn.normalize("ਜਮਾਤ ੨") == "ਜਮਾਤ 2"
+    assert itn.normalize("੫੦੦ ਰੁਪਏ") == "₹500"
+    assert itn.normalize("੨੫ ਦਸੰਬਰ ੨੦੨੫") == "25 ਦਸੰਬਰ 2025"
+    assert itn.normalize("੯.੫") == "9.5"
+    assert itn.normalize("੨੫%") == "25%"

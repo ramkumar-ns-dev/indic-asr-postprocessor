@@ -45,7 +45,7 @@ class OrdinalEntityHandler(BaseEntityHandler):
         )
 
         if (
-            lang.lang_code in ("ta", "te", "kn", "hi", "or", "mr")
+            lang.lang_code in ("ta", "te", "kn", "hi", "or", "mr", "pa")
             and not is_english_tok
         ):
             return str(val)

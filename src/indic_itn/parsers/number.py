@@ -180,3 +180,11 @@ class MarathiNumberParser(NumberParser):
     def __init__(self) -> None:
         """Initializes MarathiNumberParser."""
         super().__init__(lang="mr")
+
+
+class PunjabiNumberParser(NumberParser):
+    """Punjabi-specific number parser."""
+
+    def __init__(self) -> None:
+        """Initializes PunjabiNumberParser."""
+        super().__init__(lang="pa")

@@ -767,3 +767,11 @@ class MarathiEntityDetector(IndicEntityDetector):
     def __init__(self) -> None:
         """Initializes MarathiEntityDetector."""
         super().__init__(lang="mr")
+
+
+class PunjabiEntityDetector(IndicEntityDetector):
+    """Gurmukhi-script-aware entity detector for Punjabi ITN."""
+
+    def __init__(self) -> None:
+        """Initializes PunjabiEntityDetector."""
+        super().__init__(lang="pa")

@@ -154,3 +154,11 @@ class MarathiDecimalParser(DecimalParser):
     def __init__(self) -> None:
         """Initializes MarathiDecimalParser."""
         super().__init__(lang="mr")
+
+
+class PunjabiDecimalParser(DecimalParser):
+    """Punjabi-specific decimal parser."""
+
+    def __init__(self) -> None:
+        """Initializes PunjabiDecimalParser."""
+        super().__init__(lang="pa")

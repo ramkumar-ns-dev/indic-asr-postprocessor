@@ -173,3 +173,11 @@ class MarathiDateParser(DateParser):
     def __init__(self) -> None:
         """Initializes MarathiDateParser."""
         super().__init__(lang="mr")
+
+
+class PunjabiDateParser(DateParser):
+    """Punjabi-specific date parser."""
+
+    def __init__(self) -> None:
+        """Initializes PunjabiDateParser."""
+        super().__init__(lang="pa")

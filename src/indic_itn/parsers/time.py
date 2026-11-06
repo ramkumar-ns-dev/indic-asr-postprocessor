@@ -202,9 +202,9 @@ class TimeParser(BaseParser):
             hour = 0
             minute = self._modifiers[modifier]
 
-            if modifier in ("डेढ़", "डेढ़", "డేఢ్"):
+            if modifier in ("डेढ़", "डेढ़", "డేఢ్", "ਦੇଢ଼", "ਦੇଢ", "दीड", "ਡੇਢ", "ਡੇਢ਼"):
                 hour = 1
-            elif modifier in ("ढाई", "ఢాయ్"):
+            elif modifier in ("ढाई", "ఢాయ్", "ଅଢ଼ੇଇ", "ଅଢੇଇ", "अडीच", "ਢਾਈ"):
                 hour = 2
             elif modifier in ("సాడే", "సాడె"):
                 num_tokens = get_clean_num_tokens(
@@ -257,7 +257,7 @@ class TimeParser(BaseParser):
                             Entity(num_str, "number", 0, len(num_str))
                         )
                     )
-                    if modifier in ("पौने", "పౌనే"):
+                    if modifier in ("पौने", "पवणे", "पावणे", "పౌనే", "ପୌଣେ", "ਪੌਣੇ"):
                         hour = next_hour - 1 if next_hour > 1 else 12
                     else:
                         hour = next_hour
@@ -394,3 +394,11 @@ class MarathiTimeParser(TimeParser):
     def __init__(self) -> None:
         """Initializes MarathiTimeParser."""
         super().__init__(lang="mr")
+
+
+class PunjabiTimeParser(TimeParser):
+    """Punjabi-specific time parser."""
+
+    def __init__(self) -> None:
+        """Initializes PunjabiTimeParser."""
+        super().__init__(lang="pa")

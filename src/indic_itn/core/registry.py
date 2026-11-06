@@ -79,6 +79,7 @@ def _auto_register_defaults() -> None:
     from indic_itn.languages.kannada import KannadaLanguage
     from indic_itn.languages.marathi import MarathiLanguage
     from indic_itn.languages.odia import OdiaLanguage
+    from indic_itn.languages.punjabi import PunjabiLanguage
     from indic_itn.languages.tamil import TamilLanguage
     from indic_itn.languages.telugu import TeluguLanguage
 
@@ -90,6 +91,7 @@ def _auto_register_defaults() -> None:
         "en": EnglishLanguage,
         "or": OdiaLanguage,
         "mr": MarathiLanguage,
+        "pa": PunjabiLanguage,
     }
 
     with _LANGUAGES_LOCK:

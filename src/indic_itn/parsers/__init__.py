@@ -7,6 +7,7 @@ from indic_itn.parsers.currency import (
     KannadaCurrencyParser,
     MarathiCurrencyParser,
     OdiaCurrencyParser,
+    PunjabiCurrencyParser,
     TamilCurrencyParser,
     TeluguCurrencyParser,
 )
@@ -16,6 +17,7 @@ from indic_itn.parsers.date import (
     KannadaDateParser,
     MarathiDateParser,
     OdiaDateParser,
+    PunjabiDateParser,
     TamilDateParser,
     TeluguDateParser,
 )
@@ -25,6 +27,7 @@ from indic_itn.parsers.decimal import (
     KannadaDecimalParser,
     MarathiDecimalParser,
     OdiaDecimalParser,
+    PunjabiDecimalParser,
     TamilDecimalParser,
     TeluguDecimalParser,
 )
@@ -34,6 +37,7 @@ from indic_itn.parsers.number import (
     MarathiNumberParser,
     NumberParser,
     OdiaNumberParser,
+    PunjabiNumberParser,
     TamilNumberParser,
     TeluguNumberParser,
 )
@@ -43,6 +47,7 @@ from indic_itn.parsers.otp import (
     MarathiOtpParser,
     OdiaOtpParser,
     OtpParser,
+    PunjabiOtpParser,
     TamilOtpParser,
     TeluguOtpParser,
 )
@@ -52,6 +57,7 @@ from indic_itn.parsers.percentage import (
     MarathiPercentageParser,
     OdiaPercentageParser,
     PercentageParser,
+    PunjabiPercentageParser,
     TamilPercentageParser,
     TeluguPercentageParser,
 )
@@ -61,6 +67,7 @@ from indic_itn.parsers.phone import (
     MarathiPhoneParser,
     OdiaPhoneParser,
     PhoneParser,
+    PunjabiPhoneParser,
     TamilPhoneParser,
     TeluguPhoneParser,
 )
@@ -69,6 +76,7 @@ from indic_itn.parsers.time import (
     KannadaTimeParser,
     MarathiTimeParser,
     OdiaTimeParser,
+    PunjabiTimeParser,
     TamilTimeParser,
     TeluguTimeParser,
     TimeParser,
@@ -115,6 +123,14 @@ __all__ = [
     "OtpParser",
     "PercentageParser",
     "PhoneParser",
+    "PunjabiCurrencyParser",
+    "PunjabiDateParser",
+    "PunjabiDecimalParser",
+    "PunjabiNumberParser",
+    "PunjabiOtpParser",
+    "PunjabiPercentageParser",
+    "PunjabiPhoneParser",
+    "PunjabiTimeParser",
     "TamilCurrencyParser",
     "TamilDateParser",
     "TamilDecimalParser",

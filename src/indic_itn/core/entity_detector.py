@@ -1209,6 +1209,9 @@ class IndicEntityDetector:
                         "वेळ",
                         "वेळी",
                         "कक्षा",
+                        "ਜਮਾਤ",
+                        "ਦਰਜਾ",
+                        "ਥਾਂ",
                         "standard",
                         "grade",
                         "class",
@@ -1678,3 +1681,11 @@ class MarathiEntityDetector(IndicEntityDetector):
     def __init__(self) -> None:
         """Initialize MarathiEntityDetector."""
         super().__init__(lang="mr")
+
+
+class PunjabiEntityDetector(IndicEntityDetector):
+    """Gurmukhi-script-aware entity detector for Punjabi ITN."""
+
+    def __init__(self) -> None:
+        """Initialize PunjabiEntityDetector."""
+        super().__init__(lang="pa")

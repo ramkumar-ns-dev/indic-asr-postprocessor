@@ -124,3 +124,11 @@ class MarathiPercentageParser(PercentageParser):
     def __init__(self) -> None:
         """Initializes MarathiPercentageParser."""
         super().__init__(lang="mr")
+
+
+class PunjabiPercentageParser(PercentageParser):
+    """Punjabi-specific percentage parser."""
+
+    def __init__(self) -> None:
+        """Initializes PunjabiPercentageParser."""
+        super().__init__(lang="pa")

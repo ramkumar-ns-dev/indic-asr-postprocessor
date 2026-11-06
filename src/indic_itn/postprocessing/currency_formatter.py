@@ -43,7 +43,7 @@ SUFFIX_CURRENCY_PATTERN = re.compile(
     r"(?:"
     r"(?P<ws_sym>\s*)(?P<sym_suffix>[₹$€£¥])(?![a-zA-Z0-9_₹$€£¥])"
     r"|"
-    r"(?P<ws_word>\s+)(?P<word_suffix>(?:INR|USD|EUR|GBP|JPY|Rs\.|Rs|Re\.|Re|rupees?|dollars?|pounds?|euros?|रुपये|रुपया|रुपयों|రూపాయలు|రూపాయి|ರೂಪಾಯಿ|ರೂಪಾಯಿಗಳು|ரூபாய்|ଟଙ୍କା)(?![a-zA-Z0-9_]|\w))"
+    r"(?P<ws_word>\s+)(?P<word_suffix>(?:INR|USD|EUR|GBP|JPY|Rs\.|Rs|Re\.|Re|rupees?|dollars?|pounds?|euros?|रुपये|रुपया|रुपयों|రూపాయలు|రూపాయి|ರೂಪಾಯಿ|ರೂಪಾಯಿಗಳು|ரூபாய்|ଟଙ୍କା|ਰੁਪਏ|ਰੁਪਈਏ|ਰੁਪਈਆ)(?![a-zA-Z0-9_]|\w))"
     r")",
     re.IGNORECASE,
 )

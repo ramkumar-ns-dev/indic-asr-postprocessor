@@ -400,3 +400,25 @@ class MarathiITN(IndicITN):
             rewriter=rewriter,
             config=config,
         )
+
+
+class PunjabiITN(IndicITN):
+    """Orchestrator for the Punjabi Inverse Text Normalization (ITN) pipeline."""
+
+    def __init__(
+        self,
+        tokenizer: BaseTokenizer | None = None,
+        detector: BaseEntityDetector | None = None,
+        parsers: list[BaseParser] | None = None,
+        rewriter: BaseRewriter | None = None,
+        config: PipelineConfig | None = None,
+    ) -> None:
+        """Initializes PunjabiITN."""
+        super().__init__(
+            lang="pa",
+            tokenizer=tokenizer,
+            detector=detector,
+            parsers=parsers,
+            rewriter=rewriter,
+            config=config,
+        )

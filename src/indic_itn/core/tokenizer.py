@@ -111,3 +111,11 @@ class MarathiTokenizer(IndicTokenizer):
     def __init__(self) -> None:
         """Initialize MarathiTokenizer."""
         super().__init__(lang="mr")
+
+
+class PunjabiTokenizer(IndicTokenizer):
+    """Gurmukhi-script-aware tokenizer for Punjabi ASR text."""
+
+    def __init__(self) -> None:
+        """Initialize PunjabiTokenizer."""
+        super().__init__(lang="pa")

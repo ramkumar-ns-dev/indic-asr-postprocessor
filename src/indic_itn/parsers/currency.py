@@ -174,3 +174,11 @@ class MarathiCurrencyParser(CurrencyParser):
     def __init__(self) -> None:
         """Initializes MarathiCurrencyParser."""
         super().__init__(lang="mr")
+
+
+class PunjabiCurrencyParser(CurrencyParser):
+    """Punjabi-specific currency parser."""
+
+    def __init__(self) -> None:
+        """Initializes PunjabiCurrencyParser."""
+        super().__init__(lang="pa")

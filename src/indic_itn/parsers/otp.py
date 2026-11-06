@@ -118,3 +118,11 @@ class MarathiOtpParser(OtpParser):
     def __init__(self) -> None:
         """Initializes MarathiOtpParser."""
         super().__init__(lang="mr")
+
+
+class PunjabiOtpParser(OtpParser):
+    """Punjabi-specific OTP parser."""
+
+    def __init__(self) -> None:
+        """Initializes PunjabiOtpParser."""
+        super().__init__(lang="pa")
