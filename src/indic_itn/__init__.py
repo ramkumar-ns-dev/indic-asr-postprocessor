@@ -75,7 +75,7 @@ from indic_itn.tokenizer import (
     TeluguTokenizer,
 )
 
-__version__ = "0.3.5"
+__version__ = "0.4.0"
 __all__ = [
     "BaseEntityDetector",
     "BaseParser",

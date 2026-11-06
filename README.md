@@ -1,6 +1,6 @@
-# indic-itn (v0.3.5)
+# indic-itn (v0.4.0)
 
-Inverse Text Normalization (ITN) for Multilingual Indian Languages and Indian English (Hindi, Tamil, Telugu, Kannada, Marathi, Odia, English, etc.).
+Inverse Text Normalization (ITN) for Multilingual Indian Languages and Indian English (Hindi, Tamil, Telugu, Kannada, Marathi, Odia, Punjabi, English, etc.).
 
 `indic-itn` converts spoken-form ASR (Automatic Speech Recognition) transcriptions into normalized written representations across **phone numbers, numbers, dates, times, currency, decimals, percentages, ordinals, and OTPs** while **strictly preserving all surrounding context words and punctuation**.
 
@@ -14,7 +14,7 @@ Inverse Text Normalization (ITN) for Multilingual Indian Languages and Indian En
 * **Specialized Phone Number Entity**: Phone numbers are processed as unformatted digit sequences (`9876543210`), supporting spoken native/English digits, repeated digit phrases (`double`/`triple`), optional country codes (`+91`), `plus`, and `zero`.
 * **Deterministic Entity Priority Resolution**: Candidate spans are classified and resolved in strict priority order (URL > Email > Phone > OTP > Date > Time > Currency > Decimal > Percentage > Ordinal > Number) to prevent overlapping span corruption.
 * **Code-Switching Support**: Seamlessly handles mixed Indic script and English spoken digit expressions (e.g. `"mera phone number hai nine eight seven six..."`).
-* **100% Backward Compatibility**: Full support for legacy entry points (`HindiITN`, `TeluguITN`, `KannadaITN`, `TamilITN`, `MarathiITN`, `OdiaITN`, `EnglishITN`, `IndicITN`, `Token`, `Entity`, `load_resource`, `format_currency_amounts`).
+* **100% Backward Compatibility**: Full support for legacy entry points (`HindiITN`, `TeluguITN`, `KannadaITN`, `TamilITN`, `MarathiITN`, `OdiaITN`, `PunjabiITN`, `EnglishITN`, `IndicITN`, `Token`, `Entity`, `load_resource`, `format_currency_amounts`).
 
 ---
 
@@ -84,11 +84,14 @@ from indic_itn import auto_normalize_text, detect_language, get_supported_langua
 
 # Check supported languages
 print(get_supported_languages())
-# Output: ['en', 'hi', 'kn', 'mr', 'or', 'ta', 'te']
+# Output: ['en', 'hi', 'kn', 'mr', 'or', 'pa', 'ta', 'te']
 
 # 1. Direct auto-normalization across any supported language
 print(auto_normalize_text("मेरा नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है"))
 # Output: "मेरा नंबर 9876543210 है"
+
+print(auto_normalize_text("ਮੇਰਾ ਨੰਬਰ ਨੌਂ ਅੱਠ ਸੱਤ ਛੇ ਪੰਜ ਚਾਰ ਤਿੰਨ ਦੋ ਇੱਕ ਜ਼ੀਰੋ ਹੈ"))
+# Output: "ਮੇਰਾ ਨੰਬਰ 9876543210 ਹੈ"
 
 print(auto_normalize_text("माझ्याकडे पाचशे रुपये आहेत"))
 # Output: "माझ्याकडे ₹500 आहेत"
@@ -127,7 +130,7 @@ print(details.is_reliable)    # True
 
 ### 2. Functional API (`normalize_text`)
 
-You can provide an explicit language code (`"en"`, `"hi"`, `"kn"`, `"mr"`, `"or"`, `"ta"`, `"te"`) or pass `language="auto"`:
+You can provide an explicit language code (`"en"`, `"hi"`, `"kn"`, `"mr"`, `"or"`, `"pa"`, `"ta"`, `"te"`) or pass `language="auto"`:
 
 ```python
 from indic_itn import normalize_text
@@ -163,6 +166,7 @@ from indic_itn import (
     KannadaITN,
     MarathiITN,
     OdiaITN,
+    PunjabiITN,
     TamilITN,
     TeluguITN,
 )
@@ -181,6 +185,10 @@ print(en.normalize("call me at nine eight seven six five four three two one zero
 hi = HindiITN()
 print(hi.normalize("मेरा नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है"))
 # Output: "मेरा नंबर 9876543210 है"
+
+pa = PunjabiITN()
+print(pa.normalize("ਮੇਰਾ ਨੰਬਰ ਨੌਂ ਅੱਠ ਸੱਤ ਛੇ ਪੰਜ ਚਾਰ ਤਿੰਨ ਦੋ ਇੱਕ ਜ਼ੀਰੋ ਹੈ"))
+# Output: "ਮੇਰਾ ਨੰਬਰ 9876543210 ਹੈ"
 
 mr = MarathiITN()
 print(mr.normalize("माझा फोन नंबर नऊ आठ सात सहा पाच चार तीन दोन एक शून्य आहे"))

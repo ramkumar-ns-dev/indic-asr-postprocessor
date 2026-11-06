@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-11-06
+
+### Added
+- **Punjabi (`pa`) Language Support (Gurmukhi Script)**:
+  - Full first-class Inverse Text Normalization support for Punjabi with `PunjabiITN`, `PunjabiTokenizer`, `PunjabiEntityDetector`, and `load_punjabi_resource`.
+  - Comprehensive Gurmukhi resource mappings under `resources/pa/`: numbers (`numbers.json`), ordinals (`ordinals.json`), temporal (`temporal.json`), and keywords (`keywords.json`).
+  - Cross-script English resource dictionaries under `resources/cross_script_english/pa/` for currency, dates, numbers, operators, ordinals, percentage, time, and units.
+  - Native Gurmukhi digit conversion and preservation support.
+  - Dedicated test suites covering basic and structured entities (`test_punjabi_itn.py`, `test_punjabi_parsers.py`, `test_punjabi_stage3.py`).
+
+### Fixed
+- **Odia (`or`) Bug Fixes & Refinements**:
+  - Enhanced Odia normalizer with improved cross-script number and time mappings.
+  - Corrected century and scale mappings in English cross-script Odia resources.
+  - Added regression test suite `test_odia_stage2.py` (396 tests).
+
 ## [0.3.5] - 2026-11-04
 
 ### Added
