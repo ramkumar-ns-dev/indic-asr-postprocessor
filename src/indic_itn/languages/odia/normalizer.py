@@ -47,6 +47,151 @@ ODIA_SCALES: dict[str, int] = {
     "billions": 1000000000,
 }
 
+ODIA_WORD_CHAR = r"[\u0b00-\u0b7f\w]"
+
+ODIA_INDEF_PRONOUNS = r"(?:ମୁଁ|ମୁ|ସେ|ତୁମେ|ତୁମ|ଆପଣ)"
+ODIA_INDEF_NOUNS = (
+    r"(?:ଡାକ୍ତର|ଶିକ୍ଷକ|ଶିକ୍ଷୟିତ୍ରୀ|ଇଞ୍ଜିନିୟର|ଓକିଲ|ପାଇଲଟ|ଛାତ୍ର|ଛାତ୍ରୀ|ଝିଅ|ପୁଅ|ଲୋକ|ବ୍ୟକ୍ତି|କବି|ଲେଖକ)"
+)
+ODIA_INDEF_COPULA = r"(?:ଅଟେ|ଅଟନ୍ତି|ଅଟୁ|ଅଟ|ହୁଏ|ଅଛି|ଥିଲେ|ହେଉଛି)"
+
+ODIA_INDEF_PREPROCESS_PAT = re.compile(
+    rf"(?<!{ODIA_WORD_CHAR})({ODIA_INDEF_PRONOUNS}(?:\s+(?:ମଧ୍ୟ|ବି|ତ))?)\s+(?:[1୧]\s+ଜଣ|1|୧|ଜଣେ)\s+({ODIA_INDEF_NOUNS})\s+(?:(ନୁହେଁ|ନାହିଁ)\s+)?({ODIA_INDEF_COPULA})(?!{ODIA_WORD_CHAR})"
+)
+
+ODIA_INDEF_POSTPROCESS_PAT = re.compile(
+    rf"(?<!{ODIA_WORD_CHAR})({ODIA_INDEF_PRONOUNS}(?:\s+(?:ମଧ୍ୟ|ବି|ତ))?)\s+(?:[1୧]\s+ଜଣ|[1୧])\s+({ODIA_INDEF_NOUNS})\s+(?:(ନୁହେଁ|ନାହିଁ)\s+)?({ODIA_INDEF_COPULA})(?!{ODIA_WORD_CHAR})"
+)
+
+ODIA_IDIOM_MAP: dict[str, str] = {
+    "ଏକ ଏକ କରି": "__ODIA_DISTRIB_EKA_EKA_KARI__",
+    "ଏକ-ଏକ କରି": "__ODIA_DISTRIB_EKA_EKA_KARI_HYPH__",
+    "ଗୋଟିଏ ଗୋଟିଏ କରି": "__ODIA_DISTRIB_GOTIE_GOTIE_KARI__",
+    "ଗୋଟେ ଗୋଟେ କରି": "__ODIA_DISTRIB_GOTE_GOTE_KARI__",
+    "ଜଣ ଜଣ କରି": "__ODIA_DISTRIB_JANA_JANA_KARI__",
+    "ଜଣେ ଜଣେ କରି": "__ODIA_DISTRIB_JANE_JANE_KARI__",
+    "ଜଣ ପିଛା": "__ODIA_IDIOM_JANA_PICHA__",
+    "ଜଣେ ପିଛା": "__ODIA_IDIOM_JANE_PICHA__",
+    "ଏକା ଏକା": "__ODIA_IDIOM_EKA_EKA__",
+    "ଗୋଟିଏ ନା ଗୋଟିଏ ଦିନ": "__ODIA_IDIOM_GOTIE_NA_GOTIE_DINA__",
+    "ଗୋଟିଏ ନା ଗୋଟିଏ": "__ODIA_IDIOM_GOTIE_NA_GOTIE__",
+    "ଗୋଟେ ନା ଗୋଟେ": "__ODIA_IDIOM_GOTE_NA_GOTE__",
+    "ଏକ ନା ଏକ": "__ODIA_IDIOM_EKA_NA_EKA__",
+    "ଏକାଠି": "__ODIA_IDIOM_EKATHI__",
+    "ଏକାଥରେ": "__ODIA_IDIOM_EKATHARE__",
+}
+
+ODIA_SPOKEN_HOURS: dict[str, int] = {
+    "ଏକ": 1,
+    "ଦୁଇ": 2,
+    "ତିନି": 3,
+    "ଚାରି": 4,
+    "ପାଞ୍ଚ": 5,
+    "ଛଅ": 6,
+    "ଛ": 6,
+    "ସାତ": 7,
+    "ଆଠ": 8,
+    "ନଅ": 9,
+    "ନ": 9,
+    "ଦଶ": 10,
+    "ଏଗାର": 11,
+    "ବାର": 12,
+    "ୱାନ": 1,
+    "ଵାନ": 1,
+    "ଟୁ": 2,
+    "ଥ୍ରୀ": 3,
+    "ଥ୍ରି": 3,
+    "ଫୋର": 4,
+    "ଫୋର୍": 4,
+    "ଫାଇଭ": 5,
+    "ଫାଇଭ୍": 5,
+    "ସିକ୍ସ": 6,
+    "ସିକ୍ସ୍": 6,
+    "ସେଭେନ": 7,
+    "ସେଭେନ୍": 7,
+    "ଏଇଟ": 8,
+    "ଏଟ": 8,
+    "ନାଇନ": 9,
+    "ନାଇନ୍": 9,
+    "ନାଏନ": 9,
+    "ଟେନ": 10,
+    "ଟେନ୍": 10,
+    "ଇଲେଭେନ": 11,
+    "ଟ୍ୱେଲଭ": 12,
+    "ଟ୍ୱେଲ୍ଭ": 12,
+}
+
+ODIA_SPOKEN_MINUTES: dict[str, int] = {
+    "ପାଞ୍ଚ": 5,
+    "ଦଶ": 10,
+    "ପନ୍ଦର": 15,
+    "କୋଡ଼ିଏ": 20,
+    "କୋଡିଏ": 20,
+    "ପଚିଶ": 25,
+    "ତିରିଶ": 30,
+    "ତିରିଶି": 30,
+    "ପଞ୍ଚତିରିଶ": 35,
+    "ପଇଁତିରିଶ": 35,
+    "ଚାଳିଶ": 40,
+    "ଚାଳିଶି": 40,
+    "ପଞ୍ଚଚାଳିଶ": 45,
+    "ପଚାଶ": 50,
+    "ପଞ୍ଚାବନ": 55,
+    "ଟେନ": 10,
+    "ଟେନ୍": 10,
+    "ଫିଫ୍ଟିନ": 15,
+    "ଫିଫଟିନ": 15,
+    "ଫିଫ୍ଟିନ୍": 15,
+    "ଟ୍ୱେଣ୍ଟି": 20,
+    "ଟୁଏଣ୍ଟି": 20,
+    "ଥର୍ଟି": 30,
+    "ଥରଟି": 30,
+    "ଫୋର୍ଟି": 40,
+    "ଫର୍ଟି": 40,
+    "ଫିଫ୍ଟି": 50,
+}
+
+ODIA_ENG_TIME_HOURS: dict[str, int] = {
+    "ୱାନ": 1,
+    "ଵାନ": 1,
+    "ଟୁ": 2,
+    "ଥ୍ରୀ": 3,
+    "ଥ୍ରି": 3,
+    "ଫୋର": 4,
+    "ଫୋର୍": 4,
+    "ଫାଇଭ": 5,
+    "ଫାଇଭ୍": 5,
+    "ସିକ୍ସ": 6,
+    "ସିକ୍ସ୍": 6,
+    "ସେଭେନ": 7,
+    "ସେଭେନ୍": 7,
+    "ଏଇଟ": 8,
+    "ଏଟ": 8,
+    "ନାଇନ": 9,
+    "ନାଇନ୍": 9,
+    "ନାଏନ": 9,
+    "ଟେନ": 10,
+    "ଟେନ୍": 10,
+    "ଇଲେଭେନ": 11,
+    "ଟ୍ୱେଲଭ": 12,
+    "ଟ୍ୱେଲ୍ଭ": 12,
+}
+
+ODIA_ENG_TIME_MINUTES: dict[str, int] = {
+    "ଟେନ": 10,
+    "ଟେନ୍": 10,
+    "ଫିଫ୍ଟିନ": 15,
+    "ଫିଫଟିନ": 15,
+    "ଫିଫ୍ଟିନ୍": 15,
+    "ଟ୍ୱେଣ୍ଟି": 20,
+    "ଟୁଏଣ୍ଟି": 20,
+    "ଥର୍ଟି": 30,
+    "ଥରଟି": 30,
+    "ଫୋର୍ଟି": 40,
+    "ଫର୍ଟି": 40,
+    "ଫିଫ୍ଟି": 50,
+}
+
 
 class OdiaLanguage(BaseLanguage):
     """Odia language plugin for Odia script and spoken Odia."""
@@ -315,10 +460,111 @@ class OdiaLanguage(BaseLanguage):
         # Standard integer parse
         return super().parse_number_tokens(tokens)
 
+    def _parse_odia_hour(self, token: str) -> int | None:
+        """Parse an hour token into 1..12 integer if recognized."""
+        tok = token.strip()
+        if tok.endswith("ଟା"):
+            stem = tok[:-2]
+        else:
+            stem = tok
+        if stem.isdigit():
+            hour_int = int(stem)
+            return hour_int if 1 <= hour_int <= 12 else None
+        stem_digits = "".join(self.script_digits.get(ch, ch) for ch in stem)
+        if stem_digits.isdigit():
+            hour_int = int(stem_digits)
+            return hour_int if 1 <= hour_int <= 12 else None
+        hour_lookup = ODIA_SPOKEN_HOURS.get(stem)
+        if hour_lookup is not None:
+            return hour_lookup
+        num_val = self.parse_word_to_int(stem)
+        if num_val is not None and 1 <= num_val <= 12:
+            return num_val
+        return None
+
+    def _parse_odia_minute(self, token: str) -> int | None:
+        """Parse a minute token into 0..59 integer if recognized."""
+        tok = token.strip()
+        if tok.isdigit():
+            min_int = int(tok)
+            return min_int if 0 <= min_int <= 59 else None
+        tok_digits = "".join(self.script_digits.get(ch, ch) for ch in tok)
+        if tok_digits.isdigit():
+            min_int = int(tok_digits)
+            return min_int if 0 <= min_int <= 59 else None
+        min_lookup = ODIA_SPOKEN_MINUTES.get(tok)
+        if min_lookup is not None:
+            return min_lookup
+        num_val = self.parse_word_to_int(tok)
+        if num_val is not None and 0 <= num_val <= 59:
+            return num_val
+        return None
+
+    def is_reduplicated_number(self, token1: str, token2: str) -> bool:
+        """Check if two tokens represent the same spoken Odia number word.
+
+        Examples:
+            ('ଏକ', 'ଏକ') -> True
+            ('ଦୁଇ', 'ଦୁଇ') -> True
+            ('ତିନି', 'ତିନି') -> True
+            ('ଚାରି', 'ଚାରି') -> True
+            ('ପାଞ୍ଚ', 'ପାଞ୍ଚ') -> True
+            ('ଦଶ', 'ଦଶ') -> True
+            ('ଶହ', 'ଶହ') -> True
+            ('ହଜାର', 'ହଜାର') -> True
+            ('ଏକ', 'ଦୁଇ') -> False (range)
+            ('1', '1') -> False (ASCII digits)
+        """
+        t1 = re.sub(r"[\u200b\u200c\u200d\u200e\u200f\ufeff\u00ad]", "", token1).strip()
+        t2 = re.sub(r"[\u200b\u200c\u200d\u200e\u200f\ufeff\u00ad]", "", token2).strip()
+        if not t1 or not t2:
+            return False
+        # Digits (e.g. '1', '2') are not spoken Odia number words
+        if t1.isdigit() or t2.isdigit():
+            return False
+        if t1 == t2 or t1.lower() == t2.lower():
+            return self.is_num_token(t1)
+        # Strip trailing classifier if present (e.g. ଟି, ଟା, ଜଣ, ଖଣ୍ଡ)
+        s1 = re.sub(r"(?:ଟି|ଟା|ଜଣ|ଖଣ୍ଡ)$", "", t1)
+        s2 = re.sub(r"(?:ଟି|ଟା|ଜଣ|ଖଣ୍ଡ)$", "", t2)
+        if s1 == s2 or s1.lower() == s2.lower():
+            return self.is_num_token(s1)
+        if not self.is_num_token(s1) or not self.is_num_token(s2):
+            return False
+        v1 = self.parse_word_to_int(s1)
+        v2 = self.parse_word_to_int(s2)
+        return v1 is not None and v1 == v2
+
+    def is_reduplicated_expression(self, text: str) -> bool:
+        """Check if a hyphenated text string represents a reduplicated Odia number expression.
+
+        Examples:
+            'ଏକ-ଏକ' -> True
+            'ଦୁଇ-ଦୁଇ' -> True
+            'ତିନି-ତିନି' -> True
+            'ଚାରି-ଚାରି' -> True
+            'ପାଞ୍ଚ-ପାଞ୍ଚ' -> True
+            'ଦଶ-ଦଶ' -> True
+            'ଶହ-ଶହ' -> True
+            'ହଜାର-ହଜାର' -> True
+            'ଲକ୍ଷ-ଲକ୍ଷ' -> True
+            'କୋଟି-କୋଟି' -> True
+            'ଏକ-ଦୁଇ' -> False
+            '1-1' -> False
+        """
+        parts = re.split(r"[-–—−]", text)
+        if len(parts) < 2 or not all(bool(p.strip()) for p in parts):
+            return False
+        first = parts[0].strip()
+        return all(self.is_reduplicated_number(first, p.strip()) for p in parts[1:])
+
     def preprocess(self, text: str) -> str:
         """Preprocess Odia text before entity detection and tokenization.
 
         Handles:
+            - Distributive and idiomatic expressions containing number words
+            - Indefinite article 'ଜଣେ' in copular predicate sentences
+            - Repeated number words before classifiers or nouns
             - Native script digits with attached grammatical suffixes (e.g. '୧୯୪୭ରେ' -> '1947ରେ')
             - Spoken number words with attached grammatical suffixes (e.g. 'ଉଣାଇଶ ଶହ ସତଚାଳିଶରେ' -> '1947ରେ')
             - English number connector 'and' / 'ଏଣ୍ଡ' between numbers:
@@ -331,6 +577,8 @@ class OdiaLanguage(BaseLanguage):
               'ପୌଣେ ଛଅଟା' -> 'ପୌଣେ ଛଅ ବାଜିଛି'
             - Clock time with classifier '-ଟା' before time verbs (ବାଜି, ବାଜିକି, ବାଜିଲା, ବାଜିଛି):
               'ପାଞ୍ଚଟା ବାଜି ତିରିଶ ମିନିଟ' -> 'ପାଞ୍ଚ ବାଜି ତିରିଶ ମିନିଟ'
+            - Spoken clock times: hour + minute, period indicators, 'ବେଳେ', bound '-ରେ'
+            - English phonetic time expressions in Odia: 'ଟେନ ଫିଫ୍ଟିନ' -> '10:15'
             - Ranges with postposition '-ରୁ' between numeric endpoints (validated against prose):
               'ପାଞ୍ଚରୁ ଦଶ' -> 'ପାଞ୍ଚ ରୁ ଦଶ'
               '୫ରୁ ୧୦' -> '୫ ରୁ ୧୦'
@@ -339,8 +587,53 @@ class OdiaLanguage(BaseLanguage):
         if not text:
             return text
 
+        # 0. Protect common Odia distributive and idiomatic expressions
+        for idiom, token_placeholder in ODIA_IDIOM_MAP.items():
+            text = text.replace(idiom, token_placeholder)
+
+        # Protect indefinite article 'ଜଣେ' / '1 ଜଣ' in copular predicate sentences
+        def _repl_indef_article(m: re.Match[str]) -> str:
+            pronoun = m.group(1)
+            noun = m.group(2)
+            negation = f" {m.group(3)}" if m.group(3) else ""
+            copula = m.group(4)
+            return f"{pronoun} __ODIA_INDEF_ARTICLE__ {noun}{negation} {copula}"
+
+        text = ODIA_INDEF_PREPROCESS_PAT.sub(_repl_indef_article, text)
+
         boundary_pre = r"(?<![\u0b00-\u0b7f\w])"
         boundary_post = r"(?![\u0b00-\u0b7f\w])"
+
+        # Expand colloquial single-quote number forms: ଛ' -> ଛଅ, ନ' -> ନଅ
+        text = re.sub(
+            boundary_pre + r"ଛ['’]" + boundary_post,
+            "ଛଅ",
+            text,
+        )
+        text = re.sub(
+            boundary_pre + r"ନ['’]" + boundary_post,
+            "ନଅ",
+            text,
+        )
+
+        # Space-delimited repeated numbers before classifiers or nouns (e.g. 'ଦୁଇ ଦୁଇ ଜଣ', 'ତିନି ତିନି ଜଣ')
+        # Convert to hyphenated 'w-w' so detector marks it protected rather than merging into 22, 33
+        def _repl_space_redup(m: re.Match[str]) -> str:
+            w1 = m.group(1)
+            w2 = m.group(2)
+            context = m.group(3)
+            if self.is_reduplicated_number(w1, w2):
+                return f"{w1}-{w2} {context}"
+            return m.group(0)
+
+        redup_candidates = r"(?:ଏକ|ଗୋଟିଏ|ଗୋଟେ|ଦୁଇ|ତିନି|ଚାରି|ପାଞ୍ଚ|ଛଅ|ଛ|ଛ'|ସାତ|ଆଠ|ନଅ|ନ|ନ'|ଦଶ|କୋଡ଼ିଏ|ପଚାଶ|ଶହ|ଶହେ|ହଜାର)"
+        text = re.sub(
+            boundary_pre
+            + rf"({redup_candidates})\s+({redup_candidates}(?:ଟି|ଟା|ଜଣ|ଖଣ୍ଡ)?)\s+(ଜଣ|ଜଣଙ୍କୁ|ଟି|ବହି|କଲମ|ପିଲା|ଛାତ୍ର|ଲୋକ|ଲେଖାଏଁ)"
+            + boundary_post,
+            _repl_space_redup,
+            text,
+        )
 
         # 0a. Convert native digits with attached grammatical suffix (ରେ|ର|କୁ)
         def _repl_script_digits_suf(m: re.Match[str]) -> str:
@@ -464,6 +757,128 @@ class OdiaLanguage(BaseLanguage):
             text,
         )
 
+        # 1a. Half/quarter hour with attached locative -ରେ:
+        text = re.sub(
+            boundary_pre + r"(ଦେଢ଼|ଦେଢ)ଟାରେ(?![\u0b00-\u0b7f\w])",
+            r"1:30ରେ",
+            text,
+        )
+        text = re.sub(
+            boundary_pre + r"(ଅଢ଼େଇ|ଅଢେଇ)ଟାରେ(?![\u0b00-\u0b7f\w])",
+            r"2:30ରେ",
+            text,
+        )
+
+        def _repl_frac_tare(m: re.Match[str]) -> str:
+            mod_w = m.group(1)
+            h_w = m.group(2)
+            h_v = self._parse_odia_hour(h_w)
+            if h_v is not None:
+                if mod_w in ("ସାଢ଼େ", "ସାଢେ"):
+                    return f"{h_v}:30ରେ"
+                elif mod_w in ("ସବା", "ସୱା"):
+                    return f"{h_v}:15ରେ"
+                elif mod_w == "ପୌଣେ":
+                    h_prev = (h_v - 1) if h_v > 1 else 12
+                    return f"{h_prev}:45ରେ"
+            return m.group(0)
+
+        text = re.sub(
+            boundary_pre
+            + r"(ସାଢ଼େ|ସାଢେ|ସବା|ସୱା|ପୌଣେ)\s+(?!ଘଣ୍ଟା)([\u0b00-\u0b7f\w]+?)ଟାରେ(?![\u0b00-\u0b7f\w])",
+            _repl_frac_tare,
+            text,
+        )
+
+        # 1b. Spoken hour + minute: e.g. 'ପାଞ୍ଚଟା ତିରିଶ' -> '5:30', '୮ଟା ୩୦ ମିନିଟ' -> '8:30'
+        def _repl_hm(m: re.Match[str]) -> str:
+            h_tok = m.group(1).strip()
+            m_tok = m.group(2).strip()
+            h_val = self._parse_odia_hour(h_tok)
+            m_val = self._parse_odia_minute(m_tok)
+            if h_val is not None and m_val is not None:
+                return f"{h_val}:{m_val:02d}"
+            return m.group(0)
+
+        text = re.sub(
+            boundary_pre
+            + r"([0-9\u0b66-\u0b6f]+ଟା|[\u0b00-\u0b7f\w]+?ଟା)\s+([0-9\u0b66-\u0b6f]+|[\u0b00-\u0b7f\w]+?)(?:\s+(?:ମିନିଟ|ମିନିଟ୍|ମିନିଟସ))?"
+            + boundary_post,
+            _repl_hm,
+            text,
+        )
+
+        # 1c. English phonetic hour + minute: e.g. 'ଟେନ ଫିଫ୍ଟିନ' -> '10:15', 'ଟ୍ୱେଲଭ ଥର୍ଟି' -> '12:30'
+        eng_h_pat = "|".join(re.escape(k) for k in ODIA_ENG_TIME_HOURS.keys())
+        eng_m_pat = "|".join(re.escape(k) for k in ODIA_ENG_TIME_MINUTES.keys())
+
+        def _repl_eng_time(m: re.Match[str]) -> str:
+            h_k = m.group(1)
+            m_k = m.group(2)
+            h_v = ODIA_ENG_TIME_HOURS.get(h_k)
+            m_v = ODIA_ENG_TIME_MINUTES.get(m_k)
+            if h_v is not None and m_v is not None:
+                return f"{h_v}:{m_v:02d}"
+            return m.group(0)
+
+        text = re.sub(
+            boundary_pre + rf"({eng_h_pat})\s+({eng_m_pat})" + boundary_post,
+            _repl_eng_time,
+            text,
+        )
+
+        # 1d. Period + hour: e.g. 'ସକାଳ ୮ଟା' -> 'ସକାଳ 8:00', 'ସନ୍ଧ୍ୟା ସାତଟା' -> 'ସନ୍ଧ୍ୟା 7:00'
+        def _repl_ph(m: re.Match[str]) -> str:
+            period = m.group(1)
+            h_tok = m.group(2).strip()
+            h_val = self._parse_odia_hour(h_tok)
+            if h_val is not None:
+                return f"{period} {h_val}:00"
+            return m.group(0)
+
+        text = re.sub(
+            boundary_pre
+            + r"(ସକାଳ|ସନ୍ଧ୍ୟା|ରାତି|ଅପରାହ୍ନ|ଦିନ)\s+([0-9\u0b66-\u0b6f]+ଟା|[\u0b00-\u0b7f\w]+?ଟା)"
+            + boundary_post,
+            _repl_ph,
+            text,
+        )
+
+        # 1e. Hour with ବେଳେ / ବେଳକୁ: e.g. 'ପାଞ୍ଚଟା ବେଳେ' -> '5:00 ବେଳେ', '୫ଟା ବେଳେ' -> '5:00 ବେଳେ'
+        def _repl_bele(m: re.Match[str]) -> str:
+            h_tok = m.group(1).strip()
+            post = m.group(2)
+            h_val = self._parse_odia_hour(h_tok)
+            if h_val is not None:
+                return f"{h_val}:00 {post}"
+            return m.group(0)
+
+        text = re.sub(
+            boundary_pre
+            + r"([0-9\u0b66-\u0b6f]+ଟା|[\u0b00-\u0b7f\w]+?ଟା)\s+(ବେଳେ|ବେଳକୁ)"
+            + boundary_post,
+            _repl_bele,
+            text,
+        )
+
+        # 1f. Hour with bound locative ରେ: e.g. 'ପାଞ୍ଚଟାରେ' -> '5:00ରେ', '୫ଟାରେ' -> '5:00ରେ'
+        def _repl_tare(m: re.Match[str]) -> str:
+            raw = m.group(1).strip()
+            if raw.endswith("ଟାରେ"):
+                stem = raw[:-4] + "ଟା"
+                h_val = self._parse_odia_hour(stem)
+                if h_val is not None:
+                    return f"{h_val}:00ରେ"
+            return m.group(0)
+
+        text = re.sub(
+            boundary_pre
+            + r"([0-9\u0b66-\u0b6f]+ଟାରେ|[\u0b00-\u0b7f\w]+?ଟାରେ)"
+            + boundary_post,
+            _repl_tare,
+            text,
+        )
+
         # 2. Clock times: number + ta before hour connectors (ବାଜି, ବାଜିକି, ବାଜିଲା, ବାଜିଛି)
         text = re.sub(
             boundary_pre
@@ -567,6 +982,23 @@ class OdiaLanguage(BaseLanguage):
         text = text.replace("__ODIA_SUF_ରେ__", "ରେ")
         text = text.replace("__ODIA_SUF_ର__", "ର")
         text = text.replace("__ODIA_SUF_କୁ__", "କୁ")
+
+        # 0b. Restore protected idioms and sentinels
+        for idiom, token_placeholder in ODIA_IDIOM_MAP.items():
+            text = text.replace(token_placeholder, idiom)
+
+        # 0c. Restore protected indefinite article placeholder
+        text = text.replace("__ODIA_INDEF_ARTICLE__", "ଜଣେ")
+
+        # 0d. Defensive check for lingering numeric '1' in copular indefinite article context
+        def _repl_lingering_indef(m: re.Match[str]) -> str:
+            pronoun = m.group(1)
+            noun = m.group(2)
+            negation = f" {m.group(3)}" if m.group(3) else ""
+            copula = m.group(4)
+            return f"{pronoun} ଜଣେ {noun}{negation} {copula}"
+
+        text = ODIA_INDEF_POSTPROCESS_PAT.sub(_repl_lingering_indef, text)
 
         # 1. Canonical unit abbreviations for kilometers, kilograms, grams, liters, meters, centimeters, millimeters
         text = re.sub(
