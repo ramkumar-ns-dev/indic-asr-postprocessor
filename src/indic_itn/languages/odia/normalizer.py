@@ -47,6 +47,253 @@ ODIA_SCALES: dict[str, int] = {
     "billions": 1000000000,
 }
 
+ODIA_STEM_ALIASES: dict[str, int] = {
+    "ତିନୋ": 3,
+    "ତିନି": 3,
+    "ଚାରୋ": 4,
+    "ଚାରି": 4,
+    "ପାଞ୍ଚୋ": 5,
+    "ପାଞ୍ଚ": 5,
+    "ଛ": 6,
+    "ଛଅ": 6,
+    "ନ": 9,
+    "ନଅ": 9,
+    "ଗୋଟେ": 1,
+    "ଗୋଟାଏ": 1,
+    "ଗୋଟିଏ": 1,
+    "ଜଣେ": 1,
+}
+
+ODIA_CLASSIFIER_SUFFIXES: list[str] = [
+    "ଜଣଙ୍କଠାରୁ",
+    "ଜଣଙ୍କର",
+    "ଜଣଙ୍କୁ",
+    "ଜଣଙ୍କ",
+    "ଜଣେ",
+    "ଜଣ",
+    "ଖଣ୍ଡଠାରୁ",
+    "ଖଣ୍ଡରେ",
+    "ଖଣ୍ଡରୁ",
+    "ଖଣ୍ଡର",
+    "ଖଣ୍ଡ",
+    "ଗୋଟିଠାରୁ",
+    "ଗୋଟିରେ",
+    "ଗୋଟିରୁ",
+    "ଗୋଟିର",
+    "ଗୋଟି",
+    "ଯୋଡ଼ାଠାରୁ",
+    "ଯୋଡ଼ାରେ",
+    "ଯୋଡ଼ାରୁ",
+    "ଯୋଡ଼ାର",
+    "ଯୋଡ଼ା",
+    "ଯୋଡାଠାରୁ",
+    "ଯୋଡାରେ",
+    "ଯୋଡାରୁ",
+    "ଯୋଡାର",
+    "ଯୋଡା",
+    "ଟିଏ",
+    "ଟିକ",
+    "ଟାକ",
+    "ଟିଠାରୁ",
+    "ଟିରେ",
+    "ଟିରୁ",
+    "ଟିର",
+    "ଟି",
+    "ଟାଠାରୁ",
+    "ଟାରେ",
+    "ଟାରୁ",
+    "ଟାର",
+    "ଟା",
+]
+
+ODIA_PROTECTED_LEXICAL_WORDS: frozenset[str] = frozenset(
+    {
+        # Proximates ("this / this one") and case inflections
+        "ଏଇଟା",
+        "ଏଇଟି",
+        "ଏଇଟିକ",
+        "ଏଇଟାକ",
+        "ଏଇଟାଏ",
+        "ଏଇଟାର",
+        "ଏଇଟାରେ",
+        "ଏଇଟାରୁ",
+        "ଏଇଟାକୁ",
+        "ଏଇଟାଦ୍ୱାରା",
+        "ଏଇଟାଦ୍ବାରା",
+        "ଏଇଟିର",
+        "ଏଇଟିରେ",
+        "ଏଇଟିରୁ",
+        "ଏଇଟିକୁ",
+        # Colloquial proximates
+        "ଏଟା",
+        "ଏଟି",
+        "ଏଟାର",
+        "ଏଟାରେ",
+        "ଏଟାରୁ",
+        "ଏଟାକୁ",
+        "ଏଟିର",
+        "ଏଟିରେ",
+        "ଏଟିରୁ",
+        "ଏଟିକୁ",
+        # Determiners / locatives / adverbs
+        "ଏଇ",
+        "ଏହି",
+        "ଏଇଠି",
+        "ଏଇଠାରେ",
+        "ଏଇଠୁ",
+        "ଏଇଠାରୁ",
+        "ଏଠି",
+        "ଏଠାରେ",
+        "ଏଠୁ",
+        "ଏଠାରୁ",
+        "ଏଇପରି",
+        "ଏଇଭଳି",
+        "ଏପରି",
+        "ଏଭଳି",
+        "ଏଇଥର",
+        "ଏଥର",
+        "ଏଇଥିପାଇଁ",
+        "ଏଥିପାଇଁ",
+        "ଏଇଥିରେ",
+        "ଏଥିରେ",
+        "ଏଇଥିରୁ",
+        "ଏଥିରୁ",
+        "ଏଇଥିକୁ",
+        "ଏଥିକୁ",
+        # Distals ("that / that one") and case inflections
+        "ସେଇଟା",
+        "ସେଇଟି",
+        "ସେଇଟିକ",
+        "ସେଇଟାକ",
+        "ସେଇଟାଏ",
+        "ସେଇଟାର",
+        "ସେଇଟାରେ",
+        "ସେଇଟାରୁ",
+        "ସେଇଟାକୁ",
+        "ସେଇଟାଦ୍ୱାରା",
+        "ସେଇଟାଦ୍ବାରା",
+        "ସେଇଟିର",
+        "ସେଇଟିରେ",
+        "ସେଇଟିରୁ",
+        "ସେଇଟିକୁ",
+        # Colloquial distals
+        "ସେଟା",
+        "ସେଟି",
+        "ସେଟାର",
+        "ସେଟାରେ",
+        "ସେଟାରୁ",
+        "ସେଟାକୁ",
+        "ସେଟିର",
+        "ସେଟିରେ",
+        "ସେଟିରୁ",
+        "ସେଟିକୁ",
+        # Determiners / locatives / adverbs
+        "ସେଇ",
+        "ସେହି",
+        "ସେଇଠି",
+        "ସେଇଠାରେ",
+        "ସେଇଠୁ",
+        "ସେଇଠାରୁ",
+        "ସେଠି",
+        "ସେଠାରେ",
+        "ସେଠୁ",
+        "ସେଠାରୁ",
+        "ସେଇପରି",
+        "ସେଇଭଳି",
+        "ସେପରି",
+        "ସେଭଳି",
+        "ସେଇଥର",
+        "ସେଥର",
+        "ସେଇଥିପାଇଁ",
+        "ସେଥିପାଇଁ",
+        "ସେଇଥିରେ",
+        "ସେଥିରେ",
+        "ସେଇଥିରୁ",
+        "ସେଥିରୁ",
+        "ସେଇଥିକୁ",
+        "ସେଥିକୁ",
+        # Interrogatives ("which / which one") and case inflections
+        "କେଉଁଟା",
+        "କେଉଁଟି",
+        "କେଉଁଟିକ",
+        "କେଉଁଟାକ",
+        "କେଉଁଟାର",
+        "କେଉଁଟାରେ",
+        "କେଉଁଟାରୁ",
+        "କେଉଁଟାକୁ",
+        "କେଉଁଟିର",
+        "କେଉଁଟିରେ",
+        "କେଉଁଟିରୁ",
+        "କେଉଁଟିକୁ",
+        "କୋଉଟା",
+        "କୋଉଟି",
+        "କୋଉଟିକ",
+        "କୋଉଟାକ",
+        "କୋଉଟାର",
+        "କୋଉଟାରେ",
+        "କୋଉଟାରୁ",
+        "କୋଉଟାକୁ",
+        "କୋଉଟିର",
+        "କୋଉଟିରେ",
+        "କୋଉଟିରୁ",
+        "କୋଉଟିକୁ",
+        "କେଉଁଠି",
+        "କେଉଁଠାରେ",
+        "କେଉଁଠୁ",
+        "କେଉଁଠାରୁ",
+        "କୋଉଠି",
+        "କୋଉଠାରେ",
+        "କୋଉଠୁ",
+        "କୋଉଠାରୁ",
+        "କେଉଁ",
+        "କୋଉ",
+        # Relatives ("whichever / that which") and case inflections
+        "ଯେଉଁଟା",
+        "ଯେଉଁଟି",
+        "ଯୋଉଟା",
+        "ଯୋଉଟି",
+        "ଯେଉଁଟାର",
+        "ଯେଉଁଟାରେ",
+        "ଯେଉଁଟାରୁ",
+        "ଯେଉଁଟାକୁ",
+        "ଯେଉଁଟିର",
+        "ଯେଉଁଟିରେ",
+        "ଯେଉଁଟିରୁ",
+        "ଯେଉଁଟିକୁ",
+        "ଯୋଉଟାର",
+        "ଯୋଉଟାରେ",
+        "ଯୋଉଟାରୁ",
+        "ଯୋଉଟାକୁ",
+        "ଯୋଉଟିର",
+        "ଯୋଉଟିରେ",
+        "ଯୋଉଟିରୁ",
+        "ଯୋଉଟିକୁ",
+        "ଯେଉଁଠି",
+        "ଯେଉଁଠାରେ",
+        "ଯେଉଁଠୁ",
+        "ଯେଉଁଠାରୁ",
+        "ଯୋଉଠି",
+        "ଯୋଉଠାରେ",
+        "ଯୋଉଠୁ",
+        "ଯୋଉଠାରୁ",
+        "ଯେଉଁ",
+        "ଯୋଉ",
+        # Plural demonstratives
+        "ଏଗୁଡ଼ିକ",
+        "ଏଗୁଡିକ",
+        "ଏଗୁଡ଼ାକ",
+        "ଏଗୁଡାକ",
+        "ସେଗୁଡ଼ିକ",
+        "ସେଗୁଡିକ",
+        "ସେଗୁଡ଼ାକ",
+        "ସେଗୁଡାକ",
+        "କେଉଁଗୁଡ଼ିକ",
+        "କେଉଁଗୁଡିକ",
+        "କୋଉଗୁଡ଼ିକ",
+        "କୋଉଗୁଡିକ",
+    }
+)
+
 ODIA_WORD_CHAR = r"[\u0b00-\u0b7f\w]"
 
 ODIA_INDEF_PRONOUNS = r"(?:ମୁଁ|ମୁ|ସେ|ତୁମେ|ତୁମ|ଆପଣ)"
@@ -213,6 +460,8 @@ class OdiaLanguage(BaseLanguage):
     def is_num_token(self, token: str) -> bool:
         """Check if a token represents any Odia numeric or fractional token."""
         tok = token.strip()
+        if tok in ODIA_PROTECTED_LEXICAL_WORDS:
+            return False
         if tok in {
             "ସେକେଣ୍ଡ",
             "ସେକଣ୍ଡ",
@@ -233,14 +482,194 @@ class OdiaLanguage(BaseLanguage):
                 return True
         if self.is_fractional_token(tok):
             return True
+        if tok in ODIA_STEM_ALIASES:
+            return True
         if tok in self._digits_map or tok.lower() in self._digits_map:
             return True
         if tok in self._numbers_map or tok.lower() in self._numbers_map:
             return True
         if tok in self._multipliers_map or tok.lower() in self._multipliers_map:
             return True
+        # If tok ends with an Odia classifier suffix, do NOT allow fuzzy cross-script resolution!
+        for cs in ODIA_CLASSIFIER_SUFFIXES:
+            if tok.endswith(cs) and len(tok) > len(cs):
+                if (
+                    hasattr(self.cross_script_resolver, "_lexicon_map")
+                    and tok in self.cross_script_resolver._lexicon_map
+                ):
+                    break
+                return False
         res = self.cross_script_resolver.resolve(tok)
         return res.numeric_value is not None
+
+    def parse_word_to_int(self, word: str) -> int | None:
+        """Parse an Odia word or digit token into an integer if recognized."""
+        w = word.strip()
+        if w in ODIA_PROTECTED_LEXICAL_WORDS:
+            return None
+        clean = "".join(self.script_digits.get(c, c) for c in w)
+        if clean.isdigit():
+            return int(clean)
+        if w in ODIA_STEM_ALIASES:
+            return ODIA_STEM_ALIASES[w]
+        if w in self._numbers_map:
+            return self._numbers_map[w]
+        w_lower = w.lower()
+        if w_lower in self._numbers_map:
+            return self._numbers_map[w_lower]
+        # Check exact match in cross-script lexicon first
+        if (
+            hasattr(self.cross_script_resolver, "_lexicon_map")
+            and w in self.cross_script_resolver._lexicon_map
+        ):
+            res = self.cross_script_resolver.resolve(w)
+            if res.numeric_value is not None:
+                return int(res.numeric_value)
+        # If w ends with a classifier suffix and is not an exact match, reject fuzzy match
+        for cs in ODIA_CLASSIFIER_SUFFIXES:
+            if w.endswith(cs) and len(w) > len(cs):
+                return None
+        return super().parse_word_to_int(word)
+
+    def _resolve_stem(self, stem: str) -> tuple[int, str] | None:
+        """Resolve an Odia word stem or digit string to its integer value."""
+        if not stem or stem in ODIA_PROTECTED_LEXICAL_WORDS:
+            return None
+        clean = "".join(self.script_digits.get(c, c) for c in stem)
+        if clean.isdigit():
+            return int(clean), stem
+        if stem in ODIA_STEM_ALIASES:
+            return ODIA_STEM_ALIASES[stem], stem
+        if stem in self._numbers_map:
+            return self._numbers_map[stem], stem
+        if stem in self._digits_map:
+            return self._digits_map[stem], stem
+        if stem in self._multipliers_map:
+            return self._multipliers_map[stem], stem
+        # Exact cross-script resolution for stems (no fuzzy matching!)
+        if (
+            hasattr(self.cross_script_resolver, "_lexicon_map")
+            and stem in self.cross_script_resolver._lexicon_map
+        ):
+            res = self.cross_script_resolver.resolve(stem)
+            if res.numeric_value is not None:
+                return int(res.numeric_value), stem
+        return None
+
+    def _normalize_attached_classifiers(self, text: str) -> str:
+        """Normalize number expressions with attached classifiers into ASCII digits + classifier.
+
+        Handles single and compound number words ending with classifiers:
+            'ପାଞ୍ଚଟି ବହି' -> '5ଟି ବହି'
+            'ଦୁଇ ଶହ ପଚାଶଟି ଗାଡି' -> '250ଟି ଗାଡି'
+            'ଦୁଇଜଣଙ୍କୁ' -> '2ଜଣଙ୍କୁ'
+            'ପାଞ୍ଚଗୋଟି ଆମ୍ବ' -> '5ଗୋଟି ଆମ୍ବ'
+            'ଦୁଇଯୋଡ଼ା ଜୋତା' -> '2ଯୋଡ଼ା ଜୋତା'
+            'ତିନୋଟି ପେନ୍' -> '3ଟି ପେନ୍'
+            'ଛଟି' -> '6ଟି'
+            '୫ଟି' -> '5ଟି'
+        Safely skips non-number words (ପାର୍ଟି, ଛୁଟି, ରୁଟି, ମାଟି, କଟା, ଛୋଟା, ମୋଟା, ଝାଡ଼ଖଣ୍ଡ, etc.)
+        and reduplicated expressions (ଦୁଇ-ଦୁଇଟି).
+        """
+        tokens = re.split(r"([^\w\u0b00-\u0b7f]+)", text)
+        out: list[str] = []
+        num_word_indices: list[tuple[int, str]] = []
+
+        i = 0
+        while i < len(tokens):
+            tok = tokens[i]
+            is_word = bool(re.match(r"^[\w\u0b00-\u0b7f]+$", tok))
+
+            if not is_word:
+                if tok == " " and num_word_indices:
+                    out.append(tok)
+                    i += 1
+                    continue
+                else:
+                    out.append(tok)
+                    num_word_indices.clear()
+                    i += 1
+                    continue
+
+            # Protected lexical words (e.g. demonstratives) must never be treated as numbers or classifier stems
+            if tok in ODIA_PROTECTED_LEXICAL_WORDS:
+                out.append(tok)
+                num_word_indices.clear()
+                i += 1
+                continue
+
+            # Check if this token is preceded by a hyphen (e.g. reduplication like ଦୁଇ-ଦୁଇଟି)
+            if out and out[-1] in ("-", "–", "—", "−"):
+                out.append(tok)
+                num_word_indices.clear()
+                i += 1
+                continue
+
+            # If the entire token is already a full number word in the native lexicon or an
+            # exact match in the cross-script lexicon (e.g. English -ty numbers like 'ଥର୍ଟି',
+            # or Odia numbers like କୋଟି/କୋଟିଏ), do not split it as stem + classifier!
+            # Do NOT use fuzzy cross-script matching here to avoid consuming classifier suffixes!
+            is_full_number = False
+            if tok in ("କୋଟି", "କୋଟିଏ"):
+                is_full_number = True
+            elif (
+                tok in self._numbers_map
+                or tok in self._digits_map
+                or tok in self._multipliers_map
+            ):
+                is_full_number = True
+            elif (
+                hasattr(self.cross_script_resolver, "_lexicon_map")
+                and tok in self.cross_script_resolver._lexicon_map
+            ):
+                is_full_number = True
+            else:
+                tok_clean = "".join(self.script_digits.get(c, c) for c in tok)
+                if tok_clean.isdigit():
+                    is_full_number = True
+
+            matched_classifier = None
+            matched_stem = None
+
+            if not is_full_number:
+                for cs in ODIA_CLASSIFIER_SUFFIXES:
+                    if tok.endswith(cs) and len(tok) > len(cs):
+                        stem = tok[: -len(cs)]
+                        resolved = self._resolve_stem(stem)
+                        if resolved is not None:
+                            matched_classifier = cs
+                            matched_stem = stem
+                            break
+
+            if matched_classifier is not None and matched_stem is not None:
+                if num_word_indices:
+                    first_out_idx = num_word_indices[0][0]
+                    seq_words: list[str] = [w for _, w in num_word_indices] + [
+                        matched_stem
+                    ]
+                    total_val = self.parse_number_tokens(seq_words)
+                    del out[first_out_idx:]
+                    out.append(f"{total_val}{matched_classifier}")
+                else:
+                    stem_res = self._resolve_stem(matched_stem)
+                    val = stem_res[0] if stem_res else matched_stem
+                    out.append(f"{val}{matched_classifier}")
+                num_word_indices.clear()
+                i += 1
+                continue
+
+            resolved = self._resolve_stem(tok)
+            if resolved is not None and resolved[0] is not None:
+                num_word_indices.append((len(out), tok))
+                out.append(tok)
+                i += 1
+                continue
+            else:
+                num_word_indices.clear()
+                out.append(tok)
+                i += 1
+
+        return "".join(out)
 
     def parse_fractional_expression(self, tokens: list[str]) -> float | int | None:
         """Parse a sequence of tokens representing an Odia fractional expression.
@@ -524,9 +953,9 @@ class OdiaLanguage(BaseLanguage):
             return False
         if t1 == t2 or t1.lower() == t2.lower():
             return self.is_num_token(t1)
-        # Strip trailing classifier if present (e.g. ଟି, ଟା, ଜଣ, ଖଣ୍ଡ)
-        s1 = re.sub(r"(?:ଟି|ଟା|ଜଣ|ଖଣ୍ଡ)$", "", t1)
-        s2 = re.sub(r"(?:ଟି|ଟା|ଜଣ|ଖଣ୍ଡ)$", "", t2)
+        # Strip trailing classifier if present (e.g. ଟି, ଟା, ଜଣ, ଖଣ୍ଡ, ଗୋଟି, ଯୋଡ଼ା, ଟିଏ)
+        s1 = re.sub(r"(?:ଟି|ଟା|ଜଣ|ଖଣ୍ଡ|ଗୋଟି|ଯୋଡ଼ା|ଯୋଡା|ଟିଏ)$", "", t1)
+        s2 = re.sub(r"(?:ଟି|ଟା|ଜଣ|ଖଣ୍ଡ|ଗୋଟି|ଯୋଡ଼ା|ଯୋଡା|ଟିଏ)$", "", t2)
         if s1 == s2 or s1.lower() == s2.lower():
             return self.is_num_token(s1)
         if not self.is_num_token(s1) or not self.is_num_token(s2):
@@ -606,12 +1035,12 @@ class OdiaLanguage(BaseLanguage):
 
         # Expand colloquial single-quote number forms: ଛ' -> ଛଅ, ନ' -> ନଅ
         text = re.sub(
-            boundary_pre + r"ଛ['’]" + boundary_post,
+            boundary_pre + r"ଛ['’]",
             "ଛଅ",
             text,
         )
         text = re.sub(
-            boundary_pre + r"ନ['’]" + boundary_post,
+            boundary_pre + r"ନ['’]",
             "ନଅ",
             text,
         )
@@ -629,7 +1058,7 @@ class OdiaLanguage(BaseLanguage):
         redup_candidates = r"(?:ଏକ|ଗୋଟିଏ|ଗୋଟେ|ଦୁଇ|ତିନି|ଚାରି|ପାଞ୍ଚ|ଛଅ|ଛ|ଛ'|ସାତ|ଆଠ|ନଅ|ନ|ନ'|ଦଶ|କୋଡ଼ିଏ|ପଚାଶ|ଶହ|ଶହେ|ହଜାର)"
         text = re.sub(
             boundary_pre
-            + rf"({redup_candidates})\s+({redup_candidates}(?:ଟି|ଟା|ଜଣ|ଖଣ୍ଡ)?)\s+(ଜଣ|ଜଣଙ୍କୁ|ଟି|ବହି|କଲମ|ପିଲା|ଛାତ୍ର|ଲୋକ|ଲେଖାଏଁ)"
+            + rf"({redup_candidates})\s+({redup_candidates}(?:ଟି|ଟା|ଜଣ|ଖଣ୍ଡ|ଗୋଟି|ଯୋଡ଼ା|ଯୋଡା|ଟିଏ)?)\s+(ଜଣ|ଜଣଙ୍କୁ|ଜଣଙ୍କର|ଟି|ଟା|ବହି|କଲମ|ପିଲା|ଛାତ୍ର|ଲୋକ|ଲେଖାଏଁ)"
             + boundary_post,
             _repl_space_redup,
             text,
@@ -652,7 +1081,8 @@ class OdiaLanguage(BaseLanguage):
         def _repl_num_word_suf(m: re.Match[str]) -> str:
             tok = m.group(1)
             if (
-                tok in self._numbers_map
+                tok in ODIA_PROTECTED_LEXICAL_WORDS
+                or tok in self._numbers_map
                 or tok.lower() in self._numbers_map
                 or tok in ODIA_FRACTION_BASES
                 or tok in ODIA_FRACTION_MODIFIERS
@@ -661,6 +1091,8 @@ class OdiaLanguage(BaseLanguage):
             for s in ("ରେ", "କୁ", "ର"):
                 if tok.endswith(s):
                     stem = tok[: -len(s)]
+                    if stem in ODIA_PROTECTED_LEXICAL_WORDS:
+                        return tok
                     if (
                         self.is_num_token(stem)
                         or self.parse_word_to_int(stem) is not None
@@ -879,12 +1311,81 @@ class OdiaLanguage(BaseLanguage):
             text,
         )
 
-        # 2. Clock times: number + ta before hour connectors (ବାଜି, ବାଜିକି, ବାଜିଲା, ବାଜିଛି)
+        # 1g. Time ranges: Xଟାରୁ Yଟା (ପର୍ଯ୍ୟନ୍ତ|ଯାଏଁ|ଯାଏ) or Xଟା ଠାରୁ Yଟା
+        def _repl_time_range(m: re.Match[str]) -> str:
+            h1 = self._parse_odia_hour(m.group(1))
+            period2 = f"{m.group(2)} " if m.group(2) else ""
+            t2 = m.group(3)
+            if ":" in t2:
+                h2_str = t2
+            else:
+                h2 = self._parse_odia_hour(t2)
+                h2_str = f"{h2}:00" if h2 is not None else t2
+            post = f" {m.group(4)}" if m.group(4) else ""
+            if h1 is not None and (h2_str != t2 or ":" in t2):
+                return f"{h1}:00 ରୁ {period2}{h2_str}{post}"
+            return m.group(0)
+
         text = re.sub(
             boundary_pre
-            + r"([0-9\u0b66-\u0b6f]+|[\u0b00-\u0b7f\w]+?)ଟା\s+(ବାଜି|ବାଜିକି|ବାଜିଲା|ବାଜିଛି)"
+            + r"([0-9\u0b66-\u0b6f]+ଟା|[\u0b00-\u0b7f\w]+?ଟା)ରୁ\s+(?:(ସକାଳ|ସନ୍ଧ୍ୟା|ରାତି|ଅପରାହ୍ନ|ଦିନ)\s+)?([0-9\u0b66-\u0b6f]+ଟା|[\u0b00-\u0b7f\w]+?ଟା|\d+:\d+)(?:\s+(ପର୍ଯ୍ୟନ୍ତ|ଯାଏଁ|ଯାଏ))?"
             + boundary_post,
-            r"\1 \2",
+            _repl_time_range,
+            text,
+        )
+
+        def _repl_time_tharu(m: re.Match[str]) -> str:
+            h1 = self._parse_odia_hour(m.group(1))
+            period2 = f"{m.group(2)} " if m.group(2) else ""
+            t2 = m.group(3)
+            if ":" in t2:
+                h2_str = t2
+            else:
+                h2 = self._parse_odia_hour(t2)
+                h2_str = f"{h2}:00" if h2 is not None else t2
+            post = f" {m.group(4)}" if m.group(4) else ""
+            if h1 is not None and (h2_str != t2 or ":" in t2):
+                return f"{h1}:00 ଠାରୁ {period2}{h2_str}{post}"
+            return m.group(0)
+
+        text = re.sub(
+            boundary_pre
+            + r"([0-9\u0b66-\u0b6f]+ଟା|[\u0b00-\u0b7f\w]+?ଟା)\s+ଠାରୁ\s+(?:(ସକାଳ|ସନ୍ଧ୍ୟା|ରାତି|ଅପରାହ୍ନ|ଦିନ)\s+)?([0-9\u0b66-\u0b6f]+ଟା|[\u0b00-\u0b7f\w]+?ଟା|\d+:\d+)(?:\s+(ପର୍ଯ୍ୟନ୍ତ|ଯାଏଁ|ଯାଏ))?"
+            + boundary_post,
+            _repl_time_tharu,
+            text,
+        )
+
+        # 1h. Hour with ପର୍ଯ୍ୟନ୍ତ / ଯାଏଁ / ଯାଏ: e.g. 'ପାଞ୍ଚଟା ପର୍ଯ୍ୟନ୍ତ' -> '5:00 ପର୍ଯ୍ୟନ୍ତ'
+        def _repl_until(m: re.Match[str]) -> str:
+            h_tok = m.group(1).strip()
+            post = m.group(2)
+            h_val = self._parse_odia_hour(h_tok)
+            if h_val is not None:
+                return f"{h_val}:00 {post}"
+            return m.group(0)
+
+        text = re.sub(
+            boundary_pre
+            + r"([0-9\u0b66-\u0b6f]+ଟା|[\u0b00-\u0b7f\w]+?ଟା)\s+(ପର୍ଯ୍ୟନ୍ତ|ଯାଏଁ|ଯାଏ)"
+            + boundary_post,
+            _repl_until,
+            text,
+        )
+
+        # 2. Clock times: number + ta before hour connectors (ବାଜି, ବାଜିକି, ବାଜିଲା, ବାଜିଛି, ବାଜିବାକୁ, ବାଜିଲେ, ବାଜିବ, ବାଜିବା, ବାଜୁଛି, ବାଜିଥିଲା)
+        def _repl_clock_verb(m: re.Match[str]) -> str:
+            raw_h = m.group(1).strip()
+            verb = m.group(2)
+            if self._parse_odia_hour(raw_h) is not None:
+                return f"{raw_h} {verb}"
+            return m.group(0)
+
+        text = re.sub(
+            boundary_pre
+            + r"([0-9\u0b66-\u0b6f]+|[\u0b00-\u0b7f\w]+?)ଟା\s+(ବାଜି|ବାଜିକି|ବାଜିଲା|ବାଜିଛି|ବାଜିବାକୁ|ବାଜିଲେ|ବାଜିବ|ବାଜିବା|ବାଜୁଛି|ବାଜିଥିଲା)"
+            + boundary_post,
+            _repl_clock_verb,
             text,
         )
 
@@ -952,6 +1453,9 @@ class OdiaLanguage(BaseLanguage):
                 suffix = new_suffix
 
             text = prefix + suffix
+
+        # 5. Normalize attached classifiers on single and compound numbers
+        text = self._normalize_attached_classifiers(text)
 
         return text
 
@@ -1047,5 +1551,11 @@ class OdiaLanguage(BaseLanguage):
         # 2. Clean stray ASR character on temperature units
         text = re.sub(r"((?<!\w)-?\d+(?:\.\d+)?\s*(?:ଡିଗ୍ରୀ|ଡିଗ୍ରି))e\b", r"\1", text)
         text = re.sub(r"((?<!\w)-?\d+(?:\.\d+)?\s*degrees?)e\b", r"\1", text)
+
+        # 3. Convert any remaining Odia script digits (\u0b66-\u0b6f) to ASCII digits (0-9)
+        def _repl_odia_digit(m: re.Match[str]) -> str:
+            return "".join(self.script_digits.get(ch, ch) for ch in m.group(0))
+
+        text = re.sub(r"[\u0b66-\u0b6f]+", _repl_odia_digit, text)
 
         return text

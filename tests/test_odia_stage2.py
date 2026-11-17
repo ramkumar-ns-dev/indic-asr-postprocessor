@@ -307,8 +307,8 @@ class TestOdiaContextualDisambiguationAndProseProtection:
     @pytest.mark.parametrize(
         ("input_text", "expected"),
         [
-            ("ପାଞ୍ଚଟା ବହି", "ପାଞ୍ଚଟା ବହି"),
-            ("୫ଟା ବହି", "୫ଟା ବହି"),
+            ("ପାଞ୍ଚଟା ବହି", "5ଟା ବହି"),
+            ("୫ଟା ବହି", "5ଟା ବହି"),
             ("ଛୋଟା ଭାଇ", "ଛୋଟା ଭାଇ"),
             ("କାଠ କଟା ହେଲା", "କାଠ କଟା ହେଲା"),
             ("ଗ୍ରାମ ପଞ୍ଚାୟତ", "ଗ୍ରାମ ପଞ୍ଚାୟତ"),

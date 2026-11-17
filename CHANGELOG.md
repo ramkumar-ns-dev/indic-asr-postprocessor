@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] - 2026-11-17
+
+### Added
+- **Odia (`or`) Comprehensive ITN Hardening & Production Readiness**:
+  - Added generalized normalization and classifier attachment handling for English cross-script numerals (`ନାଇନଟି` -> `9ଟି`, `ଇଲେଭେନଟି` -> `11ଟି`, `ଟ୍ୱେଲଭଟି` -> `12ଟି`, `ଫୋରଟି` -> `4ଟି`).
+  - Added strict preservation for Odia demonstrative pronouns (`ଏଇଟା`, `ଏଇଟି`) against spurious numeric conversion.
+  - Handled inflected time expressions with conditional verbal participle endings (`ସେ ତିନିଟା ବାଜିଲେ ବାହାରିବେ` -> `ସେ 3:00 ବାହାରିବେ`).
+  - Expanded support for large spoken currency figures (`ପଞ୍ଚସ୍ତରୀ ହଜାର ଟଙ୍କା` -> `₹75,000`).
+  - Enhanced native Odia and cross-script English numbers and keywords mappings under `resources/or/` and `resources/cross_script_english/or/`.
+  - Added comprehensive Stage 4 regression suite `tests/test_odia_stage4.py` (223 tests) and `tests/test_odia_generalized_normalization.py`.
+
 ## [0.4.0] - 2026-11-06
 
 ### Added

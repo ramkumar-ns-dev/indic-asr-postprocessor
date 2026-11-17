@@ -297,8 +297,8 @@ class TestOdiaRangesAndNegatives:
     def test_ordinary_words_with_suffixes_preserved(self, itn: OdiaITN) -> None:
         """Verify ordinary non-number words are never corrupted by suffix rules."""
         assert itn.normalize("ଘର ବାଟ କଟକ") == "ଘର ବାଟ କଟକ"
-        assert itn.normalize("ପାଞ୍ଚଟା ବହି") == "ପାଞ୍ଚଟା ବହି"
-        assert itn.normalize("୫ଟା ବହି") == "୫ଟା ବହି"
+        assert itn.normalize("ପାଞ୍ଚଟା ବହି") == "5ଟା ବହି"
+        assert itn.normalize("୫ଟା ବହି") == "5ଟା ବହି"
 
 
 class TestOdiaStandaloneParsers:

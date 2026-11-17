@@ -273,7 +273,7 @@ class TestOdiaNoisyAndMalformedInput:
         """Verify non-numeric ordinary prose remains untouched."""
         assert itn.normalize("ସେମାନେ ଚାରିଆଡ଼େ ଖୋଜିଲେ") == "ସେମାନେ ଚାରିଆଡ଼େ ଖୋଜିଲେ"
         assert itn.normalize("ଘର ବାଟ କଟକ") == "ଘର ବାଟ କଟକ"
-        assert itn.normalize("ପାଞ୍ଚଟା ବହି") == "ପାଞ୍ଚଟା ବହି"
+        assert itn.normalize("ପାଞ୍ଚଟା ବହି") == "5ଟା ବହି"
         assert itn.normalize("ସେ ଆସିଲେ ଏବଂ ଗଲେ") == "ସେ ଆସିଲେ ଏବଂ ଗଲେ"
 
 
