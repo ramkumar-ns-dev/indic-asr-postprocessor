@@ -52,16 +52,27 @@ class DecimalParser(BaseParser):
         """
         tokens = [t.text for t in self._tokenizer.tokenize(entity.text)]
 
+        from indic_itn.core.registry import get_language
+
+        lang_obj = get_language(self.lang)
+        is_negative = bool(entity.metadata.get("is_negative"))
+        if tokens and lang_obj.is_negative_token(tokens[0]):
+            is_negative = True
+            tokens = tokens[1:]
+        elif is_negative and tokens and lang_obj.is_negative_token(tokens[0]):
+            tokens = tokens[1:]
+
         # Find the decimal indicator token
         split_idx = -1
         for idx, t in enumerate(tokens):
-            if t.lower() in self._decimal_indicators:
+            if t.lower() in self._decimal_indicators or t == ".":
                 split_idx = idx
                 break
 
         if split_idx == -1:
             # Fallback: parse as a whole number if no decimal indicator is found
-            return self._number_parser.parse(entity)
+            res = self._number_parser.parse(entity)
+            return f"-{res.lstrip('-−–')}" if is_negative else res
 
         left_tokens = tokens[:split_idx]
         right_tokens = tokens[split_idx + 1 :]
@@ -72,7 +83,7 @@ class DecimalParser(BaseParser):
             left_str = " ".join(left_tokens)
             integer_str = self._number_parser.parse(
                 Entity(left_str, "number", 0, len(left_str))
-            )
+            ).lstrip("-−–")
 
         # Parse fractional part digit-by-digit
         fractional_parts = []
@@ -93,8 +104,8 @@ class DecimalParser(BaseParser):
                     fractional_parts.append("".join(mapped_chars))
 
         fractional_str = "".join(fractional_parts) if fractional_parts else "0"
-
-        return f"{integer_str}.{fractional_str}"
+        res = f"{integer_str}.{fractional_str}"
+        return f"-{res.lstrip('-−–')}" if is_negative else res
 
 
 class HindiDecimalParser(DecimalParser):
@@ -143,3 +154,11 @@ class MarathiDecimalParser(DecimalParser):
     def __init__(self) -> None:
         """Initializes MarathiDecimalParser."""
         super().__init__(lang="mr")
+
+
+class PunjabiDecimalParser(DecimalParser):
+    """Punjabi-specific decimal parser."""
+
+    def __init__(self) -> None:
+        """Initializes PunjabiDecimalParser."""
+        super().__init__(lang="pa")

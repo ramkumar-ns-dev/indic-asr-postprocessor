@@ -1,6 +1,6 @@
-# indic-itn (v0.3.1)
+# indic-itn (v0.4.1)
 
-Inverse Text Normalization (ITN) for Multilingual Indian Languages and Indian English (Hindi, Tamil, Telugu, Kannada, English, etc.).
+Inverse Text Normalization (ITN) for Multilingual Indian Languages and Indian English (Hindi, Tamil, Telugu, Kannada, Marathi, Odia, Punjabi, English, etc.).
 
 `indic-itn` converts spoken-form ASR (Automatic Speech Recognition) transcriptions into normalized written representations across **phone numbers, numbers, dates, times, currency, decimals, percentages, ordinals, and OTPs** while **strictly preserving all surrounding context words and punctuation**.
 
@@ -10,10 +10,11 @@ Inverse Text Normalization (ITN) for Multilingual Indian Languages and Indian En
 
 * **Zero Context Deletion**: Operating on span-based substitutions (`text[:start] + normalized_span + text[end:]`), ensuring surrounding text before and after numeric expressions is never lost or corrupted.
 * **Language Plugin Architecture**: Decouples core normalization engine logic from language-specific vocabulary. Adding a new language (e.g. Malayalam `ml`) requires creating a language plugin directory without touching the core engine.
+* **Default-On Currency Formatting**: Automatically groups numeric currency amounts using standard Indian thousands-separator notation (`₹1,000`, `₹5,60,000`) or international notation with zero regression risk to other numeric entities.
 * **Specialized Phone Number Entity**: Phone numbers are processed as unformatted digit sequences (`9876543210`), supporting spoken native/English digits, repeated digit phrases (`double`/`triple`), optional country codes (`+91`), `plus`, and `zero`.
 * **Deterministic Entity Priority Resolution**: Candidate spans are classified and resolved in strict priority order (URL > Email > Phone > OTP > Date > Time > Currency > Decimal > Percentage > Ordinal > Number) to prevent overlapping span corruption.
 * **Code-Switching Support**: Seamlessly handles mixed Indic script and English spoken digit expressions (e.g. `"mera phone number hai nine eight seven six..."`).
-* **100% Backward Compatibility**: Full support for legacy entry points (`HindiITN`, `TeluguITN`, `KannadaITN`, `TamilITN`, `EnglishITN`, `IndicITN`, `Token`, `Entity`, `load_resource`).
+* **100% Backward Compatibility**: Full support for legacy entry points (`HindiITN`, `TeluguITN`, `KannadaITN`, `TamilITN`, `MarathiITN`, `OdiaITN`, `PunjabiITN`, `EnglishITN`, `IndicITN`, `Token`, `Entity`, `load_resource`, `format_currency_amounts`).
 
 ---
 
@@ -50,6 +51,9 @@ indic_itn.core.span_replacer (Right-to-Left Safe Substring Replacer)
 indic_itn.normalization.postprocess (Whitespace & Punctuation Cleanup)
       │
       ▼
+indic_itn.postprocessing.currency_formatter (Currency Amounts Grouping)
+      │
+      ▼
 Final Normalized Written Text
 ```
 
@@ -80,11 +84,20 @@ from indic_itn import auto_normalize_text, detect_language, get_supported_langua
 
 # Check supported languages
 print(get_supported_languages())
-# Output: ['en', 'hi', 'kn', 'ta', 'te']
+# Output: ['en', 'hi', 'kn', 'mr', 'or', 'pa', 'ta', 'te']
 
 # 1. Direct auto-normalization across any supported language
 print(auto_normalize_text("मेरा नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है"))
 # Output: "मेरा नंबर 9876543210 है"
+
+print(auto_normalize_text("ਮੇਰਾ ਨੰਬਰ ਨੌਂ ਅੱਠ ਸੱਤ ਛੇ ਪੰਜ ਚਾਰ ਤਿੰਨ ਦੋ ਇੱਕ ਜ਼ੀਰੋ ਹੈ"))
+# Output: "ਮੇਰਾ ਨੰਬਰ 9876543210 ਹੈ"
+
+print(auto_normalize_text("माझ्याकडे पाचशे रुपये आहेत"))
+# Output: "माझ्याकडे ₹500 आहेत"
+
+print(auto_normalize_text("ମୋ ପାଖରେ ପାଞ୍ଚ ଶହ ଟଙ୍କା ଅଛି"))
+# Output: "ମୋ ପାଖରେ ₹500 ଅଛି"
 
 print(auto_normalize_text("ನನ್ನ ಬಳಿ ಐದು ನೂರು ರೂಪಾಯಿ ಇದೆ"))
 # Output: "ನನ್ನ ಬಳಿ ₹500 ಇದೆ"
@@ -117,7 +130,7 @@ print(details.is_reliable)    # True
 
 ### 2. Functional API (`normalize_text`)
 
-You can provide an explicit language code (`"en"`, `"hi"`, `"kn"`, `"te"`, `"ta"`) or pass `language="auto"`:
+You can provide an explicit language code (`"en"`, `"hi"`, `"kn"`, `"mr"`, `"or"`, `"pa"`, `"ta"`, `"te"`) or pass `language="auto"`:
 
 ```python
 from indic_itn import normalize_text
@@ -137,12 +150,26 @@ print(normalize_text("I have five hundred rupees in my account", language="en"))
 # Time & Date
 print(normalize_text("meeting is at five thirty pm on july fifteenth 2024", language="en"))
 # Output: "meeting is at 5:30 pm on 15 July 2024"
+
+# Negative Numbers
+print(normalize_text("temperature is minus five degrees", language="en"))
+# Output: "temperature is -5 degrees"
 ```
 
 ### 3. Object-Oriented Orchestrators
 
 ```python
-from indic_itn import IndicITN, EnglishITN, HindiITN, TamilITN, TeluguITN, KannadaITN
+from indic_itn import (
+    EnglishITN,
+    HindiITN,
+    IndicITN,
+    KannadaITN,
+    MarathiITN,
+    OdiaITN,
+    PunjabiITN,
+    TamilITN,
+    TeluguITN,
+)
 
 # Unified Auto Orchestrator
 itn = IndicITN(lang="auto")
@@ -159,6 +186,18 @@ hi = HindiITN()
 print(hi.normalize("मेरा नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है"))
 # Output: "मेरा नंबर 9876543210 है"
 
+pa = PunjabiITN()
+print(pa.normalize("ਮੇਰਾ ਨੰਬਰ ਨੌਂ ਅੱਠ ਸੱਤ ਛੇ ਪੰਜ ਚਾਰ ਤਿੰਨ ਦੋ ਇੱਕ ਜ਼ੀਰੋ ਹੈ"))
+# Output: "ਮੇਰਾ ਨੰਬਰ 9876543210 ਹੈ"
+
+mr = MarathiITN()
+print(mr.normalize("माझा फोन नंबर नऊ आठ सात सहा पाच चार तीन दोन एक शून्य आहे"))
+# Output: "माझा फोन नंबर 9876543210 आहे"
+
+odia = OdiaITN()
+print(odia.normalize("ମୋ ଫୋନ୍ ନମ୍ବର ନଅ ଆଠ ସାତ ଛଅ ପାଞ୍ଚ ଚାରି ତିନି ଦୁଇ ଏକ ଶୂନ ଅଟେ"))
+# Output: "ମୋ ଫୋନ୍ ନମ୍ବର 9876543210 ଅଟେ"
+
 ta = TamilITN()
 print(ta.normalize("என் போன் நம்பர் ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று பூஜ்யம்"))
 # Output: "என் போன் நம்பர் 9876543210"
@@ -172,7 +211,36 @@ print(kn.normalize("ನನ್ನ ಬಳಿ ಐದು ನೂರು ರೂಪಾ�
 # Output: "ನನ್ನ ಬಳಿ ₹500 ಇದೆ"
 ```
 
-### 3. Debug & Entity Metadata Mode
+### 4. Currency Formatting Postprocessing (Default-On)
+
+`indic-itn` automatically formats normalized currency amounts with thousands separators (`₹1,000`, `₹5,60,000`, `$1,000,000`):
+
+```python
+from indic_itn import HindiITN, PipelineConfig, format_currency_amounts
+
+# 1. Default normalization applies Indian grouping automatically:
+itn = HindiITN()
+print(itn.normalize("मुझे एक हज़ार रुपये चाहिए।"))
+# Output: "मुझे ₹1,000 चाहिए।"
+
+print(itn.normalize("पाँच लाख साठ हजार रुपये"))
+# Output: "₹5,60,000"
+
+# 2. Standalone formatter utility:
+print(format_currency_amounts("Total balance: ₹500000"))
+# Output: "Total balance: ₹5,00,000"
+
+# International 3-digit grouping:
+print(format_currency_amounts("Total: $1000000", grouping="international"))
+# Output: "Total: $1,000,000"
+
+# 3. Explicit opt-out (unformatted raw numerals):
+itn_raw = HindiITN(config=PipelineConfig(format_currency=False))
+print(itn_raw.normalize("मुझे एक हज़ार रुपये चाहिए।"))
+# Output: "मुझे ₹1000 चाहिए।"
+```
+
+### 5. Debug & Entity Metadata Mode
 
 ```python
 from indic_itn import IndicITNEngine
@@ -196,7 +264,7 @@ print(debug_info)
 
 ## How to Add a New Language
 
-Adding support for a 5th Indian language (e.g. Malayalam `ml`) requires **zero modifications to the core engine**:
+Adding support for a new Indian language (e.g. Malayalam `ml`) requires **zero modifications to the core engine**:
 
 ### Step 1: Create Resource Directory
 Add JSON files in `src/indic_itn/resources/ml/`:

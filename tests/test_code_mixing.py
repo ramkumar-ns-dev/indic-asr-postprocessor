@@ -1,6 +1,6 @@
 """Integration tests for English code-mixing across all Indic language ITN pipelines."""
 
-from indic_itn import HindiITN, KannadaITN, OdiaITN, TamilITN, TeluguITN
+from indic_itn import HindiITN, KannadaITN, OdiaITN, PunjabiITN, TamilITN, TeluguITN
 
 
 def test_hindi_english_code_mixing() -> None:
@@ -8,7 +8,7 @@ def test_hindi_english_code_mixing() -> None:
     itn = HindiITN()
 
     # Currency with English words
-    assert itn.normalize("पाँच lakh rupees") == "₹500000"
+    assert itn.normalize("पाँच lakh rupees") == "₹5,00,000"
     assert itn.normalize("500 rupees") == "₹500"
     assert itn.normalize("two hundred rupees") == "₹200"
 
@@ -36,7 +36,7 @@ def test_tamil_english_code_mixing() -> None:
     # Currency
     assert itn.normalize("500 rupees") == "₹500"
     assert itn.normalize("two hundred rupees") == "₹200"
-    assert itn.normalize("ஐந்து lakh rupees") == "₹500000"
+    assert itn.normalize("ஐந்து lakh rupees") == "₹5,00,000"
 
     # Dates
     assert itn.normalize("25 December 2025") == "25 December 2025"
@@ -106,6 +106,33 @@ def test_odia_english_code_mixing() -> None:
     # Currency
     assert itn.normalize("500 rupees") == "₹500"
     assert itn.normalize("ଦୁଇ hundred rupees") == "₹200"
+
+    # Dates
+    assert itn.normalize("25 December 2025") == "25 December 2025"
+
+    # Time
+    assert itn.normalize("5:30 pm") == "5:30 pm"
+
+    # Percentage & Decimal
+    assert itn.normalize("25 percent") == "25%"
+    assert itn.normalize("3 point 14") == "3.14"
+
+    # Phone & OTP
+    assert (
+        itn.normalize("phone number 9 8 7 6 5 4 3 2 1 0") == "phone number 9876543210"
+    )
+    assert itn.normalize("otp 6 5 4 3 2 1") == "otp 654321"
+    assert itn.normalize("mobile number 9876543210") == "mobile number 9876543210"
+
+
+def test_punjabi_english_code_mixing() -> None:
+    """Test PunjabiITN with code-mixed English inputs."""
+    itn = PunjabiITN()
+
+    # Currency
+    assert itn.normalize("500 rupees") == "₹500"
+    assert itn.normalize("ਦੋ hundred rupees") == "₹200"
+    assert itn.normalize("ਪੰਜ lakh rupees") == "₹5,00,000"
 
     # Dates
     assert itn.normalize("25 December 2025") == "25 December 2025"

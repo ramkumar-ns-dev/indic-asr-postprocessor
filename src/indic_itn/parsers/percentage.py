@@ -44,6 +44,16 @@ class PercentageParser(BaseParser):
         """
         tokens = [t.text for t in self._tokenizer.tokenize(entity.text)]
 
+        from indic_itn.core.registry import get_language
+
+        lang_obj = get_language(self.lang)
+        is_negative = bool(entity.metadata.get("is_negative"))
+        if tokens and lang_obj.is_negative_token(tokens[0]):
+            is_negative = True
+            tokens = tokens[1:]
+        elif is_negative and tokens and lang_obj.is_negative_token(tokens[0]):
+            tokens = tokens[1:]
+
         # Find the indicator token index
         split_idx = -1
         for idx, t in enumerate(tokens):
@@ -54,7 +64,7 @@ class PercentageParser(BaseParser):
         num_tokens = tokens[:split_idx] if split_idx != -1 else tokens
 
         if not num_tokens:
-            return "0%"
+            return "-0%" if is_negative else "0%"
 
         asr_hundred_variants = {"अंडर", "हंडर", "हन्डर", "under"}
         if len(num_tokens) == 1 and num_tokens[0].lower() in asr_hundred_variants:
@@ -63,8 +73,9 @@ class PercentageParser(BaseParser):
             num_str = " ".join(num_tokens)
             parsed_num = self._number_parser.parse(
                 Entity(num_str, "number", 0, len(num_str))
-            )
-        return f"{parsed_num}%"
+            ).lstrip("-−–")
+        sign = "-" if is_negative else ""
+        return f"{sign}{parsed_num}%"
 
 
 class HindiPercentageParser(PercentageParser):
@@ -113,3 +124,11 @@ class MarathiPercentageParser(PercentageParser):
     def __init__(self) -> None:
         """Initializes MarathiPercentageParser."""
         super().__init__(lang="mr")
+
+
+class PunjabiPercentageParser(PercentageParser):
+    """Punjabi-specific percentage parser."""
+
+    def __init__(self) -> None:
+        """Initializes PunjabiPercentageParser."""
+        super().__init__(lang="pa")

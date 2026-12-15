@@ -30,8 +30,16 @@ class PercentageEntityHandler(BaseEntityHandler):
             Formatted percentage string.
         """
         text = span.original_text.strip()
+        is_negative = bool(span.metadata.get("is_negative"))
+
         tokenizer = IndicTokenizer(lang=lang.lang_code)
         tokens = [t.text for t in tokenizer.tokenize(text)]
+
+        if tokens and lang.is_negative_token(tokens[0]):
+            is_negative = True
+            tokens = tokens[1:]
+        elif is_negative and tokens and lang.is_negative_token(tokens[0]):
+            tokens = tokens[1:]
 
         pct_kw = lang.percentage_keywords
         indicators = set(pct_kw.get("indicators", []))
@@ -84,6 +92,7 @@ class PercentageEntityHandler(BaseEntityHandler):
                         val_str = str(val)
 
         format_policy = config.percentage_format if config else "symbol"
+        sign = "-" if is_negative else ""
         if format_policy == "word":
-            return f"{val_str} percent"
-        return f"{val_str}%"
+            return f"{sign}{val_str.lstrip('-−–')} percent"
+        return f"{sign}{val_str.lstrip('-−–')}%"

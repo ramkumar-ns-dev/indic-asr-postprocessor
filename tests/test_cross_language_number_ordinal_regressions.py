@@ -30,6 +30,9 @@ class TestCrossLanguageDigitSequences:
             # Marathi digit sequences
             ("mr", "नऊ आठ सात सहा", "9876"),
             ("mr", "दोन दोन", "22"),
+            # Punjabi digit sequences
+            ("pa", "ਨੌਂ ਅੱਠ ਸੱਤ ਛੇ", "9876"),
+            ("pa", "ਦੋ ਦੋ", "22"),
             # Telugu digit sequences vs distributive repeated numbers
             ("te", "తొమ్మిది ఎనిమిది ఏడు ఆరు", "9876"),
             ("te", "రెండు రెండు పుస్తకాలు ఇవ్వండి", "2 2 పుస్తకాలు ఇవ్వండి"),
@@ -96,6 +99,12 @@ class TestCrossLanguageOrdinalsAndProse:
             ("mr", "a second ago", "a second ago"),
             ("mr", "second hand", "second hand"),
             ("mr", "दहावी इयत्ता", "10 इयत्ता"),
+            # Punjabi preserves ordinary English prose, normalizes native ordinals
+            ("pa", "I came second", "I came second"),
+            ("pa", "wait a second", "wait a second"),
+            ("pa", "a second ago", "a second ago"),
+            ("pa", "second hand", "second hand"),
+            ("pa", "ਦਸਵੀਂ ਜਮਾਤ", "10 ਜਮਾਤ"),
         ],
     )
     def test_ordinals_and_second_prose(
@@ -119,6 +128,7 @@ class TestOrdinaryProsePreservation:
             ("kn", "ಇದು ಯಾವುದೇ ಸಂಖ್ಯೆಗಳಿಲ್ಲದ ಸರಳ ವಾಕ್ಯವಾಗಿದೆ."),
             ("or", "ଏହା ସାଧାରଣ ବାକ୍ୟ ଯେଉଁଥିରେ କୌଣସି ସଂଖ୍ୟା ନାହିଁ।"),
             ("mr", "हे साधे वाक्य आहे ज्यामध्ये कोणतीही संख्या नाही."),
+            ("pa", "ਇਹ ਸਾਧਾਰਨ ਵਾਕ ਹੈ ਜਿਸ ਵਿੱਚ ਕੋਈ ਸੰਖਿਆ ਨਹੀਂ ਹੈ।"),
         ],
     )
     def test_ordinary_prose_untouched(self, lang: str, text: str) -> None:

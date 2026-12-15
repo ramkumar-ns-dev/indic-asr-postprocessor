@@ -48,6 +48,28 @@ MARATHI_SCALES: dict[str, int] = {
     "billions": 1000000000,
 }
 
+MARATHI_INFLECTED_STEMS: dict[str, str] = {
+    "एका": "1",
+    "दोना": "2",
+    "तीना": "3",
+    "चारा": "4",
+    "पाचा": "5",
+    "साता": "7",
+    "आठा": "8",
+    "नवा": "9",
+    "विसा": "20",
+    "तीसा": "30",
+    "चाळिसा": "40",
+    "पन्नासा": "50",
+    "साठा": "60",
+    "सत्तरा": "70",
+    "नव्वदा": "90",
+    "शंभरा": "100",
+    "हजारा": "1000",
+    "लाखा": "100000",
+    "कोटी": "10000000",
+}
+
 
 class MarathiLanguage(BaseLanguage):
     """Marathi language plugin for Devanagari script and spoken Marathi."""
@@ -81,6 +103,14 @@ class MarathiLanguage(BaseLanguage):
             return False
         if tok.isdigit():
             return True
+        if tok.startswith(("-", "−", "–")) and len(tok) > 1:
+            rest = tok[1:]
+            if (
+                rest.isdigit()
+                or rest.replace(".", "", 1).isdigit()
+                or self.is_num_token(rest)
+            ):
+                return True
         if self.is_fractional_token(tok):
             return True
         if tok in self._digits_map or tok.lower() in self._digits_map:
@@ -230,15 +260,115 @@ class MarathiLanguage(BaseLanguage):
 
         return None
 
+    def parse_spoken_year(self, tokens: list[str]) -> int | None:
+        """Parse colloquial spoken years into four-digit years (1900-2099).
+
+        Handles:
+            - 1000 + 900 ASR century forms: ['1000', 'नऊशे', 'सत्तेचाळीस'] -> 1947
+            - 2000 + decade/unit: ['2000', 'सव्वीस'] -> 2026, ['दोन हजार', 'चार'] -> 2004
+            - Spoken English years in Marathi: ['नाइन्टीन', 'नाइंटी', 'एट'] -> 1998
+            - Tens century pairs: ['ट्वेंटी', 'ट्वेंटी', 'सिक्स'] -> 2026, ['ट्वेंटी', 'टेन'] -> 2010
+            - Century + oh/zero: ['नाइन्टीन', 'ओ', 'फोर'] -> 1904, ['ट्वेंटी', 'झिरो', 'फोर'] -> 2004
+        """
+        clean = [
+            t
+            for t in tokens
+            if t.lower() not in {"and", "अँड", "अँन्ड", "अँण्ड", "एंड", "एन्ड"}
+        ]
+        if not clean:
+            return None
+
+        # 1. Spoken 1000 + 900 patterns: e.g. ['1000', 'नऊशे', 'सत्तेचाळीस'] -> 1947
+        if len(clean) >= 2:
+            if clean[0] in ("1000", "१०००", "एक हजार", "हजार"):
+                if (
+                    len(clean) >= 3
+                    and clean[1] in ("नऊ", "नऊशे", "९००", "900")
+                    and clean[2] in ("शे", "शंभर")
+                ):
+                    if len(clean) == 3:
+                        return 1900
+                    rest = super().parse_number_tokens(clean[3:])
+                    if isinstance(rest, int) and 0 <= rest <= 99:
+                        return 1900 + rest
+                elif clean[1] in ("900", "९००", "नऊशे", "नऊ शे"):
+                    if len(clean) == 2:
+                        return 1900
+                    rest = super().parse_number_tokens(clean[2:])
+                    if isinstance(rest, int) and 0 <= rest <= 99:
+                        return 1900 + rest
+
+        # 2. Spoken 2000 + rest: e.g. ['2000', 'सव्वीस'] -> 2026, ['दोन हजार', 'चार'] -> 2004
+        if len(clean) >= 2:
+            if clean[0] in (
+                "2000",
+                "२०००",
+                "दोन हजार",
+                "दोनहजार",
+                "टू थाउजंड",
+                "टू थाउजेंड",
+            ):
+                rest = super().parse_number_tokens(clean[1:])
+                if isinstance(rest, int) and 1 <= rest <= 99:
+                    return 2000 + rest
+            if (
+                len(clean) >= 3
+                and clean[0] in ("दोन", "टू")
+                and clean[1] in ("हजार", "थाउजंड", "थाउजेंड")
+            ):
+                rest = super().parse_number_tokens(clean[2:])
+                if isinstance(rest, int) and 1 <= rest <= 99:
+                    return 2000 + rest
+
+        # 3. Two thousand X: e.g. ['two', 'thousand', 'four'] / ['टू', 'थाउजंड', 'फोर'] -> 2004
+        if (
+            len(clean) >= 3
+            and clean[0].lower() in ("two", "टू")
+            and clean[1].lower() in ("thousand", "थाउजंड", "थाउजेंड")
+        ):
+            rest = super().parse_number_tokens(clean[2:])
+            if isinstance(rest, int) and 1 <= rest <= 99:
+                return 2000 + rest
+
+        # 4. Spoken century pairs in Marathi or English-phonetic:
+        # e.g. ['नाइन्टीन', 'नाइंटी', 'एट'] -> 1998, ['ट्वेंटी', 'ट्वेंटी', 'सिक्स'] -> 2026
+        # e.g. ['ट्वेंटी', 'ट्वेंटी'] -> 2020, ['ट्वेंटी', 'टेन'] -> 2010
+        if len(clean) >= 2:
+            c_val = self.parse_word_to_int(clean[0])
+            if c_val in (19, 20):
+                if len(clean) == 3 and clean[1] in (
+                    "zero",
+                    "झिरो",
+                    "झीरो",
+                    "शून्य",
+                    "ओ",
+                    "oh",
+                    "0",
+                    "०",
+                ):
+                    d_val = self.parse_word_to_int(clean[2])
+                    if d_val is not None and 0 <= d_val <= 9:
+                        return c_val * 100 + d_val
+                rest_val = super().parse_number_tokens(clean[1:])
+                if isinstance(rest_val, int) and 10 <= rest_val <= 99:
+                    return c_val * 100 + rest_val
+
+        return None
+
     def parse_number_tokens(self, tokens: list[str]) -> Any:
         """Parse a list of spoken number/fraction tokens into an int or float."""
         if not tokens:
             return 0
 
-        # First check if this is a Marathi fractional expression
+        # 1. First check if this is a Marathi fractional expression
         frac_res = self.parse_fractional_expression(tokens)
         if frac_res is not None:
             return frac_res
+
+        # 2. Check for spoken four-digit years
+        year_res = self.parse_spoken_year(tokens)
+        if year_res is not None:
+            return year_res
 
         # Standard integer parse
         return super().parse_number_tokens(tokens)
@@ -247,10 +377,20 @@ class MarathiLanguage(BaseLanguage):
         """Preprocess Marathi text before entity detection and tokenization.
 
         Handles:
+            - Native script digits with attached grammatical suffixes
+              ('१९४७मध्ये' -> '1947 मध्ये', '१९४७साली' -> '1947 साली', '५ते१०' -> '5 ते 10')
+            - Spoken number words with attached grammatical suffixes
+              ('एकोणीसशे सत्तेचाळीसमध्ये' -> '1947 मध्ये', 'दहापर्यंत' -> '10 पर्यंत')
+            - Inflected number words before postpositions
+              ('एकापासून' -> '1 पासून', 'दोनपासून' -> '2 पासून')
+            - Expanding compound fraction forms without spaces
+              ('साडेतीन' -> 'साडे तीन', 'साडेचार' -> 'साडे चार', 'सव्वादोन' -> 'सव्वा दोन')
             - Expanding compound hundred forms after fraction modifiers:
               'साडे पाचशे' -> 'साडे पाच शे'
-              'पावणे पाचशे' -> 'पावणे पाच शे'
-              'सव्वा पाचशे' -> 'सव्वा पाच शे'
+            - English number connector 'and' / 'अँड' between numbers
+              ('100 and 57' -> '157', '5,500 and 54' -> '5,554', 'वन हंड्रेड अँड फाइव्ह' -> '105')
+            - Century + oh/ओ + digit:
+              ('नाइन्टीन ओ फोर' -> 'नाइन्टीन झिरो फोर')
             - Cleaning pause-inserted commas in phone/OTP sequences when context is present.
         """
         if not text:
@@ -259,7 +399,54 @@ class MarathiLanguage(BaseLanguage):
         boundary_pre = r"(?<![\u0900-\u097f\w])"
         boundary_post = r"(?![\u0900-\u097f\w])"
 
-        # 1. Expand compound hundreds after fraction modifiers
+        # 0a. Convert native digits with attached grammatical suffixes
+        def _repl_digits_suf(m: re.Match[str]) -> str:
+            d_part = m.group(1)
+            suf = m.group(2)
+            arabic_d = "".join(self.script_digits.get(ch, ch) for ch in d_part)
+            return f"{arabic_d} {suf}"
+
+        text = re.sub(
+            boundary_pre
+            + r"([0-9\u0966-\u096f]+)(मध्येच|मध्ये|साली|पासून|पर्यंत)"
+            + boundary_post,
+            _repl_digits_suf,
+            text,
+        )
+
+        # 0b. Detach spoken number words with attached suffixes (पासून, पर्यंत, मध्येच, मध्ये, साली)
+        def _repl_word_suf(m: re.Match[str]) -> str:
+            tok = m.group(1)
+            for suf in ("मध्येच", "मध्ये", "साली", "पासून", "पर्यंत"):
+                if tok.endswith(suf) and len(tok) > len(suf):
+                    stem = tok[: -len(suf)]
+                    if stem in MARATHI_INFLECTED_STEMS:
+                        return f"{MARATHI_INFLECTED_STEMS[stem]} {suf}"
+                    if (
+                        self.is_num_token(stem)
+                        or self.parse_word_to_int(stem) is not None
+                        or stem in self._numbers_map
+                        or stem.lower() in self._numbers_map
+                    ):
+                        return f"{stem} {suf}"
+            return tok
+
+        text = re.sub(
+            boundary_pre + r"([\u0900-\u097f\w]+?)(?=[\s,.]|$)",
+            _repl_word_suf,
+            text,
+        )
+
+        # 1. Expand compound fractions without space
+        # e.g. साडेतीन -> साडे तीन, सव्वादोन -> सव्वा दोन, पावणेचार -> पावणे चार
+        text = re.sub(
+            boundary_pre
+            + r"(साडे|सव्वा|पावणे)(दोन|तीन|चार|पाच|सहा|सात|आठ|नऊ|दहा|अकरा|बारा|शंभर|हजार|लाख|कोटी)"
+            + boundary_post,
+            r"\1 \2",
+            text,
+        )
+        # Expand compound hundreds after fraction modifiers: 'साडे पाचशे' -> 'साडे पाच शे'
         text = re.sub(
             boundary_pre
             + r"(साडे|सव्वा|पावणे)\s+(दोन|तीन|चार|पाच|सहा|सात|आठ|नऊ)शे"
@@ -268,7 +455,86 @@ class MarathiLanguage(BaseLanguage):
             text,
         )
 
-        # 2. Numeric ranges with 'ते' (e.g. 'पाचते दहा' -> 'पाच ते दहा', '५ते १०' -> '५ ते १०')
+        # 2. Century + oh/ओ + digit: e.g. 'नाइन्टीन ओ फोर' -> 'नाइन्टीन झिरो फोर'
+        text = re.sub(
+            boundary_pre
+            + r"(नाइन्टीन|नाइंटीन|ट्वेंटी|ट्वेन्टी|nineteen|twenty)\s+(?:oh|ओ)\s+([A-Za-z\u0900-\u097f]+|\d)"
+            + boundary_post,
+            r"\1 झिरो \2",
+            text,
+            flags=re.IGNORECASE,
+        )
+
+        # 3. English connector "and" / "अँड" between numbers
+        # Normalize English hyphenated numbers (fifty-seven -> fifty seven)
+        text = re.sub(
+            r"(?i)\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(one|two|three|four|five|six|seven|eight|nine)\b",
+            r"\1 \2",
+            text,
+        )
+
+        # Digits + and/अँड + digits: e.g. 100 and 57 -> 157, 5,500 and 54 -> 5,554
+        def _repl_digit_and(m: re.Match[str]) -> str:
+            raw_l = m.group(1)
+            raw_r = m.group(2)
+            clean_l = "".join(
+                self.script_digits.get(ch, ch) for ch in raw_l.replace(",", "")
+            )
+            clean_r = "".join(
+                self.script_digits.get(ch, ch) for ch in raw_r.replace(",", "")
+            )
+            if clean_l.isdigit() and clean_r.isdigit():
+                val_l = int(clean_l)
+                val_r = int(clean_r)
+                if (val_l >= 100 and val_l % 100 == 0 and 1 <= val_r < 100) or (
+                    val_l >= 1000 and val_l % 1000 == 0 and 1 <= val_r < 1000
+                ):
+                    res = val_l + val_r
+                    if "," in raw_l:
+                        s = str(res)
+                        if len(s) > 3:
+                            return s[:-3] + "," + s[-3:]
+                    return str(res)
+            return m.group(0)
+
+        pat_digits = (
+            boundary_pre
+            + r"([0-9\u0966-\u096f,]+)\s+(?:and|अँड|अँन्ड|अँण्ड|एंड|एन्ड)\s+([0-9\u0966-\u096f]+)"
+            + boundary_post
+        )
+        text = re.sub(pat_digits, _repl_digit_and, text, flags=re.IGNORECASE)
+
+        # Words + and/अँड + words: e.g. one hundred and five -> one hundred five
+        scale_words = (
+            r"(?:one\s+hundred|one\s+thousand|two\s+hundred|two\s+thousand|hundred|thousand|"
+            r"वन\s+हंड्रेड|वन\s+थाउजंड|वन\s+थाउजेंड|टू\s+हंड्रेड|टू\s+थाउजंड|टू\s+थाउजेंड|"
+            r"हंड्रेड|थाउजंड|थाउजेंड|शंभर|हजार)"
+        )
+
+        def _repl_word_and(m: re.Match[str]) -> str:
+            scale_part = m.group(1)
+            rest_part = m.group(2)
+            rest_tokens = rest_part.strip().split()
+            val_r = super(MarathiLanguage, self).parse_number_tokens(rest_tokens)
+            if isinstance(val_r, int):
+                if any(
+                    k in scale_part.lower()
+                    for k in ("thousand", "थाउजंड", "थाउजेंड", "हजार")
+                ):
+                    if 1 <= val_r < 1000:
+                        return f"{scale_part} {rest_part}"
+                elif 1 <= val_r < 100:
+                    return f"{scale_part} {rest_part}"
+            return m.group(0)
+
+        pat_words = (
+            boundary_pre
+            + rf"({scale_words})\s+(?:and|अँड|अँन्ड|अँण्ड|एंड|एन्ड)\s+([A-Za-z\u0900-\u097f-]+(?:\s+[A-Za-z\u0900-\u097f-]+){{0,2}})"
+            + boundary_post
+        )
+        text = re.sub(pat_words, _repl_word_and, text, flags=re.IGNORECASE)
+
+        # 4. Numeric ranges with 'ते' (including no spaces: ५ते१०, 1ते2, पाचते दहा)
         def _replace_range(m: re.Match[str]) -> str:
             w1, w2 = m.group(1), m.group(2)
             if (self.is_num_token(w1) or w1.isdigit()) and (
@@ -279,13 +545,13 @@ class MarathiLanguage(BaseLanguage):
 
         text = re.sub(
             boundary_pre
-            + r"([0-9\u0966-\u096f]+|[\u0900-\u097f\w]+?)(?:-|–)?ते\s+([0-9\u0966-\u096f]+|[\u0900-\u097f\w]+)"
+            + r"([0-9\u0966-\u096f]+|[\u0900-\u097f\w]+?)(?:-|–)?\s*ते\s*([0-9\u0966-\u096f]+|[\u0900-\u097f\w]+)"
             + boundary_post,
             _replace_range,
             text,
         )
 
-        # 3. Clean pause-inserted commas in phone/OTP sequences when context is present
+        # 5. Clean pause-inserted commas in phone/OTP sequences when context is present
         phone_otp_match = re.search(
             r"(?:^|[^\w])(फोन|मोबाईल|मोबाइल|नंबर|नम्बर|क्रमांक|संपर्क|दूरध्वनी|टेलिफोन|phone|mobile|contact|telephone|ओटीपी|otp|पिन|पिनकोड|pin|कोड|code)(?:$|[^\w])",
             text,
@@ -330,51 +596,66 @@ class MarathiLanguage(BaseLanguage):
 
         Handles:
             - Canonical unit abbreviation:
-              '1 kilometer' / '1 km', '5 किलोमीटर' -> '5 km'
-              '5 किलोग्राम' -> '5 kg'
+              '1 kilometer' / '1 km', '5 किलोमीटर' -> '5 km', '1 kिlometer' -> '1 km'
+              '5 किलोग्राम' -> '5 kg', '2 kिlogram' -> '2 kg'
+              '500 grams' / '५०० ग्रॅम' -> '500 g' (protecting 'ग्रामपंचायत')
+              '1 liter' -> '1 L', '2.5 liters' -> '2.5 L'
               '10 मीटर' -> '10 m'
               '20 सेंटीमीटर' -> '20 cm'
               '10 मिलीमीटर' -> '10 mm'
             - Cleaning stray characters on temperature units:
               'मायनस 5 डिग्रीe' -> 'मायनस 5 डिग्री'
+              'मायनस 5 अंशe' -> 'मायनस 5 अंश'
         """
         if not text:
             return text
 
-        # 1. Canonical unit abbreviations for kilometers, kilograms, meters, centimeters, millimeters
+        # 1. Canonical unit abbreviations for kilometers, kilograms, grams, liters, meters, centimeters, millimeters
         text = re.sub(
-            r"(\b-?\d+(?:\.\d+)?)\s*(?:kilometers?|kilometres?|किलोमीटर|किलोमीटर्स|किमी|कि\.मी\.)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:k[\u0900-\u097fi]lometers?|kilometers?|kilometres?|किलोमीटर|किलोमीटर्स|किमी|कि\.मी\.)(?!\w)",
             r"\1 km",
             text,
             flags=re.IGNORECASE,
         )
         text = re.sub(
-            r"(\b-?\d+(?:\.\d+)?)\s*(?:kilograms?|किलोग्राम|किलोग्रॅम|केजी|के\.जी\.)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:k[\u0900-\u097fi]lograms?|kilograms?|kilogrammes?|किलोग्राम|किलोग्रॅम|केजी|के\.जी\.)(?!\w)",
             r"\1 kg",
             text,
             flags=re.IGNORECASE,
         )
         text = re.sub(
-            r"(\b-?\d+(?:\.\d+)?)\s*(?:meters?|metres?|मीटर|मीटर्स)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:grams?|gm|gms|ग्रॅम|ग्राम)(?!\s*(?:पंचायत|सेवक|सभा|विकास|देवता|दैवत))(?![A-Za-z\u0900-\u097f])",
+            r"\1 g",
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:liters?|litres?)(?![A-Za-z\u0900-\u097f])",
+            r"\1 L",
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:meters?|metres?|मीटर|मीटर्स)(?!\w)",
             r"\1 m",
             text,
             flags=re.IGNORECASE,
         )
         text = re.sub(
-            r"(\b-?\d+(?:\.\d+)?)\s*(?:centimeters?|centimetres?|सेंटीमीटर|सेंटीमीटर्स|सेमी|से\.मी\.)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:centimeters?|centimetres?|सेंटीमीटर|सेंटीमीटर्स|सेमी|से\.मी\.)(?!\w)",
             r"\1 cm",
             text,
             flags=re.IGNORECASE,
         )
         text = re.sub(
-            r"(\b-?\d+(?:\.\d+)?)\s*(?:millimeters?|millimetres?|मिलीमीटर|मिलीमीटर्स|मिमी|मि\.मी\.)(?!\w)",
+            r"((?<!\w)-?\d+(?:\.\d+)?)\s*(?:millimeters?|millimetres?|मिलीमीटर|मिलीमीटर्स|मिमी|मि\.मी\.)(?!\w)",
             r"\1 mm",
             text,
             flags=re.IGNORECASE,
         )
 
         # 2. Clean stray ASR character on temperature units
-        text = re.sub(r"(\b-?\d+(?:\.\d+)?\s*(?:डिग्री|डिग्रि))e\b", r"\1", text)
-        text = re.sub(r"(\b-?\d+(?:\.\d+)?\s*degrees?)e\b", r"\1", text)
+        text = re.sub(r"((?<!\w)-?\d+(?:\.\d+)?\s*(?:डिग्री|डिग्रि|अंश))e\b", r"\1", text)
+        text = re.sub(r"((?<!\w)-?\d+(?:\.\d+)?\s*degrees?)e\b", r"\1", text)
 
         return text

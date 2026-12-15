@@ -173,3 +173,11 @@ class MarathiPhoneParser(PhoneParser):
     def __init__(self) -> None:
         """Initializes MarathiPhoneParser."""
         super().__init__(lang="mr")
+
+
+class PunjabiPhoneParser(PhoneParser):
+    """Punjabi-specific phone parser."""
+
+    def __init__(self) -> None:
+        """Initializes PunjabiPhoneParser."""
+        super().__init__(lang="pa")

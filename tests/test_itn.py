@@ -30,7 +30,7 @@ def test_hindi_itn_pipeline_integration() -> None:
     assert itn.normalize("मेरा ओटीपी छह पाँच चार तीन दो एक है") == "मेरा ओटीपी 654321 है"
 
     # Currency
-    assert itn.normalize("पाँच लाख साठ हजार रुपये") == "₹560000"
+    assert itn.normalize("पाँच लाख साठ हजार रुपये") == "₹5,60,000"
     assert itn.normalize("दो सौ रुपये") == "₹200"
 
     # Date

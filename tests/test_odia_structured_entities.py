@@ -174,22 +174,22 @@ class TestOdiaCurrency:
         assert itn.normalize("ଦୁଇ ଶହ ଟଙ୍କା") == "₹200"
         assert itn.normalize("ପଚାଶ ଟଙ୍କା କୋଡ଼ିଏ ପଇସା") == "₹50.20"
         assert itn.normalize("ଏକ ଶହ ଟଙ୍କା ପଚାଶ ପଇସା") == "₹100.50"
-        assert itn.normalize("ପାଞ୍ଚ ଲକ୍ଷ ଷାଠିଏ ହଜାର ଟଙ୍କା") == "₹560000"
+        assert itn.normalize("ପାଞ୍ଚ ଲକ୍ଷ ଷାଠିଏ ହଜାର ଟଙ୍କା") == "₹5,60,000"
 
     def test_currency_with_fractional_scales(self, itn: OdiaITN) -> None:
         """Verify currency with fractional scale modifiers."""
         assert itn.normalize("ଦେଢ଼ ଶହ ଟଙ୍କା") == "₹150"
         assert itn.normalize("ସବା ଶହ ଟଙ୍କା") == "₹125"
-        assert itn.normalize("ଅଢ଼େଇ ହଜାର ଟଙ୍କା") == "₹2500"
+        assert itn.normalize("ଅଢ଼େଇ ହଜାର ଟଙ୍କା") == "₹2,500"
         assert itn.normalize("ସାଢ଼େ ପାଞ୍ଚ ଶହ ଟଙ୍କା") == "₹550"
-        assert itn.normalize("ଦେଢ଼ ଲକ୍ଷ ଟଙ୍କା") == "₹150000"
+        assert itn.normalize("ଦେଢ଼ ଲକ୍ଷ ଟଙ୍କା") == "₹1,50,000"
 
     def test_digits_and_existing_currency(self, itn: OdiaITN) -> None:
         """Verify currency with native digits and already-normalized inputs."""
         assert itn.normalize("୫୦୦ ଟଙ୍କା") == "₹500"
         assert itn.normalize("500 rupees") == "₹500"
-        assert itn.normalize("₹1000") == "₹1000"
-        assert itn.normalize("₹୧୦୦୦") == "₹1000"
+        assert itn.normalize("₹1000") == "₹1,000"
+        assert itn.normalize("₹୧୦୦୦") == "₹1,000"
         assert itn.normalize("₹50.20") == "₹50.20"
 
     def test_currency_in_sentence(self, itn: OdiaITN) -> None:
@@ -264,9 +264,9 @@ class TestOdiaMeasurementUnits:
 
     def test_temperature_units(self, itn: OdiaITN) -> None:
         """Verify temperature units and negative values."""
-        assert itn.normalize("ମାଇନସ ୫ ଡିଗ୍ରୀ") == "ମାଇନସ 5 ଡିଗ୍ରୀ"
-        assert itn.normalize("ମାଇନସ ପାଞ୍ଚ ଡିଗ୍ରୀ") == "ମାଇନସ 5 ଡିଗ୍ରୀ"
-        assert itn.normalize("ମାଇନସ ୧୦ ଡିଗ୍ରୀ") == "ମାଇନସ 10 ଡିଗ୍ରୀ"
+        assert itn.normalize("ମାଇନସ ୫ ଡିଗ୍ରୀ") == "-5 ଡିଗ୍ରୀ"
+        assert itn.normalize("ମାଇନସ ପାଞ୍ଚ ଡିଗ୍ରୀ") == "-5 ଡିଗ୍ରୀ"
+        assert itn.normalize("ମାଇନସ ୧୦ ଡିଗ୍ରୀ") == "-10 ଡିଗ୍ରୀ"
 
     def test_non_measurement_contexts(self, itn: OdiaITN) -> None:
         """Verify unit words without numbers are preserved as ordinary words."""
@@ -291,14 +291,14 @@ class TestOdiaRangesAndNegatives:
 
     def test_negative_numbers(self, itn: OdiaITN) -> None:
         """Verify negative values with ମାଇନସ."""
-        assert itn.normalize("ମାଇନସ ପାଞ୍ଚ") == "ମାଇନସ 5"
-        assert itn.normalize("ମାଇନସ ୧୦") == "ମାଇନସ 10"
+        assert itn.normalize("ମାଇନସ ପାଞ୍ଚ") == "-5"
+        assert itn.normalize("ମାଇନସ ୧୦") == "-10"
 
     def test_ordinary_words_with_suffixes_preserved(self, itn: OdiaITN) -> None:
         """Verify ordinary non-number words are never corrupted by suffix rules."""
         assert itn.normalize("ଘର ବାଟ କଟକ") == "ଘର ବାଟ କଟକ"
-        assert itn.normalize("ପାଞ୍ଚଟା ବହି") == "ପାଞ୍ଚଟା ବହି"
-        assert itn.normalize("୫ଟା ବହି") == "୫ଟା ବହି"
+        assert itn.normalize("ପାଞ୍ଚଟା ବହି") == "5ଟା ବହି"
+        assert itn.normalize("୫ଟା ବହି") == "5ଟା ବହି"
 
 
 class TestOdiaStandaloneParsers:
@@ -351,17 +351,14 @@ class TestOdiaPipelineFullSentencesAndMultiEntity:
 
     def test_multiple_structured_entities_in_sentence(self, itn: OdiaITN) -> None:
         """Test sentence containing date, time, currency, and percentage."""
-        text = (
-            "ମୋର ଜନ୍ମ ୨୫ ଡିସେମ୍ବର ୨୦୨୫ ରେ ହୋଇଥିଲା ଏବଂ "
-            "ମୁଁ ପାଞ୍ଚ ଶହ ଟଙ୍କା ଦେଇ ପଚିଶ ପ୍ରତିଶତ ରିହାତି ପାଇଲି"
-        )
+        text = "ମୋର ଜନ୍ମ ୨୫ ଡିସେମ୍ବର ୨୦୨୫ ରେ ହୋଇଥିଲା ଏବଂ ମୁଁ ପାଞ୍ଚ ଶହ ଟଙ୍କା ଦେଇ ପଚିଶ ପ୍ରତିଶତ ରିହାତି ପାଇଲି"
         expected = "ମୋର ଜନ୍ମ 25 ଡିସେମ୍ବର 2025 ରେ ହୋଇଥିଲା ଏବଂ ମୁଁ ₹500 ଦେଇ 25% ରିହାତି ପାଇଲି"
         assert itn.normalize(text) == expected
 
     def test_cross_language_zero_regression(self) -> None:
         """Verify English, Hindi, Tamil, Telugu, and Kannada pass without deviation."""
         hi_itn = HindiITN()
-        assert hi_itn.normalize("पाँच लाख साठ हजार रुपये") == "₹560000"
+        assert hi_itn.normalize("पाँच लाख साठ हजार रुपये") == "₹5,60,000"
         assert hi_itn.normalize("डेढ़ घंटे") == "1:30 घंटे"
         assert hi_itn.normalize("पच्चीस प्रतिशत") == "25%"
 

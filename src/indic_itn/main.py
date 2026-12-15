@@ -236,7 +236,16 @@ class IndicITN:
                 normalized_val = entity.text
             entity_rewrites[entity] = normalized_val
 
-        return self.rewriter.rewrite(text, entity_rewrites)
+        rewritten = self.rewriter.rewrite(text, entity_rewrites)
+        if self.config.format_currency:
+            from indic_itn.postprocessing.currency_formatter import (
+                format_currency_amounts,
+            )
+
+            rewritten = format_currency_amounts(
+                rewritten, grouping=self.config.currency_grouping
+            )
+        return rewritten
 
 
 class HindiITN(IndicITN):
@@ -385,6 +394,28 @@ class MarathiITN(IndicITN):
         """Initializes MarathiITN."""
         super().__init__(
             lang="mr",
+            tokenizer=tokenizer,
+            detector=detector,
+            parsers=parsers,
+            rewriter=rewriter,
+            config=config,
+        )
+
+
+class PunjabiITN(IndicITN):
+    """Orchestrator for the Punjabi Inverse Text Normalization (ITN) pipeline."""
+
+    def __init__(
+        self,
+        tokenizer: BaseTokenizer | None = None,
+        detector: BaseEntityDetector | None = None,
+        parsers: list[BaseParser] | None = None,
+        rewriter: BaseRewriter | None = None,
+        config: PipelineConfig | None = None,
+    ) -> None:
+        """Initializes PunjabiITN."""
+        super().__init__(
+            lang="pa",
             tokenizer=tokenizer,
             detector=detector,
             parsers=parsers,

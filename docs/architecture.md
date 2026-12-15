@@ -1,6 +1,6 @@
 # indic-itn Architecture
 
-This document describes the design and components of the `indic-itn` package, which is designed to normalize Hindi ASR (Automated Speech Recognition) output.
+This document describes the design and components of the `indic-itn` package, which is designed to normalize spoken-form ASR (Automatic Speech Recognition) transcriptions across 8 languages (English, Hindi, Kannada, Marathi, Odia, Punjabi, Tamil, and Telugu).
 
 ## Normalization Pipeline Flow
 
@@ -30,7 +30,8 @@ graph TD
     PercentageParser --> Rewriter
     DecimalParser --> Rewriter
 
-    Rewriter --> Output[Normalized Output]
+    Rewriter --> CurrencyFormatter[Currency Formatter Postprocessor]
+    CurrencyFormatter --> Output[Normalized Output]
 ```
 
 ---
@@ -64,6 +65,10 @@ graph TD
 - **Interface**: `BaseRewriter` ([base.py](file:///Users/ramkumar_pacewisdom/indic-asr-postprocessor/src/indic_itn/base.py))
 - **Responsibilities**: Substitutes original entity segments in the source string with their parsed and normalized string replacements.
 - **Default**: `SimpleRewriter` ([rewriter.py](file:///Users/ramkumar_pacewisdom/indic-asr-postprocessor/src/indic_itn/rewriter.py)).
+
+### 5. Currency Formatter Postprocessor
+- **Interface**: `CurrencyFormatter`, `format_currency_amounts` ([postprocessing/currency_formatter.py](file:///Users/ramkumar_pacewisdom/indic-asr-postprocessor/src/indic_itn/postprocessing/currency_formatter.py))
+- **Responsibilities**: Formats numeric currency amounts with thousands separators (`₹1,000`, `₹5,60,000`) using Indian or International digit grouping, enabled by default with opt-out support in `PipelineConfig`.
 
 ---
 

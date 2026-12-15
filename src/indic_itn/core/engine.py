@@ -134,8 +134,12 @@ class IndicITNEngine:
             normalized_spans: list[Span] = []
             for span in detected_spans:
                 if span.is_protected:
-                    # Protected span: preserve original written text exactly
-                    norm_val = span.original_text
+                    # Protected span: preserve original written text or canonicalized normalized text
+                    norm_val = (
+                        span.normalized_text
+                        if span.normalized_text is not None
+                        else span.original_text
+                    )
                 else:
                     handler = self.entity_handlers.get(span.entity_type)
                     if handler:
@@ -169,6 +173,15 @@ class IndicITNEngine:
             final_text = postprocess_text(rewritten_text)
             if hasattr(self.language, "postprocess"):
                 final_text = self.language.postprocess(final_text)
+
+            if self.config.format_currency:
+                from indic_itn.postprocessing.currency_formatter import (
+                    format_currency_amounts,
+                )
+
+                final_text = format_currency_amounts(
+                    final_text, grouping=self.config.currency_grouping
+                )
 
             if wants_diagnostics:
                 cross_script_res_list = []

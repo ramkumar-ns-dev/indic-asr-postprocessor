@@ -282,7 +282,7 @@ class TestMarathiNoisyAndMalformedInput:
 
     def test_stray_latin_letters_on_units(self, itn: MarathiITN) -> None:
         """Verify stray Latin letter after unit is cleaned."""
-        assert itn.normalize("मायनस 5 डिग्रीe") == "मायनस 5 डिग्री"
+        assert itn.normalize("मायनस 5 डिग्रीe") == "-5 डिग्री"
 
     def test_unknown_tokens_in_sequence(self, itn: MarathiITN) -> None:
         """Verify unknown tokens are preserved without crashing."""
@@ -342,7 +342,7 @@ class TestMarathiStage1And2Regressions:
     def test_currency(self, itn: MarathiITN) -> None:
         """Verify Stage 2 monetary values with rupee symbol."""
         assert itn.normalize("पाचशे रुपये") == "₹500"
-        assert itn.normalize("दोन हजार रुपये") == "₹2000"
+        assert itn.normalize("दोन हजार रुपये") == "₹2,000"
 
     def test_percentages(self, itn: MarathiITN) -> None:
         """Verify Stage 2 percentage normalization with % symbol."""
@@ -358,7 +358,7 @@ class TestMarathiStage1And2Regressions:
         """Verify Stage 2 numeric ranges and negative values."""
         assert itn.normalize("५ ते १०") == "5 ते 10"
         assert itn.normalize("पाच ते दहा") == "5 ते 10"
-        assert itn.normalize("मायनस ५ डिग्री") == "मायनस 5 डिग्री"
+        assert itn.normalize("मायनस ५ डिग्री") == "-5 डिग्री"
 
 
 # ==============================================================================

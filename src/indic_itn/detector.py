@@ -1,6 +1,7 @@
 """Entity detector implementation for Indic languages (Hindi, Telugu, etc.)."""
 
 import re
+from typing import Any
 
 from indic_itn.base import BaseEntityDetector, Entity, Token
 from indic_itn.loader import load_resource
@@ -80,11 +81,97 @@ class IndicEntityDetector(BaseEntityDetector):
         self._otp_context_words = set(otp_kw.get("context_words", []))
         self._otp_phrases = set(otp_kw.get("phrases", []))
 
+        self._negative_markers = self.language.negative_keywords
+        self._negative_markers_lower = {w.lower() for w in self._negative_markers}
+
         # Numeric regex patterns
         self._numeric_date_pattern = re.compile(r"^\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}$")
         self._numeric_time_pattern = re.compile(
             r"^\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm|AM|PM)?$"
         )
+
+    def _is_negative(self, token: Token) -> bool:
+        """Check if a token represents a negative marker or minus sign."""
+        t_clean = token.text.strip()
+        t_lower = t_clean.lower()
+        if t_clean in self._negative_markers or t_lower in self._negative_markers_lower:
+            return True
+        return self.language.is_negative_token(t_clean)
+
+    def _is_binary_subtraction(self, tokens: list[Token], idx: int) -> bool:
+        """Check if the negative marker at idx is a binary subtraction operator."""
+        if idx == 0:
+            return False
+        prev_tok = tokens[idx - 1]
+        prev_clean = prev_tok.text.strip()
+        prev_lower = prev_clean.lower()
+
+        range_connectors = {
+            "to",
+            "from",
+            "between",
+            "through",
+            "and",
+            "or",
+            "से",
+            "तक",
+            "और",
+            "या",
+            "ते",
+            "पर्यन्त",
+            "किंवा",
+            "आणि",
+            "నుండి",
+            "నుంచి",
+            "వరకు",
+            "దాకా",
+            "మరియు",
+            "లేదా",
+            "ರಿಂದ",
+            "ವರೆಗೆ",
+            "ಮತ್ತು",
+            "ಅಥವಾ",
+            "முதல்",
+            "வரை",
+            "மற்றும்",
+            "அல்லது",
+            "ରୁ",
+            "ଯାଏଁ",
+            "ଏବଂ",
+            "କିମ୍ବା",
+            ",",
+            ";",
+            ":",
+            "(",
+            "[",
+            "{",
+            "=",
+            "<",
+            ">",
+            "/",
+            "\\",
+            "is",
+            "was",
+            "be",
+            "are",
+            "equals",
+            "at",
+            "by",
+            "in",
+            "of",
+        }
+        if prev_lower in range_connectors or prev_clean in range_connectors:
+            return False
+
+        # Safeguard: Hyphen preceded by AM/PM or followed by a time expression is a range connector, not negation
+        if prev_lower in ("am", "pm", "a.m.", "p.m.", "am.", "pm."):
+            return True
+        if idx + 2 < len(tokens) and tokens[idx + 2].text == ":":
+            return True
+        if idx + 2 < len(tokens) and tokens[idx + 2].text.lower() in ("am", "pm"):
+            return True
+
+        return self._is_num(prev_tok)
 
     def _get_period_len(self, tokens: list[Token], idx: int) -> int:
         """Get the length of the period indicator starting at idx."""
@@ -150,7 +237,13 @@ class IndicEntityDetector(BaseEntityDetector):
         n = len(tokens)
         i = 0
 
-        def make_entity(start_pos: int, end_pos: int, entity_type: str) -> Entity:
+        def make_entity(
+            start_pos: int,
+            end_pos: int,
+            entity_type: str,
+            confidence: float = 1.0,
+            is_negative: bool = False,
+        ) -> Entity:
             span_tokens = tokens[start_pos:end_pos]
             start_offset = tokens[start_pos].start_idx
             end_offset = tokens[end_pos - 1].end_idx
@@ -163,16 +256,135 @@ class IndicEntityDetector(BaseEntityDetector):
                     if gap > 0:
                         parts.append(" " * gap)
             reconstructed_text = "".join(parts)
+            meta: dict[str, Any] = {}
+            if is_negative:
+                meta["is_negative"] = True
 
             return Entity(
                 text=reconstructed_text,
                 entity_type=entity_type,
                 start_idx=start_offset,
                 end_idx=end_offset,
+                metadata=meta,
             )
 
         while i < n:
             token = tokens[i]
+
+            # Skip reduplicated spoken number expressions
+            if hasattr(self.language, "is_reduplicated_expression") and (
+                "-" in token.text
+                or "–" in token.text
+                or "—" in token.text
+                or "−" in token.text
+            ):
+                if self.language.is_reduplicated_expression(token.text):
+                    i += 1
+                    continue
+
+            if (
+                hasattr(self.language, "is_reduplicated_number")
+                and i + 2 < n
+                and tokens[i + 1].text in ("-", "–", "—", "−")
+                and self.language.is_reduplicated_number(
+                    tokens[i].text, tokens[i + 2].text
+                )
+            ):
+                end_p = i + 3
+                while (
+                    end_p + 1 < n
+                    and tokens[end_p].text in ("-", "–", "—", "−")
+                    and self.language.is_reduplicated_number(
+                        tokens[i].text, tokens[end_p + 1].text
+                    )
+                ):
+                    end_p += 2
+                i = end_p
+                continue
+
+            # Spoken Negative Entities: e.g. "minus five", "minus 0.5", "minus twenty five percent", "minus 100 rupees"
+            if (
+                self._is_negative(token)
+                and not self._is_binary_subtraction(tokens, i)
+                and i + 1 < n
+            ):
+                # Currency: [NegativeMarker] [CurrencyKeyword] [NumSequence]
+                next_c_tok = tokens[i + 1].text.strip().lower()
+                if (
+                    (next_c_tok in self._currency_words)
+                    and i + 2 < n
+                    and self._is_num(tokens[i + 2])
+                ):
+                    sub_num_len = self._get_num_sequence_len(tokens, i + 2)
+                    entities.append(
+                        make_entity(
+                            i, i + 2 + sub_num_len, "currency", is_negative=True
+                        )
+                    )
+                    i = i + 2 + sub_num_len
+                    continue
+
+                sub_num_len = self._get_num_sequence_len(tokens, i + 1)
+                if sub_num_len > 0:
+                    next_idx = i + 1 + sub_num_len
+
+                    # Currency: [NegativeMarker] [NumSequence] [CurrencyKeyword]
+                    if next_idx < n:
+                        c1 = tokens[next_idx].text.strip().lower()
+                        if c1 in self._currency_words:
+                            entities.append(
+                                make_entity(
+                                    i, next_idx + 1, "currency", is_negative=True
+                                )
+                            )
+                            i = next_idx + 1
+                            continue
+
+                    # Decimal: [NegativeMarker] [NumSequence] [DecimalIndicator] [NumSequence]
+                    if next_idx + 1 < n:
+                        dec1 = tokens[next_idx].text.strip().lower()
+                        if (dec1 in self._decimal_indicators) and self._is_num(
+                            tokens[next_idx + 1]
+                        ):
+                            sub_dec_len = self._get_num_sequence_len(
+                                tokens, next_idx + 1
+                            )
+                            end_d = next_idx + 1 + sub_dec_len
+                            # Decimal Percentage: e.g. "minus five point five percent"
+                            if end_d < n:
+                                pct_dec = tokens[end_d].text.strip().lower()
+                                if pct_dec in self._percentage_indicators:
+                                    entities.append(
+                                        make_entity(
+                                            i, end_d + 1, "percentage", is_negative=True
+                                        )
+                                    )
+                                    i = end_d + 1
+                                    continue
+                            entities.append(
+                                make_entity(i, end_d, "decimal", is_negative=True)
+                            )
+                            i = end_d
+                            continue
+
+                    # Percentage: [NegativeMarker] [NumSequence] [PercentageIndicator]
+                    if next_idx < n:
+                        pct1 = tokens[next_idx].text.strip().lower()
+                        if pct1 in self._percentage_indicators:
+                            entities.append(
+                                make_entity(
+                                    i, next_idx + 1, "percentage", is_negative=True
+                                )
+                            )
+                            i = next_idx + 1
+                            continue
+
+                    # Plain spoken number: [NegativeMarker] [NumSequence]
+                    entities.append(
+                        make_entity(i, next_idx, "number", is_negative=True)
+                    )
+                    i = next_idx
+                    continue
 
             # 0. Phone check with plus prefix (e.g. plus 91... or ప్లస్ 91...)
             if (
@@ -187,6 +399,10 @@ class IndicEntityDetector(BaseEntityDetector):
                     continue
 
             # 1. Numeric Date check (e.g. 15-08-1947 or 15/08/47)
+            if self._numeric_date_pattern.match(token.text):
+                entities.append(make_entity(i, i + 1, "date"))
+                i += 1
+                continue
             if (
                 i + 4 < n
                 and tokens[i].text.isdigit()
@@ -214,16 +430,23 @@ class IndicEntityDetector(BaseEntityDetector):
                 and tokens[i + 1].text == ":"
                 and tokens[i + 2].text.isdigit()
             ):
-                joined_time = "".join([t.text for t in tokens[i : i + 3]])
-                if i + 3 < n and tokens[i + 3].text.lower() in ("am", "pm"):
-                    joined_time_am_pm = f"{joined_time} {tokens[i + 3].text.lower()}"
+                end_idx = i + 3
+                if (
+                    end_idx + 1 < n
+                    and tokens[end_idx].text == ":"
+                    and tokens[end_idx + 1].text.isdigit()
+                ):
+                    end_idx += 2
+                joined_time = "".join([t.text for t in tokens[i:end_idx]])
+                if end_idx < n and tokens[end_idx].text.lower() in ("am", "pm"):
+                    joined_time_am_pm = f"{joined_time} {tokens[end_idx].text.lower()}"
                     if self._numeric_time_pattern.match(joined_time_am_pm):
-                        entities.append(make_entity(i, i + 4, "time"))
-                        i += 4
+                        entities.append(make_entity(i, end_idx + 1, "time"))
+                        i = end_idx + 1
                         continue
                 if self._numeric_time_pattern.match(joined_time):
-                    entities.append(make_entity(i, i + 3, "time"))
-                    i += 3
+                    entities.append(make_entity(i, end_idx, "time"))
+                    i = end_idx
                     continue
 
             # Check for Telugu "పావు తక్కువ" [NumSequence]
@@ -303,9 +526,17 @@ class IndicEntityDetector(BaseEntityDetector):
                         "मिनट",
                         "నిమిషాలు",
                         "నిమిషము",
+                        "నిమిషాలకు",
+                        "నిమిషానికి",
+                        "నిమిషాల",
+                        "నిమిషం",
                     ):
-                        entities.append(make_entity(i, min_idx + 1, "time"))
-                        i = min_idx + 1
+                        if tokens[min_idx].text in ("నిమిషాలకు", "నిమిషానికి"):
+                            entities.append(make_entity(i, min_idx, "time"))
+                            i = min_idx
+                        else:
+                            entities.append(make_entity(i, min_idx + 1, "time"))
+                            i = min_idx + 1
                         continue
 
                 # C2. Time: [NumSequence] [TimeModifierSuffix] (e.g. ఒకటి నర, ఐదు పావు)
@@ -536,3 +767,11 @@ class MarathiEntityDetector(IndicEntityDetector):
     def __init__(self) -> None:
         """Initializes MarathiEntityDetector."""
         super().__init__(lang="mr")
+
+
+class PunjabiEntityDetector(IndicEntityDetector):
+    """Gurmukhi-script-aware entity detector for Punjabi ITN."""
+
+    def __init__(self) -> None:
+        """Initializes PunjabiEntityDetector."""
+        super().__init__(lang="pa")

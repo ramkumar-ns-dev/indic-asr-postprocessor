@@ -157,6 +157,26 @@ class DateEntityHandler(BaseEntityHandler):
 
         # Scenario 2: Day follows month
         if right_tokens:
+            if getattr(lang, "lang_code", "") == "ta" and len(right_tokens) >= 2:
+                for split in range(1, len(right_tokens)):
+                    d_tokens = right_tokens[:split]
+                    y_tokens = right_tokens[split:]
+                    d_val = (
+                        lang.parse_number_tokens(d_tokens)
+                        if len(d_tokens) > 1 or not d_tokens[0].isdigit()
+                        else int(d_tokens[0])
+                    )
+                    if d_val == 0 and len(d_tokens) == 1:
+                        d_val = lang.parse_ordinal_to_int(d_tokens[0]) or 0
+                    if d_val and 1 <= d_val <= 31:
+                        y_val = (
+                            lang.parse_spoken_year(y_tokens)
+                            if hasattr(lang, "parse_spoken_year")
+                            else None
+                        ) or lang.parse_number_tokens(y_tokens)
+                        if y_val and 100 <= y_val <= 9999:
+                            return f"{month_word} {d_val} {y_val}"
+
             day_val = lang.parse_number_tokens(right_tokens)
             if day_val == 0 and len(right_tokens) >= 1:
                 day_val = lang.parse_ordinal_to_int(right_tokens[0]) or 0
